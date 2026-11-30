@@ -133,7 +133,7 @@ test("Phase 2 Validation: OTP Expiration, Concurrency-Safe Attempts & Hash Compa
     const origDeleteOne = Otp.deleteOne;
 
     try {
-        const rawOtp = "123456";
+        const rawOtp = "1234";
         const hashedOtp = hashOtp(rawOtp);
 
         await t.test("Expired OTP returns 400 and deletes record", async () => {
@@ -179,7 +179,7 @@ test("Phase 2 Validation: OTP Expiration, Concurrency-Safe Attempts & Hash Compa
 
             const res = await request(app)
                 .post("/api/otp/verifyOtp")
-                .send({ mobileNumber: "9876543210", otp: "999999" });
+                .send({ mobileNumber: "9876543210", otp: "9999" });
 
             assert.equal(res.status, 400);
             assert.match(res.body.message, /Invalid OTP. 4 attempt\(s\) remaining./);
@@ -207,7 +207,7 @@ test("Phase 2 Validation: OTP Expiration, Concurrency-Safe Attempts & Hash Compa
 
             const res = await request(app)
                 .post("/api/otp/verifyOtp")
-                .send({ mobileNumber: "9876543210", otp: "999999" });
+                .send({ mobileNumber: "9876543210", otp: "9999" });
 
             assert.equal(res.status, 400);
             assert.match(res.body.message, /Maximum OTP verification attempts exceeded/);
