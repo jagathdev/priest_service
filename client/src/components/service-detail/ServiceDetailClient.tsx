@@ -434,14 +434,13 @@ export default function ServiceDetailClient({
   // Compute normalized package list from Admin data or defaults
   const packagesList = useMemo(() => {
     const normalizePackageName = (rawName: string, idx: number) => {
-      const lower = (rawName || "").toLowerCase();
-      if (lower.includes("individual")) return "Individual";
-      if (lower.includes("couple")) return "Couple";
-      if (lower.includes("family")) return "Family";
+      if (rawName && typeof rawName === "string" && rawName.trim()) {
+        return rawName.trim();
+      }
       if (idx === 0) return "Individual";
       if (idx === 1) return "Couple";
       if (idx === 2) return "Family";
-      return rawName || `Package ${idx + 1}`;
+      return `Package ${idx + 1}`;
     };
 
     const getPackageDevotees = (pkgName: string, explicitDevotees?: any, idx: number = 0) => {

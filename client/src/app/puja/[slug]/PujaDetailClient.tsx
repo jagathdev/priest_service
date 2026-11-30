@@ -403,15 +403,13 @@ export default function PujaDetailClient({
   // Compute normalized package list from Admin data or defaults
   const packagesList = useMemo(() => {
     const normalizePackageName = (rawName: string, idx: number) => {
-      const lower = (rawName || "").toLowerCase();
-      if (lower.includes("group")) return rawName.trim();
-      if (lower.includes("individual")) return "Individual";
-      if (lower.includes("couple")) return "Couple";
-      if (lower.includes("family")) return "Family";
-      if (idx === 0) return rawName || "Individual";
-      if (idx === 1) return rawName || "Couple";
-      if (idx === 2) return rawName || "Family";
-      return rawName || `Package ${idx + 1}`;
+      if (rawName && typeof rawName === "string" && rawName.trim()) {
+        return rawName.trim();
+      }
+      if (idx === 0) return "Individual Puja";
+      if (idx === 1) return "Couple Puja";
+      if (idx === 2) return "Family Puja";
+      return `Package ${idx + 1}`;
     };
 
     const getPackageDevotees = (pkgName: string, explicitDevotees?: any, idx: number = 0) => {

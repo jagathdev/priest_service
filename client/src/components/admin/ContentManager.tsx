@@ -1290,16 +1290,315 @@ export default function ContentManager({
                               className="block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 shadow-2xs"
                             />
                           ) : sub.type === "select" ? (
-                            <select
-                              value={val[sub.name] || ""}
-                              onChange={(e) => handleArrayChange(field.name, idx, e.target.value, sub.name)}
-                              className="block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 shadow-2xs"
-                            >
-                              <option value="">-- Select {sub.label} --</option>
-                              {sub.options?.map((opt) => (
-                                <option key={opt} value={opt}>{opt}</option>
-                              ))}
-                            </select>
+                            (() => {
+                              const subStateKey = `${field.name}.${sub.name}`;
+                              const subItemKey = `${field.name}.${idx}.${sub.name}`;
+                              const curSubVal = String(val[sub.name] || "").trim();
+
+                              // Aggregate options:
+                              // 1. Defined options
+                              const optMap = new Map<string, string>();
+                              (sub.options || []).forEach((opt) => {
+                                if (opt && opt.trim()) {
+                                  optMap.set(opt.trim().toLowerCase(), opt.trim());
+                                }
+                              });
+
+                              // 2. Custom options added for this subfield in current session
+                              if (customOptionsState[subStateKey]) {
+                                customOptionsState[subStateKey].forEach((opt) => {
+                                  if (opt && opt.trim()) {
+                                    optMap.set(opt.trim().toLowerCase(), opt.trim());
+                                  }
+                                });
+                              }
+
+                              // 3. Options present in existing items across DB
+                              items.forEach((it) => {
+                                const arr = it[field.name];
+                                if (Array.isArray(arr)) {
+                                  arr.forEach((subObj) => {
+                                    const v = subObj?.[sub.name];
+                                    if (typeof v === "string" && v.trim()) {
+                                      optMap.set(v.trim().toLowerCase(), v.trim());
+                                    }
+                                  });
+                                }
+                              });
+
+                              // 4. Options in current form state's array
+                              const currentArr = Array.isArray(formData[field.name]) ? formData[field.name] : [];
+                              currentArr.forEach((subObj: any) => {
+                                const v = subObj?.[sub.name];
+                                if (typeof v === "string" && v.trim()) {
+                                  optMap.set(v.trim().toLowerCase(), v.trim());
+                                }
+                              });
+
+                              // 5. Currently selected value if not in map
+                              if (curSubVal && !optMap.has(curSubVal.toLowerCase())) {
+                                optMap.set(curSubVal.toLowerCase(), curSubVal);
+                              }
+
+                              // Excluded options
+                              const excludedList = excludedOptionsState[subStateKey] || [];
+                              const excludedSet = new Set(excludedList.map((x) => x.toLowerCase()));
+
+                              const dynamicOptions = Array.from(optMap.values())
+                                .filter((opt) => !excludedSet.has(opt.toLowerCase()))
+                                .sort((a, b) => a.localeCompare(b));
+
+                              const isAddingCustomThisSub = addingCustomField === subItemKey;
+                              const isOpen = openSelectDropdown === subItemKey;
+                              const searchVal = (dropdownSearchQuery[subItemKey] || "").toLowerCase().trim();
+                              const filteredDynamicOptions = searchVal
+                                ? dynamicOptions.filter((opt) => opt.toLowerCase().includes(searchVal))
+                                : dynamicOptions;
+
+                              const handleAddCustomSub = () => {
+                                const trimmed = customInputText.trim();
+                                if (!trimmed) {
+                                  setAddingCustomField(null);
+                                  setCustomInputText("");
+                                  return;
+                                }
+
+                                const lower = trimmed.toLowerCase();
+                                const existingMatch = dynamicOptions.find((o) => o.toLowerCase() === lower);
+                                const canonicalValue = existingMatch || trimmed;
+
+                                // Un-exclude if previously deleted
+                                setExcludedOptionsState((prev) => ({
+                                  ...prev,
+                                  [subStateKey]: (prev[subStateKey] || []).filter((x) => x.toLowerCase() !== lower),
+                                }));
+
+                                setCustomOptionsState((prev) => {
+                                  const currentList = prev[subStateKey] || [];
+                                  if (currentList.some((o) => o.toLowerCase() === lower)) {
+                                    return prev;
+                                  }
+                                  return { ...prev, [subStateKey]: [...currentList, canonicalValue] };
+                                });
+
+                                handleArrayChange(field.name, idx, canonicalValue, sub.name);
+                                setAddingCustomField(null);
+                                setCustomInputText("");
+                              };
+
+                              const handleDeleteSubOption = (optToDelete: string) => {
+                                if (!optToDelete) return;
+                                if (!confirm(`Are you sure you want to delete "${optToDelete}" from ${sub.label}?`)) return;
+
+                                const lower = optToDelete.toLowerCase();
+
+                                setExcludedOptionsState((prev) => {
+                                  const current = prev[subStateKey] || [];
+                                  if (current.some((x) => x.toLowerCase() === lower)) return prev;
+                                  return { ...prev, [subStateKey]: [...current, optToDelete] };
+                                });
+
+                                setCustomOptionsState((prev) => {
+                                  const current = prev[subStateKey] || [];
+                                  return {
+                                    ...prev,
+                                    [subStateKey]: current.filter((x) => x.toLowerCase() !== lower),
+                                  };
+                                });
+
+                                if (curSubVal.toLowerCase() === lower) {
+                                  handleArrayChange(field.name, idx, "", sub.name);
+                                }
+                              };
+
+                              return (
+                                <div className="space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    {/* Custom Dropdown exactly like DOSHA with chevron */}
+                                    <div className={`relative flex-1 ${isOpen ? "z-50" : "z-10"}`} data-custom-select>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenSelectDropdown((prev) => {
+                                            const next = prev === subItemKey ? null : subItemKey;
+                                            if (!next) {
+                                              setDropdownSearchQuery((q) => ({ ...q, [subItemKey]: "" }));
+                                            }
+                                            return next;
+                                          });
+                                        }}
+                                        className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-black focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 shadow-2xs transition-all cursor-pointer text-left"
+                                      >
+                                        <span className={curSubVal ? "font-semibold text-black" : "text-gray-400"}>
+                                          {curSubVal || `-- Select ${sub.label} --`}
+                                        </span>
+                                        <ChevronDownIcon
+                                          className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${isOpen ? "rotate-180 text-primary" : ""}`}
+                                        />
+                                      </button>
+
+                                      {/* Dropdown Options Popup with search & delete */}
+                                      {isOpen && (
+                                        <div className="absolute left-0 top-full z-[100] mt-1.5 w-full min-w-[220px] rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-900/20 max-h-72 flex flex-col animate-[fadeIn_0.15s_ease-out]">
+                                          {/* Search input inside dropdown */}
+                                          <div className="relative mb-1.5 shrink-0 px-1 pt-1">
+                                            <input
+                                              type="text"
+                                              autoFocus
+                                              value={dropdownSearchQuery[subItemKey] || ""}
+                                              onChange={(e) =>
+                                                setDropdownSearchQuery((prev) => ({
+                                                  ...prev,
+                                                  [subItemKey]: e.target.value,
+                                                }))
+                                              }
+                                              placeholder={`Search ${sub.label.toLowerCase()}...`}
+                                              className="w-full rounded-xl border border-slate-200 bg-slate-50/90 pl-8 pr-7 py-1.5 text-xs font-medium text-black placeholder:text-gray-400 focus:bg-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                                            />
+                                            <MagnifyingGlassIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
+                                            {Boolean(dropdownSearchQuery[subItemKey]) && (
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  setDropdownSearchQuery((prev) => ({ ...prev, [subItemKey]: "" }))
+                                                }
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-black rounded"
+                                              >
+                                                <XMarkIcon className="h-3.5 w-3.5" />
+                                              </button>
+                                            )}
+                                          </div>
+
+                                          {/* Options List */}
+                                          <div className="overflow-y-auto custom-scrollbar space-y-0.5 flex-1 pr-0.5">
+                                            <div
+                                              onClick={() => {
+                                                handleArrayChange(field.name, idx, "", sub.name);
+                                                setOpenSelectDropdown(null);
+                                              }}
+                                              className="flex items-center justify-between rounded-xl px-3 py-2 text-xs text-gray-500 hover:bg-slate-100/70 cursor-pointer transition-colors"
+                                            >
+                                              <span>-- Select {sub.label} --</span>
+                                              {!curSubVal && <CheckIcon className="h-4 w-4 text-primary" />}
+                                            </div>
+
+                                            {filteredDynamicOptions.length === 0 ? (
+                                              <div className="px-3 py-3 text-center text-xs text-slate-400">
+                                                {searchVal ? `No matching "${searchVal}"` : `No options available.`}
+                                              </div>
+                                            ) : (
+                                              filteredDynamicOptions.map((opt) => {
+                                                const isSelected = curSubVal.toLowerCase() === opt.toLowerCase();
+                                                return (
+                                                  <div
+                                                    key={opt}
+                                                    className={`group/item flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors cursor-pointer ${isSelected
+                                                      ? "bg-blue-100/80 text-blue-950 font-bold"
+                                                      : "text-black hover:bg-blue-50/90 hover:text-blue-900 font-medium"
+                                                      }`}
+                                                    onClick={() => {
+                                                      handleArrayChange(field.name, idx, opt, sub.name);
+                                                      setOpenSelectDropdown(null);
+                                                      setDropdownSearchQuery((q) => ({ ...q, [subItemKey]: "" }));
+                                                    }}
+                                                  >
+                                                    <div className="flex items-center gap-2 truncate pr-2">
+                                                      {isSelected && <CheckIcon className="h-4 w-4 shrink-0 text-blue-700" />}
+                                                      <span className="truncate">{opt}</span>
+                                                    </div>
+
+                                                    <button
+                                                      type="button"
+                                                      onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDeleteSubOption(opt);
+                                                      }}
+                                                      title={`Delete "${opt}"`}
+                                                      className="shrink-0 p-1.5 rounded-lg text-red-500 hover:text-red-700 hover:bg-red-50 transition-all cursor-pointer"
+                                                    >
+                                                      <TrashIcon className="h-4 w-4 stroke-[2] text-red-500 hover:text-red-700" />
+                                                    </button>
+                                                  </div>
+                                                );
+                                              })
+                                            )}
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
+
+                                    {/* Dedicated + Add New button with exact same style as Dosha/Deity */}
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isAddingCustomThisSub) {
+                                          setAddingCustomField(null);
+                                          setCustomInputText("");
+                                        } else {
+                                          setAddingCustomField(subItemKey);
+                                          setCustomInputText("");
+                                          setOpenSelectDropdown(null);
+                                        }
+                                      }}
+                                      title={`Add new ${sub.label}`}
+                                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-emerald-300/80 bg-emerald-50 hover:bg-emerald-100/80 text-emerald-700 text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95"
+                                    >
+                                      {isAddingCustomThisSub ? (
+                                        <>
+                                          <XMarkIcon className="h-4 w-4" />
+                                          <span>Cancel</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <PlusIcon className="h-4 w-4 stroke-[2.5]" />
+                                          <span>+ Add New</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+
+                                  {/* Inline Add Custom Option Input Form */}
+                                  {isAddingCustomThisSub && (
+                                    <div className="flex items-center gap-2 p-2.5 rounded-xl border border-primary/30 bg-primary/[0.03] animate-[fadeIn_0.15s_ease-out]">
+                                      <input
+                                        type="text"
+                                        autoFocus
+                                        value={customInputText}
+                                        onChange={(e) => setCustomInputText(e.target.value)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === "Enter") {
+                                            e.preventDefault();
+                                            handleAddCustomSub();
+                                          } else if (e.key === "Escape") {
+                                            setAddingCustomField(null);
+                                            setCustomInputText("");
+                                          }
+                                        }}
+                                        placeholder={`Enter new ${sub.label.toLowerCase()} name...`}
+                                        className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-inner"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={handleAddCustomSub}
+                                        className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#5657e8] transition-all cursor-pointer"
+                                      >
+                                        Save
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setAddingCustomField(null);
+                                          setCustomInputText("");
+                                        }}
+                                        className="shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 hover:bg-slate-50 transition-all cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()
                           ) : isSubPrice ? (
                             <div className="relative rounded-xl shadow-2xs">
                               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">

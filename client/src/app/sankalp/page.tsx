@@ -15,6 +15,7 @@ import PriceTag from "@/components/ui/PriceTag";
 import { ArrowLeft, CreditCard, QrCode, Calendar, Lock, Check } from "lucide-react";
 import { getStoredUtmDetails, buildUtmQueryString } from "@/lib/utmTracker";
 import { extract10DigitPhone } from "@/lib/phoneFormatter";
+import { formatDayDateMonth } from "@/lib/dateFormatter";
 
 interface RazorpayResponse {
   razorpay_order_id: string;
@@ -678,34 +679,72 @@ function SankalpContent() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-2">
           {/* Stepper Bar */}
           <div className="max-w-xl mx-auto mb-10">
-            <div className="flex items-center justify-between relative">
-              <div className="absolute left-10 right-10 top-5 h-[3px] bg-[#e4dfd9] -z-10" />
-              <div className="absolute left-10 right-10 top-5 h-[3px] -z-10 flex justify-start">
-                <div className={`h-full bg-[#00B05F] transition-all duration-300 ${step === 1 ? 'w-0' : step === 2 ? 'w-1/2' : 'w-full'}`} />
+            <div className="flex items-center justify-between relative px-2 sm:px-4">
+              {/* Line 1 (Step 1 to Step 2) */}
+              <div className="absolute left-[18%] right-[52%] top-5 h-[3px] bg-[#e4dfd9] -z-0">
+                <div
+                  className="h-full bg-[#00B05F] transition-all duration-300"
+                  style={{ width: step >= 2 ? "100%" : "0%" }}
+                />
               </div>
 
+              {/* Line 2 (Step 2 to Step 3) */}
+              <div className="absolute left-[52%] right-[18%] top-5 h-[3px] bg-[#e4dfd9] -z-0">
+                <div
+                  className="h-full bg-[#00B05F] transition-all duration-300"
+                  style={{ width: step >= 3 ? "100%" : "0%" }}
+                />
+              </div>
+
+              {/* Step 1 */}
               <div
-                className={`flex flex-col items-center gap-2 bg-white px-2 sm:px-4 ${step > 1 ? "cursor-pointer hover:opacity-80 transition-opacity" : ""}`}
+                className={`flex flex-col items-center gap-2 bg-white px-2 sm:px-3 z-10 ${step > 1 ? "cursor-pointer hover:opacity-80 transition-opacity" : ""}`}
                 onClick={() => { if (step > 1) setStep(1); }}
               >
-                <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${step >= 1 ? 'bg-[#00B05F] text-white' : 'bg-white border-2 border-[#e4dfd9] text-stone-500'} ${step === 1 ? 'ring-4 ring-[#00B05F]/15' : ''}`}>
-                  {step > 1 ? '✓' : '1'}
+                <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${
+                  step > 1
+                    ? 'bg-[#00B05F] text-white shadow-sm'
+                    : step === 1
+                    ? 'bg-[#00B05F] text-white ring-4 ring-[#00B05F]/20'
+                    : 'bg-white border-2 border-[#e4dfd9] text-stone-500'
+                }`}>
+                  {step > 1 ? (
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  ) : (
+                    '1'
+                  )}
                 </div>
-                <span className={`text-[13px] font-semibold text-center leading-tight ${step === 1 ? 'text-[#00B05F]' : 'text-[#8b8276]'}`}>Devotee<br />Details</span>
+                <span className={`text-[13px] font-semibold text-center leading-tight ${step >= 1 ? 'text-[#00B05F]' : 'text-[#8b8276]'}`}>Devotee<br />Details</span>
               </div>
 
-              <div className="flex flex-col items-center gap-2 bg-white px-2 sm:px-4">
-                <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${step >= 2 ? 'bg-[#00B05F] text-white shadow-sm' : 'bg-white border-2 border-[#e4dfd9] text-stone-500'} ${step === 2 ? 'ring-4 ring-[#00B05F]/15' : ''}`}>
-                  {step > 2 ? '✓' : '2'}
+              {/* Step 2 */}
+              <div className="flex flex-col items-center gap-2 bg-white px-2 sm:px-3 z-10">
+                <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${
+                  step > 2
+                    ? 'bg-[#00B05F] text-white shadow-sm'
+                    : step === 2
+                    ? 'bg-[#00B05F] text-white ring-4 ring-[#00B05F]/20 shadow-sm'
+                    : 'bg-white border-2 border-[#e4dfd9] text-stone-500'
+                }`}>
+                  {step > 2 ? (
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  ) : (
+                    '2'
+                  )}
                 </div>
-                <span className={`text-[13px] font-semibold text-center leading-tight ${step === 2 ? 'text-[#00B05F]' : 'text-[#8b8276]'}`}>Review</span>
+                <span className={`text-[13px] font-semibold text-center leading-tight ${step >= 2 ? 'text-[#00B05F]' : 'text-[#8b8276]'}`}>Review</span>
               </div>
 
-              <div className="flex flex-col items-center gap-2 bg-white px-2 sm:px-4">
-                <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${step >= 3 ? 'bg-[#00B05F] text-white shadow-sm' : 'bg-white border-2 border-[#e4dfd9] text-stone-500'} ${step === 3 ? 'ring-4 ring-[#00B05F]/15' : ''}`}>
+              {/* Step 3 */}
+              <div className="flex flex-col items-center gap-2 bg-white px-2 sm:px-3 z-10">
+                <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-base transition-all ${
+                  step >= 3
+                    ? 'bg-[#00B05F] text-white ring-4 ring-[#00B05F]/20 shadow-sm'
+                    : 'bg-white border-2 border-[#e4dfd9] text-stone-500'
+                }`}>
                   3
                 </div>
-                <span className={`text-[13px] font-semibold text-center leading-tight ${step === 3 ? 'text-[#00B05F]' : 'text-[#8b8276]'}`}>Payment</span>
+                <span className={`text-[13px] font-semibold text-center leading-tight ${step >= 3 ? 'text-[#00B05F]' : 'text-[#8b8276]'}`}>Payment</span>
               </div>
             </div>
           </div>
@@ -808,131 +847,78 @@ function SankalpContent() {
                       </p>
                     </div>
 
-                    {/* Devotees / Ancestors List */}
+                    {/* Devotees / Ancestors Section */}
                     <div className="space-y-4">
+                      <div>
+                        <label className="block text-stone-900 font-bold text-sm mb-3">
+                          {isTarpanam ? "Names of members participating in the ritual" : "Names of members participating in the puja"}
+                        </label>
 
-                      {formData.participants.map((p, idx) => {
-                        const isNameEmpty = !p.name.trim();
-                        const isNameValidLetters = /^[a-zA-Z\s]+$/.test(p.name.trim());
-                        const hasNameError = showErrors && (isNameEmpty || !isNameValidLetters);
+                        {/* 2-column Grid of Devotee Names */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {formData.participants.map((p, idx) => {
+                            const isNameEmpty = !p.name.trim();
+                            const isNameValidLetters = /^[a-zA-Z\s]+$/.test(p.name.trim());
+                            const hasNameError = showErrors && (isNameEmpty || !isNameValidLetters);
+                            const isExtraParticipant = formData.participants.length > (isTarpanam ? 2 : defaultParticipantCount) && idx >= (isTarpanam ? 2 : defaultParticipantCount);
 
-                        return (
-                          <div
-                            key={idx}
-                            className="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-xs transition-shadow hover:shadow-sm"
-                          >
-                            {/* Card Header with Participant / Ancestor Badge */}
-                            <div className="flex items-center justify-between mb-4">
-                              <div className="flex items-center gap-2.5">
-                                <span className={`w-6 h-6 rounded-full border text-xs font-bold flex items-center justify-center ${isTarpanam && idx > 0
-                                  ? "bg-amber-100 border-amber-400 text-amber-800"
-                                  : "bg-stone-100 border-stone-400 text-stone-700"
-                                  }`}>
-                                  {idx + 1}
-                                </span>
-                                <div>
-                                  <span className="text-sm font-bold text-stone-800 block leading-tight">
-                                    {isTarpanam ? (idx === 0 ? "Devotee Name (Participant Name)" : `Ancestor ${idx} (Departed Soul)`) : `Participant ${idx + 1}`}
-                                  </span>
-                                  {isTarpanam && (
-                                    <span className="text-[11px] text-stone-500 font-medium block mt-0.5">
-                                      {idx === 0
-                                        ? "Enter the name of the person offering Tharpanam."
-                                        : "Enter the name of the departed loved one."}
-                                    </span>
+                            return (
+                              <div key={idx} className="relative">
+                                <div className="relative flex items-center">
+                                  <input
+                                    type="text"
+                                    value={p.name}
+                                    onChange={(e) => {
+                                      const sanitized = e.target.value.replace(/[^a-zA-Z\s]/g, "");
+                                      const newP = [...formData.participants];
+                                      newP[idx] = { ...newP[idx], name: sanitized };
+                                      setFormData({ ...formData, participants: newP });
+                                    }}
+                                    placeholder={
+                                      isTarpanam
+                                        ? (idx === 0 ? "Devotee Name 1" : `Ancestor Name ${idx}`)
+                                        : `Devotee Name ${idx + 1}`
+                                    }
+                                    className={`w-full bg-white border rounded-xl py-3 pl-4 pr-11 text-sm font-semibold text-stone-900 outline-none transition placeholder:text-stone-400 placeholder:font-normal shadow-2xs ${hasNameError
+                                      ? "border-red-400 bg-red-50/20"
+                                      : "border-stone-300 focus:border-[#00B05F] focus:ring-4 focus:ring-[#00B05F]/10"
+                                      }`}
+                                  />
+
+                                  {/* Right Icon: Remove 'x' button for extra participants, or user icon for base slots */}
+                                  {isExtraParticipant ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const nextP = formData.participants.filter((_, pIdx) => pIdx !== idx);
+                                        setFormData({ ...formData, participants: nextP });
+                                      }}
+                                      title="Remove participant"
+                                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-red-500 transition-colors p-1"
+                                    >
+                                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                      </svg>
+                                    </button>
+                                  ) : (
+                                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none">
+                                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                      </svg>
+                                    </div>
                                   )}
                                 </div>
-                              </div>
-                              {formData.participants.length > (isTarpanam ? 2 : defaultParticipantCount) && idx > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const nextP = formData.participants.filter((_, pIdx) => pIdx !== idx);
-                                    setFormData({ ...formData, participants: nextP });
-                                  }}
-                                  className="text-xs font-semibold text-red-400 hover:text-red-500 transition-colors"
-                                >
-                                  Remove
-                                </button>
-                              )}
-                            </div>
 
-                            {/* Participant / Ancestor Inputs Grid: Name & Gotra */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                              {/* Name Input */}
-                              <div>
-                                <label className="block text-stone-800 font-semibold text-xs mb-2">
-                                  {isTarpanam ? (idx === 0 ? "Devotee Name (Participant Name)" : "Ancestor Name") : "Participant Name"} <span className="text-red-500">*</span>
-                                </label>
-                                <input
-                                  type="text"
-                                  value={p.name}
-                                  onChange={(e) => {
-                                    const sanitized = e.target.value.replace(/[^a-zA-Z\s]/g, "");
-                                    const newP = [...formData.participants];
-                                    newP[idx] = { ...newP[idx], name: sanitized };
-                                    setFormData({ ...formData, participants: newP });
-                                  }}
-                                  placeholder={isTarpanam ? (idx === 0 ? "Enter devotee name" : "Enter departed ancestor name") : "Enter devotee name"}
-                                  className={`w-full border rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition ${hasNameError
-                                    ? "border-red-400 bg-red-50/20"
-                                    : "border-stone-600 focus:border-[#00B05F] bg-white"
-                                    }`}
-                                />
                                 {hasNameError && (
-                                  <p className="text-[10px] sm:text-[11px] text-red-500 mt-1.5 font-semibold">
-                                    {isNameEmpty
-                                      ? (isTarpanam && idx > 0 ? "Please provide ancestor name." : "Please provide a name.")
-                                      : (isTarpanam && idx > 0 ? "Ancestor name must contain characters only." : "Participant name must contain characters only.")}
+                                  <p className="text-[10px] sm:text-[11px] text-red-500 mt-1 font-semibold pl-1">
+                                    {isNameEmpty ? "Please provide a name." : "Name must contain characters only."}
                                   </p>
                                 )}
                               </div>
-
-                              {/* Gotra Input */}
-                              <div>
-                                <label className="block text-stone-800 font-semibold text-xs mb-2">
-                                  {isTarpanam && idx > 0 ? "Ancestor Gotra (Optional)" : "Gotra"}
-                                </label>
-                                <input
-                                  type="text"
-                                  disabled={p.dontKnowGotra}
-                                  value={p.dontKnowGotra ? "" : p.gotra}
-                                  onChange={(e) => {
-                                    const newP = [...formData.participants];
-                                    newP[idx] = { ...newP[idx], gotra: e.target.value };
-                                    setFormData({ ...formData, participants: newP });
-                                  }}
-                                  placeholder="Enter gotra (e.g. Kashyapa)"
-                                  className={`w-full border rounded-xl px-4 py-2.5 text-sm font-medium outline-none transition ${p.dontKnowGotra
-                                    ? "bg-[#f4f2ee] text-stone-500 cursor-not-allowed border-stone-400"
-                                    : "border-stone-600 focus:border-[#00B05F] bg-white"
-                                    }`}
-                                />
-                                <label className="flex items-center gap-2 mt-2.5 cursor-pointer select-none">
-                                  <input
-                                    type="checkbox"
-                                    checked={p.dontKnowGotra}
-                                    onChange={(e) => {
-                                      const checked = e.target.checked;
-                                      const newP = [...formData.participants];
-                                      newP[idx] = {
-                                        ...newP[idx],
-                                        dontKnowGotra: checked,
-                                        gotra: checked ? "" : newP[idx].gotra
-                                      };
-                                      setFormData({ ...formData, participants: newP });
-                                    }}
-                                    className="w-4 h-4 rounded border-stone-300 text-[#00B05F] focus:ring-[#00B05F]"
-                                  />
-                                  <span className="text-xs font-medium text-stone-600">
-                                    I do not know my gotra
-                                  </span>
-                                </label>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
+                            );
+                          })}
+                        </div>
+                      </div>
 
                       {/* Add Participant / Extra Ancestor Button */}
                       <div className="pt-1">
@@ -943,20 +929,72 @@ function SankalpContent() {
                               ...formData,
                               participants: [
                                 ...formData.participants,
-                                { name: "", gotra: "", dontKnowGotra: false }
+                                { name: "", gotra: formData.gotra, dontKnowGotra: formData.dontKnowGotra }
                               ]
                             })
                           }
-                          className="text-sm font-bold text-[#00B05F] bg-white border border-dashed border-[#00B05F] rounded-full px-5 py-2.5 flex items-center gap-1.5 hover:bg-[#00B05F]/5 transition-colors shadow-2xs"
+                          className="text-sm font-bold text-[#00B05F] bg-white border border-dashed border-[#00B05F] rounded-full px-5 py-2.5 flex items-center gap-1.5 hover:bg-[#00B05F]/5 transition-colors shadow-2xs cursor-pointer"
                         >
                           <span>{isTarpanam ? "+ Add Extra Ancestor" : "+ Add participant"}</span>
                           <span className="font-extrabold">+₹300</span>
                         </button>
-                        <p className="text-[11px] text-stone-500 mt-2.5 font-medium">
+                        <p className="text-[11px] text-stone-500 mt-2 font-medium">
                           {isTarpanam
                             ? "Ancestor names will be chanted with reverence during the coastal Rameswaram Tharpanam ritual."
                             : "These names will be included in the sacred sankalpam during the puja."}
                         </p>
+                      </div>
+
+                      {/* Single Unified Gotra Field for all participants */}
+                      <div className="pt-2">
+                        <label className="block text-stone-900 font-bold text-sm mb-2">
+                          Gotra
+                        </label>
+                        <input
+                          type="text"
+                          disabled={formData.dontKnowGotra}
+                          value={formData.dontKnowGotra ? "" : formData.gotra}
+                          onChange={(e) => {
+                            const newGotra = e.target.value;
+                            setFormData({
+                              ...formData,
+                              gotra: newGotra,
+                              participants: formData.participants.map(p => ({
+                                ...p,
+                                gotra: newGotra,
+                                dontKnowGotra: false
+                              }))
+                            });
+                          }}
+                          placeholder="Enter gotra (e.g. Kashyapa)"
+                          className={`w-full border rounded-xl px-4 py-3 text-sm font-semibold text-stone-900 outline-none transition shadow-2xs ${formData.dontKnowGotra
+                            ? "bg-[#f4f2ee] text-stone-500 cursor-not-allowed border-stone-300"
+                            : "border-stone-300 focus:border-[#00B05F] focus:ring-4 focus:ring-[#00B05F]/10 bg-white"
+                            }`}
+                        />
+                        <label className="flex items-center gap-2.5 mt-2.5 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={formData.dontKnowGotra}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setFormData({
+                                ...formData,
+                                dontKnowGotra: checked,
+                                gotra: checked ? "" : formData.gotra,
+                                participants: formData.participants.map(p => ({
+                                  ...p,
+                                  dontKnowGotra: checked,
+                                  gotra: checked ? "" : formData.gotra
+                                }))
+                              });
+                            }}
+                            className="w-4 h-4 rounded border-stone-300 text-[#00B05F] focus:ring-[#00B05F]"
+                          />
+                          <span className="text-xs font-medium text-stone-600">
+                            I do not know my gotra
+                          </span>
+                        </label>
                       </div>
                     </div>
 
@@ -1096,7 +1134,7 @@ function SankalpContent() {
                   {/* Date Box */}
                   <div className="bg-[#f0f4f8] border border-[#d6e2ed] rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs font-bold text-[#00B05F] mb-6">
                     <Calendar className="w-4 h-4 text-[#00B05F]" />
-                    <span>{pujaData?.date || "Saturday, 10 October"}</span>
+                    <span>{formatDayDateMonth(pujaData?.date) || pujaData?.date || "Sunday, 6 December"}</span>
                   </div>
 
                   {/* Breakdown */}
