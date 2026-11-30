@@ -10,7 +10,7 @@ export const validateVerifyOtp = (body) => {
     const mobile = String(body.mobileNumber).trim();
     if (!/^\d{10}$/.test(mobile)) return "Mobile number must be exactly 10 digits";
     const otp = String(body.otp).trim();
-    if (!/^\d{6}$/.test(otp)) return "OTP must be exactly 6 digits";
+    if (!/^\d{4}$/.test(otp)) return "OTP must be exactly 4 digits";
     return null;
 };
 

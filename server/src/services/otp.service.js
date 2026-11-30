@@ -6,7 +6,7 @@ const OTP_EXPIRY_TIME = 2 * 60 * 1000; // 2 minutes
 const RESEND_COOLDOWN = 60 * 1000; // 60 seconds
 
 export const generateOTP = () => {
-    return crypto.randomInt(100000, 1000000).toString();
+    return crypto.randomInt(1000, 10000).toString();
 };
 
 export const hashOtp = (otp) => {

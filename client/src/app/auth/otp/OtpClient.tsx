@@ -77,8 +77,8 @@ export default function OtpClient() {
   //   router.push(callbackUrl);
   // };
 
-  const handleVerifyOtp = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleVerifyOtp = async (event?: React.FormEvent<HTMLFormElement>, otpToVerify?: string) => {
+    if (event) event.preventDefault();
     setError("");
 
     if (!otpPayload) {
@@ -86,9 +86,9 @@ export default function OtpClient() {
       return;
     }
 
-    const otpValue = otp.trim();
-    if (!/^[0-9]{4,8}$/.test(otpValue)) {
-      setError("Enter the OTP sent to your number");
+    const otpValue = (otpToVerify || otp).trim();
+    if (!/^[0-9]{4}$/.test(otpValue)) {
+      setError("Enter the 4-digit OTP sent to your number");
       return;
     }
 
@@ -164,7 +164,7 @@ export default function OtpClient() {
               <AstroVedMark size={52} />
               <h2 className="mt-5 text-white font-bold text-2xl leading-tight">Verify OTP</h2>
               <p className="mt-3 text-white/80 text-sm leading-relaxed">
-                Enter the 6-digit code sent to your {isEmail ? "email" : "WhatsApp"} to continue securely.
+                Enter the 4-digit code sent to your {isEmail ? "email" : "WhatsApp"} to continue securely.
               </p>
             </div>
             <div className="mt-8 space-y-1.5">
@@ -227,9 +227,15 @@ export default function OtpClient() {
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={8}
+                  maxLength={4}
                   value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, "");
+                    setOtp(val);
+                    if (val.length === 4) {
+                      handleVerifyOtp(undefined, val);
+                    }
+                  }}
                   placeholder="Enter OTP"
                   className="w-full max-w-[260px] h-14 rounded-xl border-2 border-primary bg-[#f0efff] text-center text-2xl font-bold text-[#342151] outline-none tracking-widest transition-all focus:ring-2 focus:ring-[#ddd1ff]"
                 />
@@ -267,10 +273,10 @@ export default function OtpClient() {
               <button
                 id="otp-submit-btn"
                 type="submit"
-                disabled={loading || otp.trim().length < 4 || !otpPayload}
+                disabled={loading || otp.trim().length !== 4 || !otpPayload}
                 className="w-full rounded-xl px-4 py-3.5 text-base font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50"
                 style={
-                  !loading && otp.trim().length >= 4 && otpPayload
+                  !loading && otp.trim().length === 4 && otpPayload
                     ? { background: "linear-gradient(135deg, #6869F9 0%, #4546d4 100%)", boxShadow: "0 10px 24px rgba(104,105,249,0.35)" }
                     : { background: "#c4b8f0" }
                 }

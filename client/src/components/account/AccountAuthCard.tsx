@@ -70,11 +70,11 @@ export default function AccountAuthCard() {
     }
   };
 
-  const handleDirectVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanOtp = directOtp.trim();
-    if (cleanOtp.length !== 6) {
-      setDirectError("Please enter the 6-digit OTP");
+  const handleDirectVerifyOtp = async (e?: React.FormEvent, otpToVerify?: string) => {
+    if (e) e.preventDefault();
+    const cleanOtp = (otpToVerify || directOtp).trim();
+    if (cleanOtp.length !== 4) {
+      setDirectError("Please enter the 4-digit OTP");
       return;
     }
     setDirectError("");
@@ -172,8 +172,8 @@ export default function AccountAuthCard() {
             </h3>
             <p className="text-gray-500 text-xs mb-5 sm:mb-6">
               {directStep === "phone"
-                ? "Enter your mobile number to receive a 6-digit one-time password."
-                : `Enter the 6-digit verification code sent to +91 ${directPhone}.`}
+                ? "Enter your mobile number to receive a 4-digit one-time password."
+                : `Enter the 4-digit verification code sent to +91 ${directPhone}.`}
             </p>
 
             {directError && (
@@ -246,7 +246,7 @@ export default function AccountAuthCard() {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-bold text-gray-700">
-                      6-Digit OTP
+                      4-Digit OTP
                     </label>
                     <button
                       type="button"
@@ -260,20 +260,54 @@ export default function AccountAuthCard() {
                       Change Number
                     </button>
                   </div>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={directOtp}
-                    onChange={(e) => setDirectOtp(e.target.value.replace(/\D/g, ""))}
-                    placeholder="• • • • • •"
-                    autoFocus
-                    className="w-full px-4 py-3 text-center text-xl tracking-[0.4em] font-mono font-bold text-gray-900 rounded-xl border border-gray-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none transition shadow-2xs"
-                  />
+                  {/* 4 Segmented OTP Input Boxes */}
+                  <div className="relative">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={directOtp}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, "");
+                        setDirectOtp(val);
+                        if (val.length === 4) {
+                          handleDirectVerifyOtp(undefined, val);
+                        }
+                      }}
+                      autoFocus
+                      className="absolute inset-0 w-full h-full opacity-0 z-20 cursor-pointer caret-transparent"
+                    />
+
+                    <div className="grid grid-cols-4 gap-3 sm:gap-4">
+                      {[0, 1, 2, 3].map((index) => {
+                        const char = directOtp[index] || "";
+                        const isFocused = directOtp.length === index;
+                        return (
+                          <div
+                            key={index}
+                            className={`h-14 sm:h-16 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-bold font-mono transition-all duration-200 relative bg-white shadow-2xs ${
+                              isFocused
+                                ? "border-emerald-600 ring-4 ring-emerald-500/10 bg-emerald-50/20"
+                                : char
+                                ? "border-emerald-600 text-stone-900"
+                                : "border-stone-200 text-stone-400"
+                            }`}
+                          >
+                            {char ? (
+                              <span>{char}</span>
+                            ) : isFocused ? (
+                              <div className="w-0.5 h-6 bg-emerald-600 animate-pulse rounded-full" />
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={directLoading || directOtp.trim().length !== 6}
+                  disabled={directLoading || directOtp.trim().length !== 4}
                   className="w-full bg-[#00B05F] hover:bg-[#009651] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-xl transition shadow-xs hover:shadow-md flex items-center justify-center gap-2 text-sm cursor-pointer"
                 >
                   {directLoading ? (

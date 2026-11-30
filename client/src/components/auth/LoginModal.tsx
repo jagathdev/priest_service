@@ -122,8 +122,8 @@ export default function LoginModal({ isOpen, onClose, onSuccess }: LoginModalPro
   const handleVerifyOtp = async (e?: React.FormEvent, otpToVerify?: string) => {
     if (e) e.preventDefault();
     const cleanOtp = (otpToVerify || otp).trim();
-    if (cleanOtp.length !== 6) {
-      setError("Please enter the 6-digit verification OTP");
+    if (cleanOtp.length !== 4) {
+      setError("Please enter the 4-digit verification OTP");
       return;
     }
 
@@ -292,23 +292,49 @@ export default function LoginModal({ isOpen, onClose, onSuccess }: LoginModalPro
             </p>
 
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <input
-                ref={otpInputRef}
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                value={otp}
-                onChange={(e) => {
-                  const val = e.target.value.replace(/\D/g, "");
-                  setOtp(val);
-                  if (val.length === 6) {
-                    handleVerifyOtp(undefined, val);
-                  }
-                }}
-                placeholder="Enter 6-digit OTP"
-                className={`w-full text-center text-xl font-bold py-3.5 border border-emerald-500 rounded-2xl outline-none bg-green-50/50 text-gray-900 placeholder:text-stone-400 placeholder:font-normal placeholder:text-sm placeholder:tracking-normal transition-all ${otp ? "tracking-[0.4em] font-mono" : "tracking-normal font-sans"
-                  }`}
-              />
+              {/* 4 Segmented OTP Input Boxes */}
+              <div className="relative">
+                <input
+                  ref={otpInputRef}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={otp}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, "");
+                    setOtp(val);
+                    if (val.length === 4) {
+                      handleVerifyOtp(undefined, val);
+                    }
+                  }}
+                  autoFocus
+                  className="absolute inset-0 w-full h-full opacity-0 z-20 cursor-pointer caret-transparent"
+                />
+
+                <div className="grid grid-cols-4 gap-3">
+                  {[0, 1, 2, 3].map((index) => {
+                    const char = otp[index] || "";
+                    const isFocused = otp.length === index;
+                    return (
+                      <div
+                        key={index}
+                        className={`h-14 sm:h-16 rounded-2xl border-2 flex items-center justify-center text-xl sm:text-2xl font-bold font-mono transition-all duration-200 relative bg-white shadow-2xs ${isFocused
+                          ? "border-emerald-600 ring-4 ring-emerald-500/10 bg-green-50/30"
+                          : char
+                            ? "border-emerald-600 text-stone-900 bg-green-50/20"
+                            : "border-stone-200 text-stone-400"
+                          }`}
+                      >
+                        {char ? (
+                          <span>{char}</span>
+                        ) : isFocused ? (
+                          <div className="w-0.5 h-6 bg-emerald-600 animate-pulse rounded-full" />
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div className="text-center">
                 {resendTimer > 0 ? (
@@ -335,7 +361,7 @@ export default function LoginModal({ isOpen, onClose, onSuccess }: LoginModalPro
 
               <button
                 type="submit"
-                disabled={otp.length !== 6 || loading}
+                disabled={otp.length !== 4 || loading}
                 className="w-full bg-success hover:bg-[#009644] active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-base py-3.5 px-6 rounded-full flex items-center justify-center relative shadow-md transition-all mt-4"
               >
                 <span>{loading ? "Verifying..." : "Verify & Continue"}</span>

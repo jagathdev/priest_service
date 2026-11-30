@@ -85,10 +85,10 @@ export const verifyOtp = async (req, res) => {
         }
 
         // Validate OTP format
-        if (!/^\d{6}$/.test(enteredOtp)) {
+        if (!/^\d{4}$/.test(enteredOtp)) {
             return res.status(400).json({
                 success: false,
-                message: "OTP must be exactly 6 digits",
+                message: "OTP must be exactly 4 digits",
             });
         }
 
