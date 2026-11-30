@@ -20,6 +20,9 @@ import {
   Sparkles,
   Globe,
   Loader2,
+  Video,
+  UserCheck,
+  Landmark,
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import { clearUtmAttribution } from "@/lib/utmTracker";
@@ -510,204 +513,226 @@ function SuccessContent() {
         </div>
       )}
 
-      <div className="mx-auto max-w-3xl px-4 py-16 space-y-10 flex flex-col items-center">
-        {/* ── Top Success Indicator ─────────────────────────────────────── */}
-        <div className="flex flex-col items-center text-center space-y-4">
-          <div className="w-24 h-24 rounded-full bg-green-50 flex items-center justify-center border-8 border-green-50/50 mb-2">
-            <div className="w-16 h-16 rounded-full bg-[#1e9e4a] flex items-center justify-center shadow-lg">
-              <Check className="w-8 h-8 text-white" strokeWidth={3} />
+      <div className="min-h-screen bg-[#FDFBF7] py-10 px-4 sm:px-6">
+        <div className="mx-auto max-w-2xl space-y-8 flex flex-col items-center">
+          {/* Top Success Header */}
+          <div className="flex flex-col items-center text-center space-y-3.5">
+            <div className="mb-2">
+              <div className="w-20 h-20 rounded-full bg-emerald-100/70 flex items-center justify-center animate-in zoom-in-75 duration-300">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#00A859] to-[#00C86E] flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-4 ring-white">
+                  <Check className="w-7 h-7 text-white stroke-[3]" />
+                </div>
+              </div>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl font-serif font-black text-stone-900 tracking-tight">
+              {isHoma ? "Homa Booking Successful" : "Booking Successful"}
+            </h1>
+            <p className="text-stone-600 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+              {isHoma
+                ? "Your sacred Homa is booked. Our Pandits will prepare your sankalpam and invoke divine blessings at the temple."
+                : "Your sacred puja is booked. Our Pandits will begin the preparations — blessings are on their way to you."}
+            </p>
+
+            {/* Booking ID Badge */}
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-stone-600 bg-white px-4 py-2 rounded-full border border-stone-200/90 shadow-2xs mt-1">
+              <Copy className="w-3.5 h-3.5 text-stone-400" />
+              <span>Booking ID</span>
+              <span className="text-[#980000] font-black font-mono tracking-wider">{displayOrderNumber}</span>
             </div>
           </div>
-          <h1 className="text-3xl md:text-4xl font-serif text-stone-900 mb-1">
-            {isHoma ? "Homa Booking Successful" : "Booking Successful"}
-          </h1>
-          <p className="text-stone-500 text-sm max-w-md mx-auto">
-            {isHoma
-              ? "Your sacred Homa is booked. Our verified priests will prepare your sankalpam and invoke divine blessings at the temple. 🙏"
-              : "Your sacred puja is booked. Our Pandits will begin the preparations — blessings are on their way to you. 🙏"}
-          </p>
-          <div className="mt-4 flex items-center gap-2 text-xs font-bold text-stone-500 bg-stone-50 px-4 py-2 rounded-full border border-stone-100">
-            <Copy className="w-4 h-4 text-stone-400" />
-            Booking ID <span className="text-[#f15a29] font-mono">{displayOrderNumber}</span>
-          </div>
-        </div>
 
-        {/* ── HOMA PRASADAM DELIVERY ADDRESS CARD (Only for Homas) ───────────────── */}
-        {isHoma && (
-          <div className="w-full bg-gradient-to-br from-amber-50/70 via-[#FFF9F2] to-emerald-50/40 border-2 border-amber-200/80 rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                  <Gift className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-serif font-black text-stone-900 text-base sm:text-lg">
-                      Sacred Prasad &amp; Energized sacred Ash Delivery
-                    </h3>
-                    <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      Included
-                    </span>
+          {/* ── HOMA PRASADAM DELIVERY ADDRESS CARD (Only for Homas) ───────────────── */}
+          {isHoma && (
+            <div className="w-full bg-gradient-to-br from-amber-50/80 via-[#FFFBF5] to-emerald-50/40 border-2 border-amber-200/80 rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                    <Gift className="w-6 h-6" />
                   </div>
-                  <p className="text-stone-600 text-xs sm:text-[13px] font-medium mt-1 leading-relaxed max-w-xl">
-                    In this homa, sanctified prasad and energized sacred ash will be delivered directly to your doorstep by courier.
-                  </p>
-
-                  {/* Confirmed Address Preview */}
-                  {orderData?.hasDeliveryAddress && orderData.deliveryAddress ? (
-                    <div className="mt-3.5 bg-white/95 border border-amber-200 rounded-xl p-3 text-xs text-stone-700 space-y-0.5">
-                      <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Delivery Address Confirmed</span>
-                      </div>
-                      <p className="font-semibold text-stone-900 pt-1">
-                        {orderData.deliveryAddress.fullName || "Devotee"} ({orderData.deliveryAddress.phone})
-                      </p>
-                      <p className="text-stone-600">
-                        {orderData.deliveryAddress.addressLine1}
-                        {orderData.deliveryAddress.addressLine2 ? `, ${orderData.deliveryAddress.addressLine2}` : ""}
-                        , {orderData.deliveryAddress.city}, {orderData.deliveryAddress.state} - {orderData.deliveryAddress.pincode}
-                        {orderData.deliveryAddress.country ? ` (${orderData.deliveryAddress.country})` : ""}
-                      </p>
-                      {orderData.deliveryAddress.landmark && (
-                        <p className="text-stone-400 text-[11px]">Landmark: {orderData.deliveryAddress.landmark}</p>
-                      )}
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-serif font-black text-stone-900 text-base sm:text-lg">
+                        Sacred Prasad &amp; Energized sacred Ash Delivery
+                      </h3>
+                      <span className="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        Included
+                      </span>
                     </div>
-                  ) : (
-                    <p className="text-amber-800 text-xs font-semibold mt-2 flex items-center gap-1.5">
-                      <Truck className="w-4 h-4 text-amber-600 shrink-0" />
-                      Please submit your delivery address so we can ship the prasadam.
+                    <p className="text-stone-600 text-xs sm:text-[13px] font-medium mt-1 leading-relaxed max-w-xl">
+                      In this homa, sanctified prasad and energized sacred ash will be delivered directly to your doorstep by courier.
                     </p>
-                  )}
+
+                    {/* Confirmed Address Preview */}
+                    {orderData?.hasDeliveryAddress && orderData.deliveryAddress ? (
+                      <div className="mt-3.5 bg-white/95 border border-amber-200 rounded-xl p-3 text-xs text-stone-700 space-y-0.5">
+                        <div className="flex items-center gap-1.5 font-bold text-emerald-800">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Delivery Address Confirmed</span>
+                        </div>
+                        <p className="font-semibold text-stone-900 pt-1">
+                          {orderData.deliveryAddress.fullName || "Devotee"} ({orderData.deliveryAddress.phone})
+                        </p>
+                        <p className="text-stone-600">
+                          {orderData.deliveryAddress.addressLine1}
+                          {orderData.deliveryAddress.addressLine2 ? `, ${orderData.deliveryAddress.addressLine2}` : ""}
+                          , {orderData.deliveryAddress.city}, {orderData.deliveryAddress.state} - {orderData.deliveryAddress.pincode}
+                          {orderData.deliveryAddress.country ? ` (${orderData.deliveryAddress.country})` : ""}
+                        </p>
+                        {orderData.deliveryAddress.landmark && (
+                          <p className="text-stone-400 text-[11px]">Landmark: {orderData.deliveryAddress.landmark}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-amber-800 text-xs font-semibold mt-2 flex items-center gap-1.5">
+                        <Truck className="w-4 h-4 text-amber-600 shrink-0" />
+                        Please submit your delivery address so we can ship the prasadam.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Action Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsAddressModalOpen(true)}
+                  className="w-full sm:w-auto shrink-0 bg-[#00B05F] hover:bg-[#008F4C] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>{orderData?.hasDeliveryAddress ? "Update Address" : "Enter Delivery Address"}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ── Order Summary Card ─────────────────────────────────────── */}
+          <div className="w-full bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8">
+            <div className="flex justify-between items-start mb-6 pb-6 border-b border-stone-100">
+              <div className="space-y-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#00B05F]">
+                  {isHoma ? "Sacred Homa" : "Sacred Ritual"}
+                </span>
+                <h2 className="text-lg sm:text-xl font-serif font-black text-stone-900 leading-snug">
+                  {displayTitle}
+                </h2>
+              </div>
+              <div className="text-right shrink-0 pl-4">
+                <p className="text-[10px] text-stone-400 font-bold uppercase tracking-wider mb-0.5">Amount Paid</p>
+                <p className="text-2xl font-black text-[#00B05F]">₹{displayAmount}</p>
+              </div>
+            </div>
+
+            {/* Inclusions Box */}
+            <div className="bg-[#FAF8F5] rounded-2xl p-5 border border-stone-100">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-stone-700 mb-3 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00B05F]" />
+                {isHoma ? "Homa Inclusions" : "Puja Inclusions"}
+              </h3>
+              <div className="space-y-3.5">
+                <div className="flex items-start gap-3 text-xs sm:text-sm text-stone-700 font-medium">
+                  <div className="w-6 h-6 rounded-full bg-emerald-50 border border-emerald-200 text-[#00B05F] flex items-center justify-center shrink-0 mt-0.5">
+                    <Video className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </div>
+                  <span className="leading-relaxed">
+                    A complete video recording of the ritual will be sent to your WhatsApp within 48 hours.
+                  </span>
+                </div>
+                <div className="flex items-start gap-3 text-xs sm:text-sm text-stone-700 font-medium">
+                  <div className="w-6 h-6 rounded-full bg-emerald-50 border border-emerald-200 text-[#00B05F] flex items-center justify-center shrink-0 mt-0.5">
+                    <UserCheck className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </div>
+                  <span className="leading-relaxed">
+                    A personalized Sankalp taken using your name and Gotra.
+                  </span>
+                </div>
+                <div className="flex items-start gap-3 text-xs sm:text-sm text-stone-700 font-medium">
+                  <div className="w-6 h-6 rounded-full bg-emerald-50 border border-emerald-200 text-[#00B05F] flex items-center justify-center shrink-0 mt-0.5">
+                    <Landmark className="w-3.5 h-3.5" strokeWidth={2.5} />
+                  </div>
+                  <span className="leading-relaxed">
+                    {isHoma
+                      ? "Sanctified Homa energized sacred ash and blessed Prasadam couriered to your home."
+                      : "Puja is an authentic Vedic worship performed to seek divine blessings."}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Timeline ─────────────────────────────────────── */}
+          <div className="w-full bg-white rounded-3xl border border-stone-200 p-6 sm:p-7 shadow-sm">
+            <h3 className="text-sm font-serif font-black text-stone-900 pb-4 mb-5 border-b border-stone-100 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#00B05F]" />
+              What Happens Next?
+            </h3>
+
+            <div className="space-y-6 relative before:absolute before:left-[17px] before:top-3 before:bottom-3 before:w-[2px] before:bg-gradient-to-b before:from-[#00B05F] via-emerald-300 before:to-stone-200">
+              <div className="relative flex items-start gap-4">
+                <div className="w-9 h-9 rounded-full bg-emerald-50 border-2 border-[#00B05F] text-[#00B05F] flex items-center justify-center shrink-0 shadow-2xs z-10">
+                  <FileText className="w-4 h-4" strokeWidth={2.2} />
+                </div>
+                <div className="pt-0.5">
+                  <h4 className="text-sm font-bold text-stone-900">Sankalpam prepared</h4>
+                  <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+                    Our purohit prepares your sankalpam using the devotee names and gotra you provided.
+                  </p>
                 </div>
               </div>
 
-              {/* Action Button */}
-              <button
-                type="button"
-                onClick={() => setIsAddressModalOpen(true)}
-                className="w-full sm:w-auto shrink-0 bg-gradient-to-r from-[#00B05F] to-[#009644] hover:from-[#009644] hover:to-[#007A37] text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer"
+              <div className="relative flex items-start gap-4">
+                <div className="w-9 h-9 rounded-full bg-emerald-50 border-2 border-[#00B05F] text-[#00B05F] flex items-center justify-center shrink-0 shadow-2xs z-10">
+                  <Home className="w-4 h-4" strokeWidth={2.2} />
+                </div>
+                <div className="pt-0.5">
+                  <h4 className="text-sm font-bold text-stone-900">
+                    {isHoma ? "Homa performed at the temple" : "Puja performed at the temple"}
+                  </h4>
+                  <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+                    Your ritual is performed live by verified Pandits at the sacred temple.
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative flex items-start gap-4">
+                <div className="w-9 h-9 rounded-full bg-emerald-50 border-2 border-[#00B05F] text-[#00B05F] flex items-center justify-center shrink-0 shadow-2xs z-10">
+                  <PlayCircle className="w-4 h-4" strokeWidth={2.2} />
+                </div>
+                <div className="pt-0.5">
+                  <h4 className="text-sm font-bold text-stone-900">Video &amp; Prasad delivered</h4>
+                  <p className="text-xs text-stone-500 mt-1 leading-relaxed">
+                    {isHoma
+                      ? "Your video arrives on WhatsApp and sacred prasad is couriered to your address."
+                      : "Your puja video arrives on WhatsApp within 48 hours."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Action Buttons */}
+          <div className="flex flex-col items-center space-y-4 w-full pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full max-w-md sm:max-w-none">
+              <Link
+                href="/account?tab=bookings"
+                className="bg-[#00B05F] hover:bg-[#008F4C] active:scale-[0.99] text-white font-extrabold text-sm px-8 py-3.5 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 text-center"
               >
-                <MapPin className="w-4 h-4" />
-                <span>{orderData?.hasDeliveryAddress ? "Update Address" : "Enter Delivery Address"}</span>
-              </button>
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>View Bookings</span>
+              </Link>
+              <Link
+                href="/"
+                className="bg-white border border-stone-200 text-stone-700 hover:border-stone-300 hover:bg-stone-50 active:scale-[0.99] font-bold text-sm px-8 py-3.5 rounded-xl transition-all shadow-2xs flex items-center justify-center gap-2 text-center"
+              >
+                <Home className="w-4 h-4 text-stone-500 shrink-0" strokeWidth={2.2} />
+                <span>Back to Home</span>
+              </Link>
             </div>
+
+            <p className="text-xs font-semibold text-stone-600 flex items-center justify-center text-center gap-2 pt-1">
+              <i className="fa-brands fa-whatsapp text-base text-[#25D366]"></i>
+              <span>A confirmation message with order details has been sent to your WhatsApp.</span>
+            </p>
           </div>
-        )}
-
-        {/* ── Order Summary Card ─────────────────────────────────────── */}
-        <div className="w-full bg-white rounded-3xl border border-stone-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 md:p-8">
-          <div className="flex justify-between items-start mb-6 pb-6 border-b border-stone-100 border-dashed">
-            <div>
-              <h2 className="text-lg font-bold text-stone-900">{displayTitle}</h2>
-              {isHoma && (
-                <span className="inline-block mt-1 text-[11px] font-extrabold text-[#E65100] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200/60 uppercase tracking-wide">
-                  Sacred Homa
-                </span>
-              )}
-            </div>
-            <div className="text-right">
-              <p className="text-[10px] text-stone-500 font-bold uppercase tracking-wider mb-1">Amount Paid</p>
-              <p className="text-xl font-black text-success">₹{displayAmount}</p>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-extrabold text-stone-900 mb-4">
-              {isHoma ? "Homa Inclusions" : "Puja Inclusions"}
-            </h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2.5 text-sm text-stone-600 font-medium">
-                <span className="text-[#f15a29] mt-1 shrink-0 text-xs">◆</span>
-                A complete video recording of the ritual will be sent to your WhatsApp within 48 hours.
-              </li>
-              <li className="flex items-start gap-2.5 text-sm text-stone-600 font-medium">
-                <span className="text-[#f15a29] mt-1 shrink-0 text-xs">◆</span>
-                A personalized Sankalp taken using your name and Gotra.
-              </li>
-              {isHoma ? (
-                <li className="flex items-start gap-2.5 text-sm text-stone-600 font-medium">
-                  <span className="text-[#f15a29] mt-1 shrink-0 text-xs">◆</span>
-                  Sanctified Homa energized sacred ash and blessed Prasadam couriered to your home.
-                </li>
-              ) : (
-                <li className="flex items-start gap-2.5 text-sm text-stone-600 font-medium">
-                  <span className="text-[#f15a29] mt-1 shrink-0 text-xs">◆</span>
-                  Puja is a ritualistic worship performed to seek divine blessings.
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
-
-        {/* ── Timeline ─────────────────────────────────────── */}
-        <div className="w-full max-w-md mx-auto pt-4 relative">
-          <div className="absolute left-[19px] top-4 bottom-8 w-px bg-[#f15a29]/20 z-0"></div>
-
-          <div className="relative z-10 flex gap-4 mb-8">
-            <div className="w-10 h-10 rounded-full bg-white border-2 border-[#f15a29] flex items-center justify-center shrink-0 shadow-sm">
-              <FileText className="w-4 h-4 text-[#f15a29]" strokeWidth={2.5} />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-stone-900">Sankalpam prepared</h4>
-              <p className="text-xs text-stone-500 mt-1 font-medium leading-relaxed">
-                Our purohit prepares your sankalpam using the devotee names and gotra you provided.
-              </p>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex gap-4 mb-8">
-            <div className="w-10 h-10 rounded-full bg-white border-2 border-[#f15a29] flex items-center justify-center shrink-0 shadow-sm">
-              <Home className="w-4 h-4 text-[#f15a29]" strokeWidth={2.5} />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-stone-900">
-                {isHoma ? "Homa performed at the temple" : "Puja performed at the temple"}
-              </h4>
-              <p className="text-xs text-stone-500 mt-1 font-medium leading-relaxed">
-                Your ritual is performed live by verified Pandits at the sacred temple.
-              </p>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex gap-4">
-            <div className="w-10 h-10 rounded-full bg-white border-2 border-[#f15a29] flex items-center justify-center shrink-0 shadow-sm">
-              <PlayCircle className="w-4 h-4 text-[#f15a29]" strokeWidth={2.5} />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-stone-900">Video &amp; Prasad delivered</h4>
-              <p className="text-xs text-stone-500 mt-1 font-medium leading-relaxed">
-                {isHoma
-                  ? "Your video arrives on WhatsApp and sacred prasad is couriered to your address."
-                  : "Your puja video arrives on WhatsApp within 24 hours."}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Action Buttons ─────────────────────────────────────── */}
-        <div className="pt-4 flex flex-col items-center space-y-4 w-full">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-4 w-full max-w-md sm:max-w-none px-2 sm:px-0">
-            <Link
-              href="/account?tab=bookings"
-              className="bg-success hover:bg-[#009644] text-white font-extrabold text-xs sm:text-sm px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 text-center"
-            >
-              <Calendar className="w-4 h-4 shrink-0" />
-              <span>View Bookings</span>
-            </Link>
-            <Link
-              href="/"
-              className="bg-white border-2 border-stone-200 text-stone-700 hover:border-stone-300 hover:bg-stone-50 font-extrabold text-xs sm:text-sm px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 text-center"
-            >
-              <Home className="w-4 h-4 text-stone-500 shrink-0" strokeWidth={2.5} />
-              <span>Back to Home</span>
-            </Link>
-          </div>
-
-          <p className="text-[11px] sm:text-xs font-bold text-success flex items-center justify-center text-center gap-1.5 mt-2 sm:mt-4">
-            <i className="fa-brands fa-whatsapp text-sm text-[#25D366]"></i>
-            <span>A confirmation has been sent to your WhatsApp.</span>
-          </p>
         </div>
       </div>
 
