@@ -343,8 +343,8 @@ export const recordVisitorHit = async (landingPath?: string): Promise<void> => {
     if (!sessionId) return;
 
     // Do not track admin portal visits
-    const currentPath = landingPath || window.location.pathname;
-    if (currentPath.startsWith("/admin") || currentPath.startsWith("/api")) {
+    const currentPath = (landingPath || window.location.pathname || "").toLowerCase();
+    if (currentPath.startsWith("/admin") || currentPath.startsWith("/api") || currentPath.includes("/admin")) {
       return;
     }
 

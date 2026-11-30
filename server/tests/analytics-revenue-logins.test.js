@@ -94,4 +94,33 @@ describe("Analytics Visitor Stats, Revenue & Login Users API", () => {
     assert.ok(res.body.data.graphs.completedOrders.revenue !== undefined);
     assert.ok(res.body.data.graphs.loginUsers.newLoginsCount !== undefined);
   });
+
+  it("POST /api/analytics/track-visitor should skip /admin routes and not record them", async () => {
+    const res = await request(app)
+      .post("/api/analytics/track-visitor")
+      .send({
+        sessionId: "test_admin_session_123",
+        landingPage: "/admin/dashboard",
+        utmSource: "Direct"
+      });
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.success, true);
+    assert.strictEqual(res.body.skipped, true);
+    assert.strictEqual(res.body.reason, "admin_route_ignored");
+  });
+
+  it("POST /api/analytics/track-visitor should skip bare /admin route", async () => {
+    const res = await request(app)
+      .post("/api/analytics/track-visitor")
+      .send({
+        sessionId: "test_admin_session_456",
+        landingPage: "/admin",
+        utmSource: "Direct"
+      });
+
+    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.body.success, true);
+    assert.strictEqual(res.body.skipped, true);
+  });
 });

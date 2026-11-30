@@ -16,6 +16,11 @@ export default function UtmTracker() {
   useEffect(() => {
     captureUtmFromUrl();
 
+    // Do not record visitor hits for internal admin routes
+    if (pathname && (pathname.startsWith("/admin") || pathname.startsWith("/api"))) {
+      return;
+    }
+
     // Prevent duplicate hits for the exact same path and query in a single render cycle
     const fullPath = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
     if (lastRecordedPathRef.current !== fullPath) {

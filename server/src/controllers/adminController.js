@@ -463,11 +463,20 @@ export const getAdminStats = async (req, res) => {
     }));
 
     const todayDateKey = new Date().toISOString().slice(0, 10);
-    const totalVisitors = await VisitorHit.countDocuments({});
-    const todayVisitors = await VisitorHit.countDocuments({ dateKey: todayDateKey });
+    // Exclude internal admin portal visits so only real devotee visitors are counted
+    const nonAdminPageFilter = {
+      $or: [
+        { landingPage: { $exists: false } },
+        { landingPage: null },
+        { landingPage: { $not: /^\/?admin/i } }
+      ]
+    };
+    const totalVisitors = await VisitorHit.countDocuments(nonAdminPageFilter);
+    const todayVisitors = await VisitorHit.countDocuments({ ...nonAdminPageFilter, dateKey: todayDateKey });
 
     // Group visitors by UTM Source
     const visitorSourceStats = await VisitorHit.aggregate([
+      { $match: nonAdminPageFilter },
       {
         $group: {
           _id: { $ifNull: ["$utmSource", "Direct"] },
@@ -482,6 +491,7 @@ export const getAdminStats = async (req, res) => {
     const visitorCampaignStats = await VisitorHit.aggregate([
       {
         $match: {
+          ...nonAdminPageFilter,
           utmCampaign: { $exists: true, $ne: "" },
         },
       },

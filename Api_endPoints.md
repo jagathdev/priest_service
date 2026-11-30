@@ -928,12 +928,47 @@ Returns financial aggregates, revenue counts, and recent transaction records.
 ---
 
 ### 11.3 Get Visitor & Conversion Analytics (Visitor Stats & Logins)
-Returns real-time analytics for website views, OTP generation events, preorders, completed orders with full revenue fallback, devotee login breakdown (new vs. repeat logins), and traffic sources with UTM attribution.
+Returns real-time analytics for website views (excluding internal admin URLs `/admin/*`), OTP generation events, devotee logins, preorders, completed orders with full revenue fallback, and traffic sources with UTM attribution.
 - **Endpoint:** `GET /api/analytics/visitor-stats`
 - **Auth Required:** Yes (`Authorization: Bearer <admin_token>`)
 - **Query Parameters:**
   - `startDate` (optional, `YYYY-MM-DD`)
   - `endDate` (optional, `YYYY-MM-DD`)
+
+---
+
+### 11.4 Record Visitor Hit (Public Landing Hit)
+Records visitor hits for public customer pages. Internal routes such as `/admin` and `/api` are ignored and not counted.
+- **Endpoint:** `POST /api/analytics/track-visitor`
+- **Auth Required:** No (Public)
+- **Request Body:**
+```json
+{
+  "sessionId": "usr_ses_1732971200000_abc123",
+  "landingPage": "/puja/shani-puja",
+  "referrer": "https://google.com",
+  "utmSource": "Google",
+  "utmMedium": "cpc",
+  "utmCampaign": "shani_nivarana"
+}
+```
+- **Response for Public Page (`200 OK`):**
+```json
+{
+  "success": true,
+  "recorded": true,
+  "id": "674af123d456789abc012345"
+}
+```
+- **Response for Admin URL (`/admin/*`) (`200 OK`):**
+```json
+{
+  "success": true,
+  "recorded": false,
+  "skipped": true,
+  "reason": "admin_route_ignored"
+}
+```
 - **Response (`200 OK`):**
 ```json
 {

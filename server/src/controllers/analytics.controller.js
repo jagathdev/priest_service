@@ -26,6 +26,18 @@ export const trackVisitor = async (req, res) => {
       return res.status(400).json({ success: false, message: "sessionId is required" });
     }
 
+    // Skip tracking for admin and api routes
+    const rawLanding = String(landingPage || "/").trim();
+    const normalizedLanding = rawLanding.toLowerCase();
+    if (
+      normalizedLanding === "/admin" ||
+      normalizedLanding.startsWith("/admin/") ||
+      normalizedLanding.startsWith("/api/") ||
+      normalizedLanding.includes("/admin")
+    ) {
+      return res.status(200).json({ success: true, recorded: false, skipped: true, reason: "admin_route_ignored" });
+    }
+
     const todayDateKey = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
     const clientIp = req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "";
     const userAgent = req.headers["user-agent"] || "";
@@ -132,8 +144,16 @@ export const getVisitorStats = async (req, res) => {
 
     const continuousDates = getDatesArray(effectiveStartDate, effectiveEndDate);
 
-    // 1. WEBSITE VIEWS (VisitorHit)
-    const visitorMatch = {};
+    // 1. WEBSITE VIEWS (VisitorHit) - Exclude internal admin portal visits
+    const nonAdminPageFilter = {
+      $or: [
+        { landingPage: { $exists: false } },
+        { landingPage: null },
+        { landingPage: { $not: /^\/?admin/i } }
+      ]
+    };
+
+    const visitorMatch = { ...nonAdminPageFilter };
     if (startDate && endDate) {
       visitorMatch.dateKey = { $gte: String(startDate).trim(), $lte: String(endDate).trim() };
     } else if (startDate) {
@@ -143,10 +163,18 @@ export const getVisitorStats = async (req, res) => {
     }
 
     const totalVisitors = await VisitorHit.countDocuments(visitorMatch);
-    const todayVisitors = await VisitorHit.countDocuments({ dateKey: todayDateKey });
+    const todayVisitors = await VisitorHit.countDocuments({
+      ...nonAdminPageFilter,
+      dateKey: todayDateKey,
+    });
 
     const visitorTrendRaw = await VisitorHit.aggregate([
-      { $match: { dateKey: { $gte: effectiveStartDate, $lte: effectiveEndDate } } },
+      {
+        $match: {
+          ...nonAdminPageFilter,
+          dateKey: { $gte: effectiveStartDate, $lte: effectiveEndDate }
+        }
+      },
       {
         $group: {
           _id: "$dateKey",
