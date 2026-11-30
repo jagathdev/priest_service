@@ -2,7 +2,7 @@ import VisitorHit from "../models/VisitorHit.js";
 import Otp from "../models/otp.js";
 import PreOrderLead from "../models/PreOrderLead.js";
 import Order from "../models/Order.js";
-import User from "../models/User.js";
+import User from "../models/user.js";
 
 /**
  * Record a visitor hit (with deduplication per session per day)
