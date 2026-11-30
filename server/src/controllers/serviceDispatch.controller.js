@@ -256,11 +256,10 @@ export const exportDispatchExcel = async (req, res) => {
       // Format Participants List
       const participantsStr = Array.isArray(ord.participants) && ord.participants.length > 0
         ? ord.participants.map((p, i) => {
-            const isAncestor = isTarpanam ? (p.isAncestor || p.role === "ancestor" || i > 0) : false;
-            const tag = isTarpanam ? (isAncestor ? " (ancestor)" : " (devotee)") : "";
-            const gotraPart = p.gotra ? ` (${p.gotra})` : "";
-            return `${i + 1}. ${p.name || ""}${tag}${gotraPart}`;
-          }).join("\n")
+          const isAncestor = isTarpanam ? (p.isAncestor || p.role === "ancestor" || i > 0) : false;
+          const tag = isTarpanam ? (isAncestor ? " (ancestor)" : " (devotee)") : "";
+          return `${i + 1}. ${p.name || ""}${tag}`;
+        }).join("\n")
         : (isTarpanam && ord.customerName ? `${ord.customerName} (devotee)` : (ord.customerName || "-"));
 
       // Format Gotra

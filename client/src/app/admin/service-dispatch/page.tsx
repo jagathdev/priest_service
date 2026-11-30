@@ -470,7 +470,7 @@ export default function AdminServiceDispatchPage() {
                           {ord.orderNumber}
                         </span>
                       </td>
-          
+
                       {/* Service / Puja */}
                       <td className="py-3 px-3 align-middle overflow-hidden">
                         <span className="font-extrabold text-gray-900 block truncate" title={ord.pooja || ord.itemName}>
@@ -545,11 +545,6 @@ export default function AdminServiceDispatchPage() {
                                           </span>
                                         )}
                                       </span>
-                                      {p.gotra && (
-                                        <span className="text-[10px] font-normal text-gray-500">
-                                          ({p.gotra})
-                                        </span>
-                                      )}
                                     </div>
                                   );
                                 })
