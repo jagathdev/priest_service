@@ -207,9 +207,21 @@ export default function VisitorsSection() {
       trend: [],
       color: "purple" as const,
     },
+    loginUsers: {
+      title: "Devotee Logins",
+      prefix: "03",
+      count: 0,
+      todayCount: 0,
+      newLoginsCount: 0,
+      repeatLoginsCount: 0,
+      totalUsersCount: 0,
+      subtitle: "Registered devotee accounts",
+      trend: [],
+      color: "indigo" as const,
+    },
     purchaseInterest: {
       title: "Purchase Interest",
-      prefix: "03",
+      prefix: "04",
       count: 0,
       todayCount: 0,
       subtitle: "Preorder requests",
@@ -217,13 +229,15 @@ export default function VisitorsSection() {
       color: "orange" as const,
     },
     completedOrders: {
-      title: "Completed Orders",
-      prefix: "04",
+      title: "Total Bookings",
+      prefix: "05",
       count: 0,
       todayCount: 0,
-      subtitle: "Successfully completed",
+      subtitle: "Confirmed bookings",
       trend: [],
       color: "green" as const,
+      revenue: 0,
+      allTimeRevenue: 0,
     },
   };
 
@@ -368,12 +382,17 @@ export default function VisitorsSection() {
         </div>
       )}
 
-      {/* ── 4-Card 2x2 Grid Dashboard (Big & Spacious) ── */}
+      {/* ── Metric Graph Cards (Reordered: 01 Views, 02 OTP, 03 Devotee Logins, 04 Purchase Interest, 05 Total Bookings) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
         <MetricGraphCard data={graphs.websiteViews} loading={loading} />
         <MetricGraphCard data={graphs.otpGenerated} loading={loading} />
+        {graphs.loginUsers && (
+          <MetricGraphCard data={graphs.loginUsers} loading={loading} />
+        )}
         <MetricGraphCard data={graphs.purchaseInterest} loading={loading} />
-        <MetricGraphCard data={graphs.completedOrders} loading={loading} />
+        <div className="lg:col-span-2">
+          <MetricGraphCard data={graphs.completedOrders} loading={loading} />
+        </div>
       </div>
 
       {/* ── High-Design Traffic Channel & Campaign Attribution Section ── */}

@@ -927,6 +927,85 @@ Returns financial aggregates, revenue counts, and recent transaction records.
 
 ---
 
+### 11.3 Get Visitor & Conversion Analytics (Visitor Stats & Logins)
+Returns real-time analytics for website views, OTP generation events, preorders, completed orders with full revenue fallback, devotee login breakdown (new vs. repeat logins), and traffic sources with UTM attribution.
+- **Endpoint:** `GET /api/analytics/visitor-stats`
+- **Auth Required:** Yes (`Authorization: Bearer <admin_token>`)
+- **Query Parameters:**
+  - `startDate` (optional, `YYYY-MM-DD`)
+  - `endDate` (optional, `YYYY-MM-DD`)
+- **Response (`200 OK`):**
+```json
+{
+  "success": true,
+  "totalVisitors": 120,
+  "todayVisitors": 15,
+  "filteredVisitors": 120,
+  "activeVisitorsNow": 3,
+  "graphs": {
+    "websiteViews": {
+      "title": "Website Views",
+      "prefix": "01",
+      "count": 120,
+      "todayCount": 15,
+      "subtitle": "Total website views",
+      "trend": [{ "date": "2026-11-29", "label": "29 Nov", "count": 15 }],
+      "color": "blue"
+    },
+    "otpGenerated": {
+      "title": "OTP Generated",
+      "prefix": "02",
+      "count": 14,
+      "todayCount": 2,
+      "subtitle": "OTP generation events",
+      "trend": [{ "date": "2026-11-29", "label": "29 Nov", "count": 2 }],
+      "color": "purple"
+    },
+    "loginUsers": {
+      "title": "Devotee Logins",
+      "prefix": "03",
+      "count": 3,
+      "todayCount": 1,
+      "newLoginsCount": 0,
+      "repeatLoginsCount": 1,
+      "totalUsersCount": 3,
+      "subtitle": "Registered devotee accounts",
+      "trend": [{ "date": "2026-11-29", "label": "29 Nov", "count": 0 }],
+      "color": "indigo"
+    },
+    "purchaseInterest": {
+      "title": "Purchase Interest",
+      "prefix": "04",
+      "count": 6,
+      "todayCount": 1,
+      "subtitle": "Preorder requests",
+      "trend": [{ "date": "2026-11-29", "label": "29 Nov", "count": 1 }],
+      "color": "orange"
+    },
+    "completedOrders": {
+      "title": "Total Bookings",
+      "prefix": "05",
+      "count": 63,
+      "todayCount": 0,
+      "subtitle": "Confirmed bookings",
+      "revenue": 95420,
+      "allTimeRevenue": 95420,
+      "trend": [{ "date": "2026-11-29", "label": "29 Nov", "count": 0 }],
+      "color": "green"
+    }
+  },
+  "sourceBreakdown": [
+    { "source": "Direct", "count": 95 },
+    { "source": "Instagram", "count": 25 }
+  ],
+  "campaignBreakdown": [
+    { "campaign": "direct", "source": "Direct", "medium": "none", "count": 95 }
+  ]
+}
+```
+
+---
+
 ## 12. Admin Order Management & Livestream Scheduling
 
 ### 12.1 Get Orders List (With Filters, Search & Pagination)

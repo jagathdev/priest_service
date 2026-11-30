@@ -2,6 +2,7 @@ import VisitorHit from "../models/VisitorHit.js";
 import Otp from "../models/otp.js";
 import PreOrderLead from "../models/PreOrderLead.js";
 import Order from "../models/Order.js";
+import User from "../models/User.js";
 
 /**
  * Record a visitor hit (with deduplication per session per day)
@@ -160,21 +161,35 @@ export const getVisitorStats = async (req, res) => {
     const effectiveEndD = new Date(effectiveEndDate + "T23:59:59.999Z");
 
     const otpDateFilter = (startDate || endDate)
-      ? { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } }
+      ? {
+        $or: [
+          { updatedAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } },
+          { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } },
+        ]
+      }
       : {};
 
     const totalOtps = await Otp.countDocuments(otpDateFilter);
-    const todayOtps = await Otp.countDocuments({ createdAt: { $gte: todayStart, $lte: todayEnd } });
+    // Align with dashboard: check both updatedAt and createdAt for today's OTP activity
+    const todayOtps = await Otp.countDocuments({
+      $or: [
+        { updatedAt: { $gte: todayStart, $lte: todayEnd } },
+        { createdAt: { $gte: todayStart, $lte: todayEnd } }
+      ]
+    });
 
     const otpTrendRaw = await Otp.aggregate([
       {
         $match: {
-          createdAt: { $gte: effectiveStartD, $lte: effectiveEndD },
+          $or: [
+            { updatedAt: { $gte: effectiveStartD, $lte: effectiveEndD } },
+            { createdAt: { $gte: effectiveStartD, $lte: effectiveEndD } }
+          ],
         },
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", date: { $ifNull: ["$updatedAt", "$createdAt"] } } },
           count: { $sum: 1 },
         },
       },
@@ -204,23 +219,52 @@ export const getVisitorStats = async (req, res) => {
     ]);
     const preOrderTrend = mapTrendToDates(preOrderTrendRaw, continuousDates);
 
-    // 4. COMPLETED ORDERS & REVENUE (Order: orderStatus === "completed")
+    // 4. BOOKINGS & TOTAL REVENUE (Confirmed & Paid Bookings)
+    // Matches Dashboard Logic: paymentStatus === "paid" OR orderStatus !== "created" & paymentStatus !== "failed"
+    const paidBookingBaseFilter = {
+      orderStatus: { $ne: "created" },
+      paymentStatus: { $nin: ["failed"] },
+    };
+
     const orderDateFilter = (startDate || endDate)
       ? {
-        orderStatus: "completed",
+        ...paidBookingBaseFilter,
         createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") },
       }
-      : { orderStatus: "completed" };
+      : paidBookingBaseFilter;
 
     const totalCompletedOrders = await Order.countDocuments(orderDateFilter);
     const todayCompletedOrders = await Order.countDocuments({
-      orderStatus: "completed",
+      ...paidBookingBaseFilter,
       createdAt: { $gte: todayStart, $lte: todayEnd },
     });
 
-    // Calculate total revenue & today's revenue for completed orders
+    // Calculate all-time total revenue for paid bookings (matches Dashboard: ₹95,420)
+    const allTimeRevenueAgg = await Order.aggregate([
+      {
+        $match: {
+          paymentStatus: "paid",
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: { $ifNull: ["$pricing.total", 0] } },
+        },
+      },
+    ]);
+    const allTimeRevenue = allTimeRevenueAgg.length > 0 ? (allTimeRevenueAgg[0].totalRevenue || 0) : 0;
+
+    // Calculate total revenue & today's revenue for paid bookings in active date range
     const revenueAgg = await Order.aggregate([
-      { $match: orderDateFilter },
+      {
+        $match: (startDate || endDate)
+          ? {
+            paymentStatus: "paid",
+            createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") },
+          }
+          : { paymentStatus: "paid" },
+      },
       {
         $group: {
           _id: null,
@@ -233,7 +277,7 @@ export const getVisitorStats = async (req, res) => {
     const todayRevenueAgg = await Order.aggregate([
       {
         $match: {
-          orderStatus: "completed",
+          paymentStatus: "paid",
           createdAt: { $gte: todayStart, $lte: todayEnd },
         },
       },
@@ -249,7 +293,7 @@ export const getVisitorStats = async (req, res) => {
     const orderTrendRaw = await Order.aggregate([
       {
         $match: {
-          orderStatus: "completed",
+          ...paidBookingBaseFilter,
           createdAt: { $gte: effectiveStartD, $lte: effectiveEndD },
         },
       },
@@ -262,6 +306,46 @@ export const getVisitorStats = async (req, res) => {
       },
     ]);
     const completedOrdersTrend = mapTrendToDates(orderTrendRaw, continuousDates);
+
+    // 5. DEVOTEE LOGIN ANALYTICS (New Logins vs Repeat Logins)
+    // New Login = Devotee whose mobile number was registered newly within the filtered date range (first login)
+    // Repeat Login = Existing devotee who returned and logged in again within the filtered date range (loginCount > 1)
+    const totalUsersInDb = await User.countDocuments({ role: "user" });
+
+    // New Logins: strictly users newly created within this date range
+    const newLoginsCount = await User.countDocuments({
+      role: "user",
+      createdAt: { $gte: effectiveStartD, $lte: effectiveEndD },
+    });
+
+    // Repeat Logins: existing users (created before or during date range) who logged in again (loginCount > 1) within the date range
+    const repeatLoginsCount = await User.countDocuments({
+      role: "user",
+      lastLoginAt: { $gte: effectiveStartD, $lte: effectiveEndD },
+      loginCount: { $gt: 1 },
+    });
+
+    // Active devotees who logged in today
+    const todayActiveLogins = await User.countDocuments({
+      role: "user",
+      lastLoginAt: { $gte: todayStart, $lte: todayEnd },
+    });
+
+    // Daily Login Trend
+    const loginTrendRaw = await User.aggregate([
+      {
+        $match: {
+          lastLoginAt: { $gte: effectiveStartD, $lte: effectiveEndD }
+        }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$lastLoginAt" } },
+          count: { $sum: 1 },
+        }
+      }
+    ]);
+    const loginTrend = mapTrendToDates(loginTrendRaw, continuousDates);
 
     const formatSourceName = (src) => {
       if (!src || !src.trim() || src.trim().toLowerCase() === "direct") return "Direct";
@@ -322,14 +406,14 @@ export const getVisitorStats = async (req, res) => {
     return res.status(200).json({
       success: true,
       data: {
-        // 4 Core Graphs Data
+        // 5 Core Metric Graphs Data (Ordered 01..05 as requested)
         graphs: {
           websiteViews: {
             title: "Website Views",
             prefix: "01",
             count: totalVisitors,
             todayCount: todayVisitors,
-            subtitle: "Total visitors",
+            subtitle: "Total website views",
             trend: visitorTrend,
             color: "blue",
           },
@@ -342,9 +426,21 @@ export const getVisitorStats = async (req, res) => {
             trend: otpTrend,
             color: "purple",
           },
+          loginUsers: {
+            title: "Devotee Logins",
+            prefix: "03",
+            count: totalUsersInDb || 0,
+            todayCount: todayActiveLogins || 0,
+            newLoginsCount: newLoginsCount || 0,
+            repeatLoginsCount: repeatLoginsCount || 0,
+            totalUsersCount: totalUsersInDb || 0,
+            subtitle: "Registered devotee accounts",
+            trend: loginTrend,
+            color: "indigo",
+          },
           purchaseInterest: {
             title: "Purchase Interest",
-            prefix: "03",
+            prefix: "04",
             count: totalPreOrders,
             todayCount: todayPreOrders,
             subtitle: "Preorder requests",
@@ -352,17 +448,21 @@ export const getVisitorStats = async (req, res) => {
             color: "orange",
           },
           completedOrders: {
-            title: "Completed Orders",
-            prefix: "04",
-            count: totalCompletedOrders,
-            todayCount: todayCompletedOrders,
-            subtitle: "Successfully completed",
-            revenue: totalRevenue,
-            todayRevenue: todayRevenue,
+            title: "Total Bookings",
+            prefix: "05",
+            count: totalCompletedOrders || 0,
+            todayCount: todayCompletedOrders || 0,
+            subtitle: "Confirmed bookings",
+            revenue: totalRevenue || 0,
+            allTimeRevenue: allTimeRevenue || 0,
+            todayRevenue: todayRevenue || 0,
             trend: completedOrdersTrend,
             color: "green",
           },
         },
+        // Top-level revenue metrics with safe 0 fallback
+        totalRevenue: totalRevenue || 0,
+        allTimeRevenue: allTimeRevenue || 0,
         // Preserved fields for existing visitor breakdown
         totalVisitors,
         todayVisitors,

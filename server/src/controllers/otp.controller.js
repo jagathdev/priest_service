@@ -196,6 +196,7 @@ export const verifyOtp = async (req, res) => {
         // ==========================================
 
         const sessionExpiryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days active session
+        const now = new Date();
 
         if (!user) {
             user = await User.create({
@@ -207,14 +208,16 @@ export const verifyOtp = async (req, res) => {
                 walletBalance: 0,
                 addresses: [],
                 isLoggedIn: true,
-                lastLoginAt: new Date(),
+                firstLoginAt: now,
+                lastLoginAt: now,
+                loginCount: 1,
                 sessionExpiresAt: sessionExpiryDate,
                 utmSource: String(utmSource || "Direct").trim(),
                 utmMedium: String(utmMedium || "").trim(),
                 utmCampaign: String(utmCampaign || "").trim(),
                 referrer: String(referrer || "").trim(),
                 landingPage: String(landingPage || "").trim(),
-                firstVisitedAt: firstVisitedAt ? new Date(firstVisitedAt) : new Date(),
+                firstVisitedAt: firstVisitedAt ? new Date(firstVisitedAt) : now,
             });
 
             isNewUser = true;
@@ -223,7 +226,11 @@ export const verifyOtp = async (req, res) => {
             user.mobileNumber = standardMobile;
             user.isVerified = true;
             user.isLoggedIn = true;
-            user.lastLoginAt = new Date();
+            if (!user.firstLoginAt) {
+                user.firstLoginAt = user.createdAt || now;
+            }
+            user.lastLoginAt = now;
+            user.loginCount = (user.loginCount || 0) + 1;
             user.sessionExpiresAt = sessionExpiryDate;
             if (!user.name || user.name.trim() === "") {
                 user.name = "Devotee";

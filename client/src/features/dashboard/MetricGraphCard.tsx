@@ -6,6 +6,7 @@ import {
   ShieldCheckIcon,
   ShoppingBagIcon,
   CheckCircleIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import { DashboardMetricGraph } from "./types";
 
@@ -87,6 +88,24 @@ const COLOR_MAP = {
     tooltipCountColor: "text-emerald-600",
     caretBorder: "border-r border-b border-emerald-200 bg-white",
   },
+  indigo: {
+    text: "text-indigo-800",
+    bgCard: "bg-white",
+    borderCard: "border-indigo-150 hover:border-indigo-300 shadow-sm hover:shadow-md",
+    iconBg: "bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs",
+    tagBg: "bg-indigo-50/80 text-indigo-800 border border-indigo-200",
+    barFill: "#c7d2fe",
+    barHover: "#a5b4fc",
+    lineStroke: "#4f46e5",
+    dotFill: "#4f46e5",
+    gridColor: "#f1f5f9",
+    tooltipBg: "bg-white",
+    tooltipBorder: "border-indigo-200",
+    tooltipShadow: "shadow-[0_12px_28px_rgba(79,70,229,0.18)]",
+    tooltipBadgeBg: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    tooltipCountColor: "text-indigo-600",
+    caretBorder: "border-r border-b border-indigo-200 bg-white",
+  },
 };
 
 export default function MetricGraphCard({ data, loading }: MetricGraphCardProps) {
@@ -106,6 +125,8 @@ export default function MetricGraphCard({ data, loading }: MetricGraphCardProps)
         return <ShoppingBagIcon className="w-6 h-6 text-amber-700" />;
       case "green":
         return <CheckCircleIcon className="w-6 h-6 text-emerald-600" />;
+      case "indigo":
+        return <UserGroupIcon className="w-6 h-6 text-indigo-600" />;
     }
   };
 
@@ -207,7 +228,34 @@ export default function MetricGraphCard({ data, loading }: MetricGraphCardProps)
               Total Revenue
             </span>
             <div className="text-xl sm:text-2xl font-black text-emerald-700 tracking-tight leading-tight mt-0.5 font-mono">
-              ₹{data.revenue.toLocaleString("en-IN")}
+              ₹{(data.revenue ?? 0).toLocaleString("en-IN")}
+            </div>
+            {data.allTimeRevenue !== undefined && data.allTimeRevenue !== data.revenue && (
+              <span className="text-[10px] font-medium text-emerald-600 block mt-0.5">
+                All-Time: ₹{data.allTimeRevenue.toLocaleString("en-IN")}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Login Breakdown Badges for Login Users */}
+        {(data.newLoginsCount !== undefined || data.repeatLoginsCount !== undefined) && (
+          <div className="flex items-center gap-2">
+            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+              <span className="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider block">
+                New Logins
+              </span>
+              <div className="text-base sm:text-lg font-black text-indigo-900 tracking-tight leading-tight mt-0.5 font-mono">
+                {(data.newLoginsCount ?? 0).toLocaleString("en-IN")}
+              </div>
+            </div>
+            <div className="bg-purple-50 border border-purple-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+              <span className="text-[10px] font-extrabold text-purple-700 uppercase tracking-wider block">
+                Repeat Logins
+              </span>
+              <div className="text-base sm:text-lg font-black text-purple-900 tracking-tight leading-tight mt-0.5 font-mono">
+                {(data.repeatLoginsCount ?? 0).toLocaleString("en-IN")}
+              </div>
             </div>
           </div>
         )}

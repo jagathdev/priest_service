@@ -133,9 +133,19 @@ const userSchema = new mongoose.Schema(
             default: false,
             index: true,
         },
+        firstLoginAt: {
+            type: Date,
+            default: null,
+            index: true,
+        },
         lastLoginAt: {
             type: Date,
             default: null,
+            index: true,
+        },
+        loginCount: {
+            type: Number,
+            default: 0,
         },
         sessionExpiresAt: {
             type: Date,

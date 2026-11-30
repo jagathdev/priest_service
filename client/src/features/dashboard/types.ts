@@ -11,9 +11,13 @@ export interface DashboardMetricGraph {
   todayCount: number;
   subtitle: string;
   trend: GraphTrendItem[];
-  color: "blue" | "purple" | "orange" | "green";
+  color: "blue" | "purple" | "orange" | "green" | "indigo";
   revenue?: number;
+  allTimeRevenue?: number;
   todayRevenue?: number;
+  newLoginsCount?: number;
+  repeatLoginsCount?: number;
+  totalUsersCount?: number;
 }
 
 export interface DashboardGraphsPayload {
@@ -21,6 +25,7 @@ export interface DashboardGraphsPayload {
   otpGenerated: DashboardMetricGraph;
   purchaseInterest: DashboardMetricGraph;
   completedOrders: DashboardMetricGraph;
+  loginUsers?: DashboardMetricGraph;
 }
 
 export interface VisitorSourceItem {
@@ -39,6 +44,8 @@ export interface DashboardStatsResponse {
   totalVisitors: number;
   todayVisitors: number;
   filteredVisitors: number;
+  totalRevenue?: number;
+  allTimeRevenue?: number;
   sourceBreakdown: VisitorSourceItem[];
   campaignBreakdown: VisitorCampaignItem[];
 }
