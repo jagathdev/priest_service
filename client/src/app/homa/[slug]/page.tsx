@@ -37,11 +37,13 @@ export async function generateMetadata(
 
   const rawImageUrl =
     homa?.imageUrl ||
+    (homa as any)?.bannerImages?.[0] ||
     (homa as any)?.details?.heroImage ||
     (homa as any)?.image;
 
   const absoluteImageUrl = resolveAbsoluteImageUrl(rawImageUrl);
-  const canonicalUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}homa/${slug}`;
+  const siteUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com").replace(/\/+$/, "");
+  const canonicalUrl = `${siteUrl}/homa/${slug}`;
 
   return {
     title,

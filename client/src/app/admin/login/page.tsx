@@ -64,6 +64,7 @@ export default function AdminLoginPage() {
       }
 
       setError(data.message || "Invalid administrative credentials.");
+      setLoading(false);
     } catch (err: any) {
       console.error("Admin login error:", err);
       setError(
@@ -71,7 +72,6 @@ export default function AdminLoginPage() {
         err.message ||
         "Login failed. Please verify your email and password."
       );
-    } finally {
       setLoading(false);
     }
   };

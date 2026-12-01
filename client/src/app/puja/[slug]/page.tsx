@@ -37,11 +37,13 @@ export async function generateMetadata(
 
   const rawImageUrl =
     puja?.imageUrl ||
+    (puja as any)?.bannerImages?.[0] ||
     (puja as any)?.details?.heroImage ||
     (puja as any)?.image;
 
   const absoluteImageUrl = resolveAbsoluteImageUrl(rawImageUrl);
-  const canonicalUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}puja/${slug}`;
+  const siteUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com").replace(/\/+$/, "");
+  const canonicalUrl = `${siteUrl}/puja/${slug}`;
 
   return {
     title,

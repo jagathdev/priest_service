@@ -900,10 +900,10 @@ export default function UsersSection() {
                                 )}
                               </div>
 
-                              <div className="flex items-start gap-1 text-[10px] text-gray-500 font-mono" title={landing || "No landing page recorded"}>
+                              <div className="flex items-start gap-1 text-[10px] text-gray-500 font-mono max-w-[200px]" title={landing || "No landing page recorded"}>
                                 <span className="text-gray-400 font-medium font-sans shrink-0">Page:</span>
                                 {landing ? (
-                                  <span className="break-all text-gray-700 leading-tight">{landing}</span>
+                                  <span className="break-all text-gray-700 leading-tight line-clamp-3">{landing}</span>
                                 ) : (
                                   <span className="text-gray-400">-</span>
                                 )}

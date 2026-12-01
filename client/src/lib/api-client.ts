@@ -46,7 +46,8 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
         // Handle unauthorized
         if (typeof window !== "undefined") {
           localStorage.removeItem("token");
-          window.location.href = "/auth/login";
+          window.history.pushState(null, "", "/auth/login");
+          window.dispatchEvent(new PopStateEvent("popstate"));
         }
       }
 
