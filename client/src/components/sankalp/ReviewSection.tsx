@@ -123,7 +123,7 @@ export default function ReviewSection({
 
       {/* Trust Badges below Promo Code on Desktop only */}
       <div className="hidden lg:block">
-        <TrustBadgesCard />
+        <TrustBadgesCard isHoma={itemType === "homa"} />
       </div>
     </>
   );

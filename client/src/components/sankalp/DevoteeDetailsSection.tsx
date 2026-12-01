@@ -24,6 +24,7 @@ interface DevoteeDetailsSectionProps {
   isPhoneValid: boolean;
   baseDevoteeLimit: number;
   isTarpanam: boolean;
+  isHoma?: boolean;
 }
 
 export default function DevoteeDetailsSection({
@@ -33,6 +34,7 @@ export default function DevoteeDetailsSection({
   isPhoneValid,
   baseDevoteeLimit,
   isTarpanam,
+  isHoma = false,
 }: DevoteeDetailsSectionProps) {
   return (
     <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-7 shadow-sm space-y-6 relative">
@@ -100,7 +102,9 @@ export default function DevoteeDetailsSection({
           </p>
         )}
         <p className="text-[11px] text-stone-500 mt-2 font-medium">
-          The puja video and blessing details will be sent to this number.
+          {isHoma
+            ? "The homa video and blessing details will be sent to this number."
+            : "The puja video and blessing details will be sent to this number."}
         </p>
       </div>
 
@@ -110,6 +114,8 @@ export default function DevoteeDetailsSection({
           <label className="block text-stone-900 font-bold text-sm mb-3">
             {isTarpanam
               ? "Devotee & Ancestor Names (for Sankalpam)"
+              : isHoma
+              ? "Names of members participating in the homa"
               : "Names of members participating in the puja"}
           </label>
 
@@ -293,6 +299,8 @@ export default function DevoteeDetailsSection({
           <p className="text-[11px] text-stone-500 mt-2 font-medium">
             {isTarpanam
               ? "Ancestor names will be chanted with reverence during the coastal Rameswaram Tharpanam ritual."
+              : isHoma
+              ? "These names will be included in the sacred sankalpam during the homa."
               : "These names will be included in the sacred sankalpam during the puja."}
           </p>
         </div>

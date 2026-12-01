@@ -726,6 +726,7 @@ function SankalpContent() {
                     isPhoneValid={isPhoneValid}
                     baseDevoteeLimit={defaultParticipantCount}
                     isTarpanam={isTarpanam}
+                    isHoma={itemType === "homa" || slug.toLowerCase().includes("homa") || Boolean(pujaData?.title && /homa|havan|fire/i.test(pujaData.title))}
                   />
                 ) : (
                   <ReviewSection
@@ -764,7 +765,9 @@ function SankalpContent() {
                   onContinue={step === 1 ? handleProceedToStep2 : handleFinalCheckout}
                 />
                 <div className={step === 2 ? "lg:hidden" : ""}>
-                  <TrustBadgesCard />
+                  <TrustBadgesCard
+                    isHoma={itemType === "homa" || slug.toLowerCase().includes("homa") || Boolean(pujaData?.title && /homa|havan|fire/i.test(pujaData.title))}
+                  />
                 </div>
               </div>
             </div>
