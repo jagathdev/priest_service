@@ -40,11 +40,12 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
   // Gallery Draggable / Nav Scroll / Touch Swipe
   const galleryScrollRef = useRef<HTMLDivElement | null>(null);
   const [isGalleryDragging, setIsGalleryDragging] = useState(false);
+  const isGalleryDraggingRef = useRef<boolean>(false);
+  const hasInitializedScrollRef = useRef<boolean>(false);
   const galleryStartXRef = useRef<number>(0);
   const galleryStartYRef = useRef<number>(0);
   const galleryScrollLeftRef = useRef<number>(0);
   const galleryMovedRef = useRef<boolean>(false);
-  const galleryDirectionRef = useRef<"horizontal" | "vertical" | null>(null);
   const isAutoScrollPausedRef = useRef<boolean>(false);
   const autoScrollResumeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -154,21 +155,20 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
   // Infinite Seamless Auto-scroll Loop
   useEffect(() => {
     const container = galleryScrollRef.current;
-    if (!container) return;
+    if (!container || dynamicGalleryImages.length === 0) return;
 
     let animationFrameId: number;
-    let initialized = false;
 
     const scrollStep = () => {
       if (!container) return;
 
       const singleSetWidth = container.scrollWidth / 3;
-      if (!initialized && singleSetWidth > 0) {
+      if (!hasInitializedScrollRef.current && singleSetWidth > 0) {
         container.scrollLeft = singleSetWidth;
-        initialized = true;
+        hasInitializedScrollRef.current = true;
       }
 
-      if (!isGalleryDragging && !isAutoScrollPausedRef.current && singleSetWidth > 0) {
+      if (!isGalleryDraggingRef.current && !isAutoScrollPausedRef.current && singleSetWidth > 0) {
         container.scrollLeft += 0.65;
 
         if (container.scrollLeft >= singleSetWidth * 2) {
@@ -189,7 +189,7 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
         clearTimeout(autoScrollResumeTimerRef.current);
       }
     };
-  }, [isGalleryDragging, dynamicGalleryImages.length]);
+  }, [dynamicGalleryImages.length]);
 
   const pauseAutoScrollTemporarily = (durationMs = 2500) => {
     isAutoScrollPausedRef.current = true;
@@ -201,9 +201,10 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
     }, durationMs);
   };
 
-  // Mouse Drag Handlers
+  // Mouse Drag Handlers (Desktop)
   const handleGalleryMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!galleryScrollRef.current) return;
+    isGalleryDraggingRef.current = true;
     setIsGalleryDragging(true);
     galleryMovedRef.current = false;
     galleryStartXRef.current = e.pageX;
@@ -212,7 +213,7 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
   };
 
   const handleGalleryMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isGalleryDragging || !galleryScrollRef.current) return;
+    if (!isGalleryDraggingRef.current || !galleryScrollRef.current) return;
     const diff = (e.pageX - galleryStartXRef.current) * 1.5;
     if (Math.abs(diff) > 5) {
       galleryMovedRef.current = true;
@@ -220,85 +221,63 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
     const container = galleryScrollRef.current;
     container.scrollLeft = galleryScrollLeftRef.current - diff;
 
-    const maxScroll = container.scrollWidth - container.clientWidth;
-    if (maxScroll > 0) {
+    const singleSetWidth = container.scrollWidth / 3;
+    if (singleSetWidth > 0) {
       if (container.scrollLeft <= 0) {
-        container.scrollLeft += maxScroll / 2;
-        galleryScrollLeftRef.current += maxScroll / 2;
-      } else if (container.scrollLeft >= maxScroll) {
-        container.scrollLeft -= maxScroll / 2;
-        galleryScrollLeftRef.current -= maxScroll / 2;
+        container.scrollLeft += singleSetWidth;
+        galleryScrollLeftRef.current += singleSetWidth;
+      } else if (container.scrollLeft >= singleSetWidth * 2) {
+        container.scrollLeft -= singleSetWidth;
+        galleryScrollLeftRef.current -= singleSetWidth;
       }
     }
   };
 
   const handleGalleryMouseUpOrLeave = () => {
-    if (isGalleryDragging) {
+    if (isGalleryDraggingRef.current) {
+      isGalleryDraggingRef.current = false;
       setIsGalleryDragging(false);
       pauseAutoScrollTemporarily(3000);
     }
   };
 
-  // Touch Swipe Handlers (Mobile & Tablet)
+  // Touch Swipe Handlers (Mobile & Tablet - Native momentum scrolling via overflow-x-auto)
   const handleGalleryTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!galleryScrollRef.current) return;
+    isGalleryDraggingRef.current = true;
     galleryMovedRef.current = false;
     galleryStartXRef.current = e.touches[0].clientX;
     galleryStartYRef.current = e.touches[0].clientY;
-    galleryDirectionRef.current = null;
-    galleryScrollLeftRef.current = galleryScrollRef.current.scrollLeft;
+    pauseAutoScrollTemporarily(10000);
   };
 
   const handleGalleryTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!galleryScrollRef.current) return;
-    const currentX = e.touches[0].clientX;
-    const currentY = e.touches[0].clientY;
-    const deltaX = Math.abs(currentX - galleryStartXRef.current);
-    const deltaY = Math.abs(currentY - galleryStartYRef.current);
-
-    if (galleryDirectionRef.current === null) {
-      if (deltaY > deltaX && deltaY > 6) {
-        galleryDirectionRef.current = "vertical";
-        setIsGalleryDragging(false);
-        return;
-      } else if (deltaX > deltaY && deltaX > 6) {
-        galleryDirectionRef.current = "horizontal";
-        setIsGalleryDragging(true);
-        pauseAutoScrollTemporarily(10000);
-      } else {
-        return;
-      }
-    }
-
-    if (galleryDirectionRef.current === "vertical") {
-      return;
-    }
-
-    const diff = (currentX - galleryStartXRef.current) * 1.3;
-    if (Math.abs(diff) > 5) {
+    const deltaX = Math.abs(e.touches[0].clientX - galleryStartXRef.current);
+    const deltaY = Math.abs(e.touches[0].clientY - galleryStartYRef.current);
+    if (deltaX > 8 || deltaY > 8) {
       galleryMovedRef.current = true;
     }
-    const container = galleryScrollRef.current;
-    container.scrollLeft = galleryScrollLeftRef.current - diff;
-
-    const maxScroll = container.scrollWidth - container.clientWidth;
-    if (maxScroll > 0) {
-      if (container.scrollLeft <= 0) {
-        container.scrollLeft += maxScroll / 2;
-        galleryScrollLeftRef.current += maxScroll / 2;
-      } else if (container.scrollLeft >= maxScroll) {
-        container.scrollLeft -= maxScroll / 2;
-        galleryScrollLeftRef.current -= maxScroll / 2;
-      }
-    }
+    pauseAutoScrollTemporarily(10000);
   };
 
   const handleGalleryTouchEnd = () => {
-    if (galleryDirectionRef.current === "horizontal") {
-      pauseAutoScrollTemporarily(3500);
+    isGalleryDraggingRef.current = false;
+    pauseAutoScrollTemporarily(3500);
+  };
+
+  // Keep infinite scroll seamless during native mobile touch/trackpad swiping
+  const handleGalleryScroll = () => {
+    const container = galleryScrollRef.current;
+    if (!container) return;
+    const singleSetWidth = container.scrollWidth / 3;
+    if (singleSetWidth <= 0) return;
+
+    if (container.scrollLeft <= 10) {
+      container.scrollLeft += singleSetWidth;
+    } else if (container.scrollLeft >= singleSetWidth * 2.5) {
+      container.scrollLeft -= singleSetWidth;
     }
-    galleryDirectionRef.current = null;
-    setIsGalleryDragging(false);
   };
 
   const scrollGallery = (direction: "left" | "right") => {
@@ -364,13 +343,14 @@ export default function PujaGallery({ initialPujas, initialHomas }: PujaGalleryP
         onTouchStart={handleGalleryTouchStart}
         onTouchMove={handleGalleryTouchMove}
         onTouchEnd={handleGalleryTouchEnd}
-        className={`relative z-10 w-full pt-12 min-[375px]:pt-14 sm:pt-20 md:pt-24 pb-2 px-4 sm:px-8 overflow-x-auto select-none no-scrollbar touch-pan-y ${
-          isGalleryDragging ? "cursor-grabbing" : "cursor-grab"
-        }`}
+        onTouchCancel={handleGalleryTouchEnd}
+        onScroll={handleGalleryScroll}
+        className={`relative z-10 w-full pt-12 min-[375px]:pt-14 sm:pt-20 md:pt-24 pb-2 px-4 sm:px-8 overflow-x-auto select-none no-scrollbar ${isGalleryDragging ? "cursor-grabbing" : "cursor-grab"
+          }`}
         style={{
           scrollBehavior: "auto",
           WebkitOverflowScrolling: "touch",
-          touchAction: "pan-y",
+          touchAction: "pan-x pan-y",
         }}
       >
         <div className="flex gap-4 sm:gap-6 items-end w-max pb-2">
