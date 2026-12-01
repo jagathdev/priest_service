@@ -51,13 +51,17 @@ export default function MediaManagerPage() {
 
   // Upload modal states
   const [isUploadOpen, setIsUploadOpen] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<{ name: string; url: string; size: number; isVideo: boolean }[]>([]);
   const [customName, setCustomName] = useState("");
-  const [allowOverwrite, setAllowOverwrite] = useState(false);
+  const [allowOverwrite, setAllowOverwrite] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Multi-select states
+  const [selectedFilenames, setSelectedFilenames] = useState<string[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
 
   // Edit / Rename modal states
   const [editingItem, setEditingItem] = useState<MediaItem | null>(null);
@@ -181,25 +185,34 @@ export default function MediaManagerPage() {
     setTimeout(() => setCopiedUrl(null), 2000);
   };
 
-  // Handle File Select
+  // Handle File Select (Single or Multiple)
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+    const files = Array.from(e.target.files || []);
+    if (files.length > 0) {
+      setSelectedFiles(files);
+      setPreviewUrls(
+        files.map((f) => ({
+          name: f.name,
+          url: URL.createObjectURL(f),
+          size: f.size,
+          isVideo: f.type.startsWith("video/"),
+        }))
+      );
       setUploadError("");
-      if (!customName) {
-        const baseName = file.name.substring(0, file.name.lastIndexOf("."));
+      if (files.length === 1 && !customName) {
+        const baseName = files[0].name.substring(0, files[0].name.lastIndexOf("."));
         setCustomName(baseName);
+      } else if (files.length > 1) {
+        setCustomName("");
       }
     }
   };
 
-  // Submit Upload
+  // Submit Upload (Supports multiple files)
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile) {
-      setUploadError("Please select an image file to upload.");
+    if (selectedFiles.length === 0) {
+      setUploadError("Please select at least one image or video file to upload.");
       return;
     }
 
@@ -207,50 +220,115 @@ export default function MediaManagerPage() {
       setUploading(true);
       setUploadError("");
 
-      const formData = new FormData();
-      if (customName.trim()) {
-        formData.append("customName", customName.trim());
-      }
-      if (allowOverwrite) {
-        formData.append("overwrite", "true");
-      }
-      formData.append("image", selectedFile);
-
       const uploadUrl = allowOverwrite
         ? `${API_BASE}/api/upload?overwrite=true`
         : `${API_BASE}/api/upload`;
 
-      const res = await fetch(uploadUrl, {
-        method: "POST",
-        headers: {
-          ...getAdminAuthHeaders(),
-        },
-        credentials: "include",
-        body: formData,
-      });
+      let successCount = 0;
+      const errors: string[] = [];
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (data.code === "FILE_ALREADY_EXISTS") {
-          setUploadError(`File "${data.filename}" already exists. Check 'Overwrite existing file' below to replace it.`);
-        } else {
-          setUploadError(data.message || "Upload failed. Please try again.");
+      for (const file of selectedFiles) {
+        const formData = new FormData();
+        if (selectedFiles.length === 1 && customName.trim()) {
+          formData.append("customName", customName.trim());
         }
-        return;
+        if (allowOverwrite) {
+          formData.append("overwrite", "true");
+        }
+        formData.append("image", file);
+
+        const res = await fetch(uploadUrl, {
+          method: "POST",
+          headers: {
+            ...getAdminAuthHeaders(),
+          },
+          credentials: "include",
+          body: formData,
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          errors.push(`${file.name}: ${data.message || "Upload failed"}`);
+        } else {
+          successCount++;
+        }
       }
 
-      showToast(`Image "${data.filename}" uploaded successfully!`);
-      setIsUploadOpen(false);
-      setSelectedFile(null);
-      setPreviewUrl(null);
-      setCustomName("");
-      setAllowOverwrite(false);
-      fetchMedia();
+      if (errors.length > 0) {
+        setUploadError(errors.join(" | "));
+      }
+
+      if (successCount > 0) {
+        showToast(
+          successCount === 1
+            ? "Media uploaded successfully!"
+            : `${successCount} media files uploaded successfully!`
+        );
+        fetchMedia();
+      }
+
+      if (errors.length === 0) {
+        setIsUploadOpen(false);
+        setSelectedFiles([]);
+        setPreviewUrls([]);
+        setCustomName("");
+      }
     } catch (err: any) {
-      setUploadError(err.message || "Network error uploading image.");
+      setUploadError(err.message || "Network error uploading media.");
     } finally {
       setUploading(false);
+    }
+  };
+
+  // Toggle single item selection
+  const toggleSelectItem = (filename: string) => {
+    setSelectedFilenames((prev) =>
+      prev.includes(filename) ? prev.filter((f) => f !== filename) : [...prev, filename]
+    );
+  };
+
+  // Toggle Select All for currently filtered items
+  const allFilteredSelected =
+    filteredMedia.length > 0 &&
+    filteredMedia.every((item) => selectedFilenames.includes(item.filename));
+
+  const handleToggleSelectAll = () => {
+    if (allFilteredSelected) {
+      setSelectedFilenames([]);
+    } else {
+      setSelectedFilenames(filteredMedia.map((item) => item.filename));
+    }
+  };
+
+  // Bulk Delete Selected
+  const handleBulkDeleteSelected = async () => {
+    if (selectedFilenames.length === 0) return;
+    try {
+      setBulkDeleting(true);
+      const isPerm = activeTab === "trash";
+      await Promise.all(
+        selectedFilenames.map((filename) =>
+          fetch(
+            `${API_BASE}/api/upload/${encodeURIComponent(filename)}${isPerm ? "/permanent" : ""}`,
+            {
+              method: "DELETE",
+              headers: { ...getAdminAuthHeaders() },
+              credentials: "include",
+            }
+          )
+        )
+      );
+      showToast(
+        isPerm
+          ? `Permanently deleted ${selectedFilenames.length} item(s).`
+          : `Moved ${selectedFilenames.length} item(s) to Trash.`
+      );
+      setSelectedFilenames([]);
+      fetchMedia();
+    } catch (err: any) {
+      showToast(err.message || "Failed to delete selected items.");
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -516,6 +594,37 @@ export default function MediaManagerPage() {
             )}
           </div>
 
+          {/* Select All & Bulk Delete */}
+          {filteredMedia.length > 0 && (
+            <div className="flex items-center gap-2 shrink-0">
+              <label className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors select-none">
+                <input
+                  type="checkbox"
+                  checked={allFilteredSelected}
+                  onChange={handleToggleSelectAll}
+                  className="w-4 h-4 rounded text-[#00B05F] focus:ring-[#00B05F]"
+                />
+                <span>Select All</span>
+              </label>
+
+              {selectedFilenames.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleBulkDeleteSelected}
+                  disabled={bulkDeleting}
+                  className="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>
+                    {bulkDeleting
+                      ? "Deleting..."
+                      : `Delete (${selectedFilenames.length})`}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Refresh Button */}
           <button
             onClick={fetchMedia}
@@ -601,12 +710,28 @@ export default function MediaManagerPage() {
             const isCopied = copiedUrl === item.url;
             const ext = item.filename.split(".").pop()?.toUpperCase() || "IMG";
             const isBroken = brokenImages[item.filename];
+            const isSelected = selectedFilenames.includes(item.filename);
 
             return (
               <div
                 key={item._id || item.filename}
-                className="group bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-500/50 shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden relative"
+                className={`group bg-white rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden relative ${isSelected
+                    ? "border-[#00B05F] ring-2 ring-[#00B05F]/20"
+                    : "border-slate-200/90 hover:border-emerald-500/50"
+                  }`}
               >
+                {/* Selection Checkbox */}
+                <label
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute top-2.5 right-2.5 z-20 flex items-center justify-center w-6 h-6 rounded-lg bg-white/90 backdrop-blur-xs border border-slate-300 shadow-xs cursor-pointer hover:border-[#00B05F]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleSelectItem(item.filename)}
+                    className="w-3.5 h-3.5 rounded text-[#00B05F] focus:ring-[#00B05F] cursor-pointer"
+                  />
+                </label>
                 {/* Thumbnail Container */}
                 <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
                   {isBroken ? (
@@ -802,8 +927,8 @@ export default function MediaManagerPage() {
             <button
               onClick={() => {
                 setIsUploadOpen(false);
-                setSelectedFile(null);
-                setPreviewUrl(null);
+                setSelectedFiles([]);
+                setPreviewUrls([]);
                 setUploadError("");
               }}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100 cursor-pointer"
@@ -825,67 +950,78 @@ export default function MediaManagerPage() {
               {/* File Dropzone */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${previewUrl
-                  ? "border-emerald-400 bg-emerald-50/20"
-                  : "border-slate-300 hover:border-[#00B05F] bg-slate-50/50 hover:bg-slate-50"
+                className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${previewUrls.length > 0
+                    ? "border-emerald-400 bg-emerald-50/20"
+                    : "border-slate-300 hover:border-[#00B05F] bg-slate-50/50 hover:bg-slate-50"
                   }`}
               >
                 <input
                   ref={fileInputRef}
                   type="file"
+                  multiple
                   accept="image/png,image/jpeg,image/jpg,image/webp,video/mp4,video/webm"
                   className="hidden"
                   onChange={handleFileChange}
                 />
 
-                {previewUrl ? (
+                {previewUrls.length > 0 ? (
                   <div className="flex flex-col items-center">
-                    {selectedFile?.type?.startsWith("video/") ? (
-                      <video
-                        src={previewUrl}
-                        controls
-                        className="max-h-40 rounded-xl object-contain shadow-xs mb-3"
-                      />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={previewUrl}
-                        alt="Upload Preview"
-                        className="max-h-40 rounded-xl object-contain shadow-xs mb-3"
-                      />
-                    )}
+                    <div className="flex flex-wrap justify-center gap-2.5 max-h-44 overflow-y-auto mb-3 w-full">
+                      {previewUrls.map((p, i) =>
+                        p.isVideo ? (
+                          <video
+                            key={i}
+                            src={p.url}
+                            controls
+                            className="h-24 w-24 rounded-xl object-cover shadow-xs border border-slate-200"
+                          />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={i}
+                            src={p.url}
+                            alt={p.name}
+                            className="h-24 w-24 rounded-xl object-cover shadow-xs border border-slate-200"
+                          />
+                        )
+                      )}
+                    </div>
                     <p className="text-xs font-bold text-slate-700 truncate max-w-xs">
-                      {selectedFile?.name} ({formatSize(selectedFile?.size || 0)})
+                      {previewUrls.length === 1
+                        ? `${previewUrls[0].name} (${formatSize(previewUrls[0].size)})`
+                        : `${previewUrls.length} files selected`}
                     </p>
                     <span className="text-[11px] text-[#00B05F] font-bold mt-1 hover:underline">
-                      Click to choose another file
+                      Click to choose more or different files
                     </span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center py-4">
                     <UploadCloud className="w-10 h-10 text-slate-400 mb-2 stroke-[1.5]" />
-                    <p className="text-sm font-bold text-slate-700">Click to browse or drop an image or video here</p>
-                    <p className="text-xs text-slate-400 mt-1">Images max 3MB, Videos max 20MB</p>
+                    <p className="text-sm font-bold text-slate-700">Click to browse or drop images/videos here</p>
+                    <p className="text-xs text-slate-400 mt-1">Select one or multiple files (Images max 3MB, Videos max 20MB)</p>
                   </div>
                 )}
               </div>
 
-              {/* Custom Filename */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Custom Image Slug / Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  placeholder="e.g. maha-ganapathi-homa"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00B05F]/20 focus:border-[#00B05F]"
-                />
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Will be formatted as a safe clean URL slug (e.g. <code>/api/images/my-image.png</code>)
-                </p>
-              </div>
+              {/* Custom Filename (Only for single file upload) */}
+              {selectedFiles.length <= 1 && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Custom Image Slug / Name (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={customName}
+                    onChange={(e) => setCustomName(e.target.value)}
+                    placeholder="e.g. maha-ganapathi-homa"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00B05F]/20 focus:border-[#00B05F]"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Will be formatted as a safe clean URL slug (e.g. <code>/api/images/my-image.png</code>)
+                  </p>
+                </div>
+              )}
 
               {/* Overwrite Toggle */}
               <label className="flex items-center gap-2.5 cursor-pointer pt-1">
@@ -919,7 +1055,7 @@ export default function MediaManagerPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={uploading || !selectedFile}
+                  disabled={uploading || selectedFiles.length === 0}
                   className="inline-flex items-center gap-2 bg-[#00B05F] hover:bg-[#008F4C] active:scale-95 disabled:opacity-50 disabled:pointer-events-none text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-md shadow-[#00B05F]/20 transition-all cursor-pointer"
                 >
                   {uploading ? (

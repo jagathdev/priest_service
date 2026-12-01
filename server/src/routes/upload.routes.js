@@ -35,21 +35,9 @@ const storage = multer.diskStorage({
     const targetFileName = `${baseName}${ext}`;
     const targetFilePath = path.join(uploadDir, targetFileName);
     const fileExists = fs.existsSync(targetFilePath);
-    const allowOverwrite =
-      req.query?.overwrite === "true" ||
-      req.query?.overwrite === true ||
-      req.body?.overwrite === "true" ||
-      req.body?.overwrite === true;
 
-    if (fileExists && !allowOverwrite) {
-      const err = new Error("FILE_ALREADY_EXISTS");
-      err.code = "FILE_ALREADY_EXISTS";
-      err.targetFileName = targetFileName;
-      return cb(err);
-    }
-
-    // If overwrite is requested and old file exists, unlink it first so it is cleanly replaced
-    if (fileExists && allowOverwrite) {
+    // If old file with the same name exists, unlink it first so it is cleanly replaced
+    if (fileExists) {
       try {
         fs.unlinkSync(targetFilePath);
       } catch (err) {
