@@ -307,7 +307,7 @@ function SankalpContent() {
     return s.includes("tharpanam") || s.includes("tarpanam") || t.includes("tharpanam") || t.includes("tarpanam");
   }, [slug, pujaData?.title, queryTitle]);
 
-  const targetParticipantCount = isTarpanam ? 2 : defaultParticipantCount;
+  const targetParticipantCount = isTarpanam ? Math.max(2, defaultParticipantCount) : defaultParticipantCount;
 
   useEffect(() => {
     setFormData(prev => {

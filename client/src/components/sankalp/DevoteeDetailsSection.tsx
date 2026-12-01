@@ -126,7 +126,7 @@ export default function DevoteeDetailsSection({
                 const isNameEmpty = !p.name.trim();
                 const isNameInvalid = p.name.trim() !== "" && !/^[a-zA-Z\s.\-]+$/.test(p.name.trim());
                 const hasNameError = showErrors && (isNameEmpty || isNameInvalid);
-                const isExtraParticipant = idx >= baseDevoteeLimit;
+                const canRemove = idx >= 1 && formData.participants.length > 1;
                 const isDevotee = idx === 0;
 
                 return (
@@ -158,7 +158,7 @@ export default function DevoteeDetailsSection({
                         </div>
                       </div>
 
-                      {isExtraParticipant && (
+                      {canRemove && (
                         <button
                           type="button"
                           onClick={() => {
@@ -237,8 +237,8 @@ export default function DevoteeDetailsSection({
                           }`}
                       />
 
-                      {/* Right Icon: Remove 'x' button for extra participants, or user icon for base slots */}
-                      {isExtraParticipant ? (
+                      {/* Right Icon: Remove 'x' button for any slot after the first, or user icon for slot 1 */}
+                      {idx >= 1 && formData.participants.length > 1 ? (
                         <button
                           type="button"
                           onClick={() => {
