@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 const DEFAULT_COUNTRY: { name: string; isoCode: string; dialCode: string } = { name: "India", isoCode: "IN", dialCode: "91" };
@@ -8,6 +9,7 @@ import CountryPhoneField from "@/components/auth/CountryPhoneField";
 import type { CountryOption } from "@/types/auth";
 
 export default function SignupPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -79,7 +81,7 @@ export default function SignupPage() {
       if (!res.ok) throw new Error(data.error || "Something went wrong");
 
       // Redirect to login on success
-      window.location.href = "/auth/login";
+      router.push("/auth/login");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to create account");
     } finally {

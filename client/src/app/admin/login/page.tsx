@@ -59,7 +59,7 @@ export default function AdminLoginPage() {
           localStorage.removeItem("adminToken");
         } catch { }
 
-        window.location.href = "/admin";
+        router.push("/admin");
         return;
       }
 

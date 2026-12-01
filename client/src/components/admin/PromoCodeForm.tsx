@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { createPromoCode, updatePromoCode } from "@/lib/promoCodes";
 import type { PromoCode } from "@/types/promoCode";
@@ -10,6 +11,7 @@ interface PromoCodeFormProps {
 }
 
 export default function PromoCodeForm({ promo }: PromoCodeFormProps) {
+    const router = useRouter();
     const isEdit = Boolean(promo);
 
     const [code, setCode] = useState(promo?.code || "");
@@ -84,7 +86,7 @@ export default function PromoCodeForm({ promo }: PromoCodeFormProps) {
                 await createPromoCode(payload);
             }
 
-            window.location.href = "/admin/promo-codes";
+            router.push("/admin/promo-codes");
         } catch (error) {
             alert(error instanceof Error ? error.message : "Failed to save promo code");
         } finally {
@@ -289,7 +291,7 @@ export default function PromoCodeForm({ promo }: PromoCodeFormProps) {
                 </button>
                 <button
                     type="button"
-                    onClick={() => (window.location.href = "/admin/promo-codes")}
+                    onClick={() => router.push("/admin/promo-codes")}
                     className="rounded-xl border border-gray-200 bg-white px-8 py-3.5 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                     Cancel

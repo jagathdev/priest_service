@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   X,
   User as UserIcon,
@@ -163,6 +163,7 @@ const AccountPanel = ({ accountOpen, setAccountOpen, user, setLoginModalOpen, ha
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, setUser, isLoginModalOpen, openLoginModal, closeLoginModal } = useUser();
   const [langOpen, setLangOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -234,7 +235,7 @@ export default function Navbar() {
     localStorage.removeItem("token");
     localStorage.removeItem("mockUser");
     setUser(null);
-    window.location.href = "/";
+    router.push("/");
   };
 
   const handleLoginSuccess = () => {

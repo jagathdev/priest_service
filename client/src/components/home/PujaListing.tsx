@@ -64,13 +64,13 @@ export default function PujaListing({ initialPujas, limit = 3 }: PujaListingProp
     <section className="py-12 bg-white">
       <div className="max-w-[1350px] mx-auto px-3 min-[360px]:px-4 sm:px-6 lg:px-10">
         {/* Header Row */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#221f20] font-serif">
+        <div className="flex flex-row justify-between items-center mb-8 gap-2 sm:gap-4">
+          <h2 className="text-2xl min-[375px]:text-3xl sm:text-4xl font-bold text-[#221f20] font-serif leading-none">
             Our <span className="text-accent">Pujas</span>
           </h2>
           <Link
             href="/puja"
-            className="text-xs sm:text-sm font-bold text-[#00B05F] hover:text-[#008F4C] flex items-center gap-1 transition-colors"
+            className="text-base sm:text-sm font-bold text-[#00B05F] hover:text-[#008F4C] flex items-center mt-1 gap-1 transition-colors shrink-0 whitespace-nowrap leading-none"
           >
             <span>View All Pujas</span>
             <ChevronRight className="w-4 h-4" />

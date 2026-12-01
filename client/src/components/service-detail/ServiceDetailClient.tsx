@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import LoginModal from "@/components/auth/LoginModal";
@@ -152,6 +152,7 @@ export default function ServiceDetailClient({
   apiEndpoint,
 }: ServiceDetailClientProps) {
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const slugParam = params?.slug;
   const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam;
   const currency = "INR";
@@ -561,18 +562,14 @@ export default function ServiceDetailClient({
     try {
       const { is_user } = await checkAuthStatus();
       const actualPujaId = puja?._id || (puja as any)?.id || slug;
-      const totalAmount = priceVal;
-
-      const sankalpUrl = `/sankalp?pujaId=${encodeURIComponent(actualPujaId)}&amount=${totalAmount}&type=puja&pkg=${selectedPackageId || ""}&title=${encodeURIComponent(puja?.title || "")}&slug=${encodeURIComponent(
-        slug || ""
-      )}`;
+      const sankalpUrl = `/sankalp?pujaId=${encodeURIComponent(actualPujaId)}&type=${serviceType}&pkg=${encodeURIComponent(selectedPackageId || "")}`;
 
       if (!is_user) {
         setPendingSankalpUrl(sankalpUrl);
         setShowLoginModal(true);
         return;
       }
-      window.location.href = sankalpUrl;
+      router.push(sankalpUrl);
     } catch (err: any) {
       console.error("Error booking puja:", err);
     }
@@ -2021,7 +2018,7 @@ export default function ServiceDetailClient({
         onSuccess={() => {
           setShowLoginModal(false);
           if (pendingSankalpUrl) {
-            window.location.href = pendingSankalpUrl;
+            router.push(pendingSankalpUrl);
           }
         }}
       />

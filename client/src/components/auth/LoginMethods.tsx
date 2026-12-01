@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useEffect } from "react";
 import { Mail, X, Eye, EyeOff, Loader2 } from "lucide-react";
 import type { CountryOption } from "@/types/auth";
@@ -22,6 +23,7 @@ function AstroVedMark({ size = 48 }: { size?: number }) {
 }
 
 export default function LoginMethods() {
+  const router = useRouter();
   const [method, setMethod] = useState<LoginMethod>("whatsapp");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -139,7 +141,7 @@ export default function LoginMethods() {
           try {
             localStorage.removeItem("adminToken");
           } catch { }
-          window.location.href = "/admin";
+          router.push("/admin");
           return;
         }
 
