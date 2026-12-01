@@ -173,7 +173,7 @@ export default function CustomDateRangePicker({
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 rounded-2xl bg-white border border-gray-100 shadow-[0_16px_48px_rgba(0,0,0,0.15)] p-4 z-50 animate-in fade-in zoom-in-95 duration-150 flex flex-col sm:flex-row gap-4 w-[310px] sm:w-[480px] max-w-[calc(100vw-2rem)]">
+        <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 rounded-2xl bg-white border border-gray-100 shadow-[0_16px_48px_rgba(0,0,0,0.15)] p-4 z-50 animate-in fade-in zoom-in-95 duration-150 flex flex-col sm:flex-row gap-4 w-[calc(100vw-2rem)] sm:w-[480px] max-w-[480px]">
           {/* Quick Preset Buttons */}
           <div className="flex flex-row sm:flex-col gap-1.5 border-b sm:border-b-0 sm:border-r border-gray-100 pb-3 sm:pb-0 sm:pr-3 shrink-0 overflow-x-auto sm:overflow-visible">
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 mb-1 hidden sm:block">

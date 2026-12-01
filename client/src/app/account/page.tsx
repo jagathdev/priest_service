@@ -206,9 +206,8 @@ function AccountPageContent() {
                   setActiveTab("profile");
                   setIsDrawerOpen(false);
                 }}
-                className={`transition cursor-pointer ${
-                  activeTab === "profile" ? "text-gray-900 font-bold" : "hover:text-gray-900"
-                }`}
+                className={`transition cursor-pointer ${activeTab === "profile" ? "text-gray-900 font-bold" : "hover:text-gray-900"
+                  }`}
               >
                 Account
               </button>
