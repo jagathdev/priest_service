@@ -384,7 +384,56 @@ export default function VisitorsSection() {
 
       {/* ── Metric Graph Cards (Reordered: 01 Views, 02 OTP, 03 Devotee Logins, 04 Purchase Interest, 05 Total Bookings) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-        <MetricGraphCard data={graphs.websiteViews} loading={loading} />
+        <MetricGraphCard
+          data={graphs.websiteViews}
+          loading={loading}
+          channelShares={(() => {
+            const total = normalizedSources.reduce((s, item) => s + item.count, 0);
+            if (total <= 0) return undefined;
+            return normalizedSources.map((item) => {
+              const lower = item.source.toLowerCase();
+              const color = lower.includes("direct")
+                ? "#10B981"
+                : lower.includes("facebook")
+                ? "#2563EB"
+                : lower.includes("instagram")
+                ? "#EC4899"
+                : "#6366F1";
+              return { label: item.source, ratio: item.count / total, color };
+            });
+          })()}
+          rightSummary={
+            !loading && normalizedSources.length > 0 ? (() => {
+              const directChannel = normalizedSources.find(
+                (ch) => ch.source.toLowerCase().includes("direct")
+              );
+              const directCount = directChannel ? Number(directChannel.count || 0) : 0;
+              const otherCount = Math.max(0, (graphs.websiteViews?.count || 0) - directCount);
+              return (
+                <div className="flex items-center gap-2">
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+                    <span className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider flex items-center justify-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-[#00B05F]" />
+                      Direct
+                    </span>
+                    <div className="text-base sm:text-lg font-black text-emerald-900 tracking-tight leading-tight mt-0.5 font-mono">
+                      {directCount.toLocaleString("en-IN")}
+                    </div>
+                  </div>
+                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+                    <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider flex items-center justify-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-blue-600" />
+                      Social / Ref
+                    </span>
+                    <div className="text-base sm:text-lg font-black text-blue-900 tracking-tight leading-tight mt-0.5 font-mono">
+                      {otherCount.toLocaleString("en-IN")}
+                    </div>
+                  </div>
+                </div>
+              );
+            })() : undefined
+          }
+        />
         <MetricGraphCard data={graphs.otpGenerated} loading={loading} />
         {graphs.loginUsers && (
           <MetricGraphCard data={graphs.loginUsers} loading={loading} />

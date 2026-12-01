@@ -13,6 +13,8 @@ import { DashboardMetricGraph } from "./types";
 interface MetricGraphCardProps {
   data: DashboardMetricGraph;
   loading?: boolean;
+  rightSummary?: React.ReactNode;
+  channelShares?: { label: string; ratio: number; color: string }[];
 }
 
 const COLOR_MAP = {
@@ -108,7 +110,7 @@ const COLOR_MAP = {
   },
 };
 
-export default function MetricGraphCard({ data, loading }: MetricGraphCardProps) {
+export default function MetricGraphCard({ data, loading, rightSummary, channelShares }: MetricGraphCardProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const colors = COLOR_MAP[data.color] || COLOR_MAP.blue;
@@ -221,6 +223,9 @@ export default function MetricGraphCard({ data, loading }: MetricGraphCardProps)
           <div className="text-xs sm:text-sm text-gray-500 font-semibold mt-1.5">{data.subtitle}</div>
         </div>
 
+        {/* Custom Right Summary (e.g., Direct vs Social/Referral Views) */}
+        {rightSummary}
+
         {/* Revenue Display Box for Completed Orders */}
         {data.revenue !== undefined && (
           <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl px-4 py-2.5 text-right shadow-2xs">
@@ -325,18 +330,58 @@ export default function MetricGraphCard({ data, loading }: MetricGraphCardProps)
           {points.map((pt, idx) => {
             const isHovered = hoveredIndex === idx;
             const barY = marginTop + chartHeight - pt.barHeight;
+            const hasShares = channelShares && channelShares.length > 0 && pt.count > 0;
+            const clipId = `bar-clip-${data.prefix}-${idx}`;
+            let currentY = barY + pt.barHeight;
+
             return (
               <g key={`bar-${pt.date}-${idx}`}>
-                <rect
-                  x={pt.x - barWidth / 2}
-                  y={barY}
-                  width={barWidth}
-                  height={pt.barHeight}
-                  rx="6"
-                  ry="6"
-                  fill={isHovered ? colors.barHover : colors.barFill}
-                  className="transition-colors duration-150"
-                />
+                {hasShares ? (
+                  <>
+                    <defs>
+                      <clipPath id={clipId}>
+                        <rect
+                          x={pt.x - barWidth / 2}
+                          y={barY}
+                          width={barWidth}
+                          height={pt.barHeight}
+                          rx="6"
+                          ry="6"
+                        />
+                      </clipPath>
+                    </defs>
+                    <g clipPath={`url(#${clipId})`} opacity={isHovered ? 0.9 : 0.78}>
+                      {channelShares.map((seg, sIdx) => {
+                        const segHeight =
+                          sIdx === channelShares.length - 1
+                            ? Math.max(0, currentY - barY)
+                            : Math.max(0, pt.barHeight * seg.ratio);
+                        currentY -= segHeight;
+                        return (
+                          <rect
+                            key={seg.label}
+                            x={pt.x - barWidth / 2}
+                            y={currentY}
+                            width={barWidth}
+                            height={segHeight}
+                            fill={seg.color}
+                          />
+                        );
+                      })}
+                    </g>
+                  </>
+                ) : (
+                  <rect
+                    x={pt.x - barWidth / 2}
+                    y={barY}
+                    width={barWidth}
+                    height={pt.barHeight}
+                    rx="6"
+                    ry="6"
+                    fill={isHovered ? colors.barHover : colors.barFill}
+                    className="transition-colors duration-150"
+                  />
+                )}
 
                 {/* X-Axis Date Labels */}
                 {(idx % labelInterval === 0 || idx === points.length - 1) && (
@@ -428,6 +473,24 @@ export default function MetricGraphCard({ data, loading }: MetricGraphCardProps)
           </div>
         )}
       </div>
+
+      {/* Bottom Channel Color Legend */}
+      {channelShares && channelShares.length > 0 && (
+        <div className="w-full flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-3.5 pb-2 mt-3 border-t border-gray-100 text-[11px] sm:text-xs">
+          {channelShares.map((seg) => (
+            <div key={seg.label} className="flex items-center gap-1.5">
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: seg.color }}
+              />
+              <span className="font-bold text-gray-800">{seg.label}</span>
+              <span className="text-gray-400 font-semibold">
+                ({Math.round(seg.ratio * 100)}%)
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
