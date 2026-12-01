@@ -346,7 +346,7 @@ function SankalpContent() {
 
   const packageName = selectedPackage?.name || "Standard Seva Package";
   const basePrice = selectedPackage?.priceINR ?? selectedPackage?.price ?? (queryAmount ? Number(queryAmount) : getStartingPriceINR(pujaData) ?? 0);
-  const extraParticipantCount = Math.max(0, formData.participants.length - (isTarpanam ? 2 : defaultParticipantCount));
+  const extraParticipantCount = Math.max(0, formData.participants.length - targetParticipantCount);
   const extraParticipantFee = extraParticipantCount * 300;
   const offeringsTotal = selectedOfferings.reduce((sum, item) => sum + (Number(item.priceINR ?? item.price) || 0), 0);
   const finalPrice = basePrice + extraParticipantFee + offeringsTotal;
