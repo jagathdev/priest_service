@@ -70,7 +70,7 @@ export default function PujaListing({ initialPujas, limit = 3 }: PujaListingProp
           </h2>
           <Link
             href="/puja"
-            className="text-base sm:text-sm font-bold text-[#00B05F] hover:text-[#008F4C] flex items-center mt-1 gap-1 transition-colors shrink-0 whitespace-nowrap leading-none"
+            className="text-base font-bold text-[#00B05F] hover:text-[#008F4C] flex items-center mt-1 gap-1 transition-colors shrink-0 whitespace-nowrap leading-none"
           >
             <span>View All Pujas</span>
             <ChevronRight className="w-4 h-4" />

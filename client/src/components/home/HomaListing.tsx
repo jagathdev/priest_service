@@ -70,7 +70,7 @@ export default function HomaListing({ initialHomas, limit = 3 }: HomaListingProp
           </h2>
           <Link
             href="/homa"
-            className="text-base sm:text-sm font-bold text-[#00B05F] hover:text-[#008F4C] flex items-center mt-1 gap-1 transition-colors shrink-0 whitespace-nowrap leading-none"
+            className="text-base font-bold text-[#00B05F] hover:text-[#008F4C] flex items-center mt-1 gap-1 transition-colors shrink-0 whitespace-nowrap leading-none"
           >
             <span>View All Homas</span>
             <ChevronRight className="w-4 h-4" />
