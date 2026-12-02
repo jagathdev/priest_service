@@ -426,12 +426,20 @@ export const getAdminStats = async (req, res) => {
     };
     const ordersCount = await Order.countDocuments(confirmedOrderFilter);
 
-    // OTP Statistics: Query ONLY from the 'otps' collection directly
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    // OTP Statistics: Query ONLY from the 'otps' collection directly (using IST 12:00 AM)
+    const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+    const nowIST = new Date(Date.now() + IST_OFFSET_MS);
+    const startOfToday = new Date(
+      Date.UTC(nowIST.getUTCFullYear(), nowIST.getUTCMonth(), nowIST.getUTCDate(), 0, 0, 0, 0) - IST_OFFSET_MS
+    );
 
     const totalOtps = await Otp.countDocuments({});
-    const todayOtps = await Otp.countDocuments({ updatedAt: { $gte: startOfToday } });
+    const todayOtps = await Otp.countDocuments({
+      $or: [
+        { updatedAt: { $gte: startOfToday } },
+        { createdAt: { $gte: startOfToday } },
+      ],
+    });
     const verifiedOtps = await Otp.countDocuments({ verified: true });
     const pendingOtps = await Otp.countDocuments({ verified: false, expiresAt: { $gt: new Date() } });
 
