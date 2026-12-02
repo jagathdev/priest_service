@@ -223,17 +223,8 @@ export default function ServiceListingPage({
     const deities = Array.from(new Set(allItems.flatMap((p) => parseTokens(p.deity)))).filter(Boolean);
     const tithis = Array.from(new Set(allItems.flatMap((p) => parseTokens(p.tithis)))).filter(Boolean);
     const doshas = Array.from(new Set(allItems.flatMap((p) => parseTokens(p.dosha)))).filter(Boolean);
-    const benefits = Array.from(
-      new Set(
-        allItems.flatMap((p) => [
-          ...parseTokens(p.benefit),
-          ...(p.details?.benefits?.map((b) => b.title) || []),
-        ])
-      )
-    ).filter(Boolean);
-    const locations = Array.from(
-      new Set(allItems.flatMap((p) => parseTokens(p.filterLocation || p.location)))
-    ).filter(Boolean);
+    const benefits = Array.from(new Set(allItems.flatMap((p) => parseTokens(p.benefit)))).filter(Boolean);
+    const locations = Array.from(new Set(allItems.flatMap((p) => parseTokens(p.filterLocation)))).filter(Boolean);
 
     const groups: FilterGroup[] = [];
     if (deities.length > 0) {
@@ -597,15 +588,9 @@ export default function ServiceListingPage({
                       </div>
                     </Link>
 
-                    {/* Top Right Subtle Transparent Floating Action Buttons */}
+                    {/* Top Right Floating Action Buttons (Wishlist & Share) */}
                     <div className="absolute top-3.5 right-3.5 flex flex-col gap-2 z-10" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-                      {item._id && (
-                        <WishlistButton
-                          itemId={item._id}
-                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/20 hover:bg-black/35 text-white/90 hover:text-white backdrop-blur-md border border-white/25 flex items-center justify-center transition-all active:scale-95 shadow-xs cursor-pointer"
-                          iconClassName="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/95"
-                        />
-                      )}
+                      {item._id && <WishlistButton itemId={item._id} />}
 
                       <button
                         type="button"
@@ -621,9 +606,9 @@ export default function ServiceListingPage({
                           });
                           setShareModalOpen(true);
                         }}
-                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/20 hover:bg-black/35 text-white/90 hover:text-white backdrop-blur-md border border-white/25 flex items-center justify-center transition-all active:scale-95 shadow-xs cursor-pointer"
+                        className="w-8 h-8 rounded-full bg-white/95 text-stone-700 hover:text-success flex items-center justify-center shadow-md backdrop-blur-sm transition-transform active:scale-95 hover:bg-white cursor-pointer"
                       >
-                        <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={2} />
+                        <Share2 className="w-4 h-4" strokeWidth={2} />
                       </button>
                     </div>
                   </div>
