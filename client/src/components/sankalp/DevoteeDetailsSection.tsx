@@ -146,7 +146,7 @@ export default function DevoteeDetailsSection({
                 ...formData,
                 participants: [
                   ...formData.participants,
-                  { name: "", gotra: formData.gotra, dontKnowGotra: formData.dontKnowGotra },
+                  { name: "", gotra: formData.gotra, dontKnowGotra: formData.dontKnowGotra, isAncestor: isTarpanam },
                 ],
               })
             }
