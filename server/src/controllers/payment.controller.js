@@ -208,40 +208,51 @@ export const createPaymentOrder = async (req, res) => {
             });
         }
 
-        // Save lead in pre_order_leads collection for admin pre-orders monitoring
+        // Save or update lead in pre_order_leads collection for admin pre-orders monitoring
+        // Deduplicate by user (or mobileNumber) + serviceId (or serviceName) so same user + same puja doesn't create duplicate leads
         try {
-            await PreOrderLead.create({
-                orderNumber: createdOrder.orderNumber || "",
-                user: authenticatedUserId,
-                userName: customerName || "Devotee",
-                mobileNumber: mobileNumber || "",
-                whatsappNumber: String(whatsappNumber).trim(),
-                email: req.user?.email || "",
-                serviceType: pricingCalculation.serviceType || serviceType || "Puja",
-                serviceId: serviceId || null,
-                serviceName: itemName || pooja || "Sacred Ritual",
-                packageName: orderDetails.packageName || (pricingCalculation.package ? pricingCalculation.package.name : "") || "Standard Package",
-                packageId: String(packageId || ""),
-                packagePrice: pricingCalculation.basePrice || 0,
-                totalAmount: pricingCalculation.finalAmount || 0,
-                preferredDate: parsedBookingDate ? parsedBookingDate.toISOString().split("T")[0] : "",
-                participants: cleanParticipants,
-                gotra: doesNotKnowGotra ? "" : (gotra || ""),
-                doesNotKnowGotra: Boolean(doesNotKnowGotra),
-                wish: wish || "",
-                offerings: pricingCalculation.validatedOfferings || [],
-                razorpayOrderId: razorpayOrder.id,
-                uniqueId: customUniqueId,
-                promoCode: promoCode || "",
-                promo: promo || "",
-                utmSource: utmSource || "Direct",
-                utmMedium: utmMedium || "",
-                utmCampaign: utmCampaign || "",
-                utmTerm: utmTerm || "",
-                utmContent: utmContent || "",
-                referrer: referrer || "",
-                landingPage: landingPage || "",
-            });
+            const leadFilter = {
+                ...(authenticatedUserId ? { user: authenticatedUserId } : { mobileNumber: mobileNumber || "" }),
+                ...(serviceId ? { serviceId } : { serviceName: itemName || pooja || "Sacred Ritual" }),
+            };
+            await PreOrderLead.findOneAndUpdate(
+                leadFilter,
+                {
+                    $set: {
+                        orderNumber: createdOrder.orderNumber || "",
+                        user: authenticatedUserId,
+                        userName: customerName || "Devotee",
+                        mobileNumber: mobileNumber || "",
+                        whatsappNumber: String(whatsappNumber).trim(),
+                        email: req.user?.email || "",
+                        serviceType: pricingCalculation.serviceType || serviceType || "Puja",
+                        serviceId: serviceId || null,
+                        serviceName: itemName || pooja || "Sacred Ritual",
+                        packageName: orderDetails.packageName || (pricingCalculation.package ? pricingCalculation.package.name : "") || "Standard Package",
+                        packageId: String(packageId || ""),
+                        packagePrice: pricingCalculation.basePrice || 0,
+                        totalAmount: pricingCalculation.finalAmount || 0,
+                        preferredDate: parsedBookingDate ? parsedBookingDate.toISOString().split("T")[0] : "",
+                        participants: cleanParticipants,
+                        gotra: doesNotKnowGotra ? "" : (gotra || ""),
+                        doesNotKnowGotra: Boolean(doesNotKnowGotra),
+                        wish: wish || "",
+                        offerings: pricingCalculation.validatedOfferings || [],
+                        razorpayOrderId: razorpayOrder.id,
+                        uniqueId: customUniqueId,
+                        promoCode: promoCode || "",
+                        promo: promo || "",
+                        utmSource: utmSource || "Direct",
+                        utmMedium: utmMedium || "",
+                        utmCampaign: utmCampaign || "",
+                        utmTerm: utmTerm || "",
+                        utmContent: utmContent || "",
+                        referrer: referrer || "",
+                        landingPage: landingPage || "",
+                    },
+                },
+                { upsert: true, new: true }
+            );
         } catch (leadErr) {
             console.warn("[payment.controller] Failed to save pre-order lead:", leadErr.message);
         }
