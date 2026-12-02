@@ -32,7 +32,6 @@ export default function DevoteeDetailsSection({
   setFormData,
   showErrors,
   isPhoneValid,
-  baseDevoteeLimit,
   isTarpanam,
   isHoma = false,
 }: DevoteeDetailsSectionProps) {
@@ -209,7 +208,6 @@ export default function DevoteeDetailsSection({
                 const isNameEmpty = !p.name.trim();
                 const isNameInvalid = p.name.trim() !== "" && !/^[a-zA-Z\s.\-]+$/.test(p.name.trim());
                 const hasNameError = showErrors && (isNameEmpty || isNameInvalid);
-                const isExtraParticipant = idx >= baseDevoteeLimit;
 
                 return (
                   <div key={idx} className="relative">

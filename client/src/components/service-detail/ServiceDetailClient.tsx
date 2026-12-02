@@ -148,8 +148,8 @@ export default function ServiceDetailClient({
   initialItem,
   initialPuja,
   initialHoma,
-  recommendations,
-  apiEndpoint,
+  recommendations: _recommendations,
+  apiEndpoint: _apiEndpoint,
 }: ServiceDetailClientProps) {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
@@ -319,7 +319,7 @@ export default function ServiceDetailClient({
     };
 
     loadPuja();
-  }, [slug, initialPuja]);
+  }, [slug, initialPuja, serviceType]);
 
   // Handle Tab Scroll Listener (Accurate getBoundingClientRect viewport detection for iOS & Desktop)
   useEffect(() => {
@@ -678,7 +678,7 @@ export default function ServiceDetailClient({
     { id: "receive", label: "What will you receive" },
     { id: "faqs", label: "FAQs" },
     ...(galleryList.length > 0 ? [{ id: "gallery", label: `${serviceType === "homa" ? "Homa" : "Puja"} Gallery` }] : []),
-  ], [galleryList.length, puja?.videoUrl, hasHowToBook, hasWhenToDo]);
+  ], [galleryList.length, puja?.videoUrl, hasHowToBook, hasWhenToDo, serviceType]);
 
   if (loading) {
     return (

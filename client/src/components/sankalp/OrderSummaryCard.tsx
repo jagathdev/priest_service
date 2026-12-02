@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Calendar, Lock } from "lucide-react";
+import { Calendar, Lock, ShieldCheck } from "lucide-react";
 import PriceTag from "@/components/ui/PriceTag";
 import { formatDayDateMonth } from "@/lib/dateFormatter";
 
@@ -176,9 +176,15 @@ export default function OrderSummaryCard({
         </button>
       )}
 
-      <div className="flex items-center justify-center gap-2 text-xs font-bold text-stone-600">
-        <Lock className="w-3.5 h-3.5 text-[#00B05F]" />
-        <span>100% Secure Payment</span>
+      <div className="flex items-center justify-center gap-3 text-xs font-bold text-stone-600">
+        <span className="inline-flex items-center gap-1.5">
+          <Lock className="w-3.5 h-3.5 text-[#00B05F]" />
+          100% Secure Payment
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#00B05F]" />
+          Safe Checkout
+        </span>
       </div>
     </div>
   );

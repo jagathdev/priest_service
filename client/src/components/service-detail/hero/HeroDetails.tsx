@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { Calendar, Clock, MapPin, ChevronRight, Check } from "lucide-react";
 import PriceTag from "@/components/ui/PriceTag";
 import PujaCountdownCard from "@/components/common/PujaCountdownCard";

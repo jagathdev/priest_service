@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
+import CommonPagination from "@/components/admin/common/CommonPagination";
 import {
   ChatBubbleBottomCenterTextIcon,
   MagnifyingGlassIcon,
@@ -961,48 +962,15 @@ export default function AdminCustomerQueriesPage() {
         </div>
 
         {/* Pagination Bar */}
-        {
-          totalCount > 0 && (
-            <div className="px-5 py-3 border-t border-gray-150 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <span className="text-gray-500 font-medium">
-                Showing{" "}
-                <span className="font-bold text-gray-800">
-                  {(currentPage - 1) * 10 + 1}
-                </span>{" "}
-                to{" "}
-                <span className="font-bold text-gray-800">
-                  {Math.min(currentPage * 10, totalCount)}
-                </span>{" "}
-                of <span className="font-bold text-gray-800">{totalCount}</span> queries
-              </span>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-                >
-                  <ChevronLeftIcon className="w-4 h-4" />
-                </button>
-
-                <span className="px-3 py-1 font-bold text-gray-700">
-                  Page {currentPage} of {totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-                >
-                  <ChevronRightIcon className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )
-        }
-      </div >
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={10}
+          itemName="queries"
+          onPageChange={setCurrentPage}
+        />
+      </div>
 
       {/* Query Detail Modal - Fixed Sizing and Clean Spacing */}
       {

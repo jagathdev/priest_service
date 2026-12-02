@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import CommonPagination from "@/components/admin/common/CommonPagination";
 import {
   StarIcon as StarSolid,
 } from "@heroicons/react/24/solid";
@@ -16,8 +17,6 @@ import {
   EnvelopeIcon,
   SparklesIcon,
   FireIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   XMarkIcon,
   ChatBubbleLeftRightIcon,
   CheckCircleIcon,
@@ -682,39 +681,14 @@ export default function AdminFeedbackPage() {
         </div>
 
         {/* Pagination Bar */}
-        <div className="px-6 py-4 border-t border-gray-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-500 bg-gray-50/50">
-          <div>
-            Showing{" "}
-            <span className="font-bold text-gray-800">
-              {feedbacks.length > 0 ? (currentPage - 1) * 10 + 1 : 0}
-            </span>{" "}
-            to{" "}
-            <span className="font-bold text-gray-800">
-              {Math.min(currentPage * 10, totalCount)}
-            </span>{" "}
-            of <span className="font-bold text-gray-800">{totalCount}</span> reviews
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={currentPage <= 1 || loading}
-              className="px-3.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all inline-flex items-center gap-1 shadow-2xs"
-            >
-              <ChevronLeftIcon className="w-3.5 h-3.5" /> Prev
-            </button>
-            <span className="px-3 py-1 font-bold text-gray-700">
-              Page {currentPage} of {totalPages}
-            </span>
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={currentPage >= totalPages || loading}
-              className="px-3.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all inline-flex items-center gap-1 shadow-2xs"
-            >
-              Next <ChevronRightIcon className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={10}
+          itemName="reviews"
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       {/* Revamped Devotee Feedback Modal */}

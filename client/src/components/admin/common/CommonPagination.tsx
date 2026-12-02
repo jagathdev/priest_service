@@ -27,7 +27,7 @@ export default function CommonPagination({
 
   // Generate page numbers
   const pages: (number | string)[] = [];
-  if (totalPages <= 5) {
+  if (totalPages <= 10) {
     for (let i = 1; i <= totalPages; i++) pages.push(i);
   } else {
     pages.push(1);

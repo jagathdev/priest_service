@@ -8,7 +8,6 @@ import {
   CalendarDaysIcon,
   ClockIcon,
   CheckCircleIcon,
-  UserIcon,
   PhoneIcon,
   EnvelopeIcon,
   MapPinIcon,
@@ -199,16 +198,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     return { datePart, timePart };
   };
 
-  const formatReferrerDomain = (ref?: string): string => {
-    if (!ref || ref === "-" || ref === "Direct") return "-";
-    try {
-      const url = new URL(ref);
-      return url.hostname.replace(/^www\./, "");
-    } catch {
-      return ref.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] || "-";
-    }
-  };
-
   const getAvatarBg = (name: string) => {
     const colors = [
       "bg-purple-100 text-purple-700 border-purple-200",
@@ -255,7 +244,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const devoteeName = user.name || "Devotee";
   const initial = devoteeName.trim().charAt(0).toUpperCase() || "D";
   const avatarClass = getAvatarBg(devoteeName);
-  const cleanPhone = (user.mobileNumber || "").replace(/\D/g, "");
   const waPhone = (user.whatsappNumber || user.mobileNumber || "").replace(/\D/g, "");
 
   return (

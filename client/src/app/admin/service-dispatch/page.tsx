@@ -3,8 +3,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import {
   ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   ArrowDownTrayIcon,
   SparklesIcon,
   XMarkIcon,
@@ -14,6 +12,7 @@ import {
 } from "@heroicons/react/24/outline";
 import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
 import CustomDropdown from "@/components/admin/CustomDropdown";
+import CommonPagination from "@/components/admin/common/CommonPagination";
 
 // WhatsApp SVG Icon
 function WhatsAppIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
@@ -133,7 +132,7 @@ export default function AdminServiceDispatchPage() {
       const token = getAdminToken();
       const params = new URLSearchParams({
         page: String(currentPage),
-        limit: "50",
+        limit: "10",
         serviceName: selectedService,
         serviceType: selectedType,
         status: selectedStatus,
@@ -628,45 +627,14 @@ export default function AdminServiceDispatchPage() {
         </div>
 
         {/* Pagination Bar */}
-        {totalCount > 0 && (
-          <div className="px-5 py-3 border-t border-gray-150 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <span className="text-gray-500 font-medium">
-              Showing{" "}
-              <span className="font-bold text-gray-800">
-                {(currentPage - 1) * 50 + 1}
-              </span>{" "}
-              to{" "}
-              <span className="font-bold text-gray-800">
-                {Math.min(currentPage * 50, totalCount)}
-              </span>{" "}
-              of <span className="font-bold text-gray-800">{totalCount}</span> devotees
-            </span>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronLeftIcon className="w-4 h-4" />
-              </button>
-
-              <span className="px-3 py-1 font-bold text-gray-700">
-                Page {currentPage} of {totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-                className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-              >
-                <ChevronRightIcon className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          pageSize={10}
+          itemName="devotees"
+          onPageChange={setCurrentPage}
+        />
       </div>
     </div>
   );

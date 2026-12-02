@@ -23,6 +23,7 @@ import {
   VideoCameraIcon,
 } from "@heroicons/react/24/outline";
 import CustomAdminDateTimePicker from "./CustomAdminDateTimePicker";
+import { CommonPagination } from "./common";
 
 export const getAdminBaseApiUrl = (): string => {
   if (typeof window !== "undefined") {
@@ -2702,12 +2703,13 @@ export default function ContentManager({
                       <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Rating</th>
                     </>
                   ) : (
-                    fields.slice(0, 3).map((field) => (
+                    fields.slice(0, 2).map((field) => (
                       <th key={field.name} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
                         {field.label}
                       </th>
                     ))
                   )}
+                  <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 whitespace-nowrap">Last Updated</th>
                   <th className="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 min-w-[200px]">Actions</th>
                 </tr>
               </thead>
@@ -2765,7 +2767,7 @@ export default function ContentManager({
                             <td className="px-6 py-4 text-sm text-gray-700">{item.rating ? `${'★'.repeat(Number(item.rating))} (${item.rating})` : "—"}</td>
                           </>
                         ) : (
-                          fields.slice(0, 3).map((field) => (
+                          fields.slice(0, 2).map((field) => (
                             <td key={field.name} className="whitespace-nowrap px-6 py-4 text-sm text-gray-900 max-w-[200px] truncate">
                               {field.type === "url" && item[field.name] ? (
                                 <div className="flex items-center">
@@ -2773,11 +2775,33 @@ export default function ContentManager({
                                   <span className="truncate max-w-[150px]">{item[field.name]}</span>
                                 </div>
                               ) : (
-                                <span className="truncate max-w-[200px] block" title={String(item[field.name] ?? "")}>{item[field.name]}</span>
+                                <span className="whitespace-normal break-words max-w-[260px] block leading-snug" title={String(item[field.name] ?? "")}>{item[field.name]}</span>
                               )}
                             </td>
                           ))
                         )}
+                        <td className="whitespace-nowrap px-6 py-4 text-xs text-gray-600">
+                          {item.updatedAt || item.createdAt ? (
+                            <div className="flex flex-col leading-tight">
+                              <span className="font-semibold text-gray-800">
+                                {new Date(item.updatedAt || item.createdAt).toLocaleDateString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                              <span className="text-[11px] text-gray-400 mt-0.5">
+                                {new Date(item.updatedAt || item.createdAt).toLocaleTimeString("en-IN", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                })}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-gray-400">-</span>
+                          )}
+                        </td>
                         <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium min-w-[200px]">
                           <div className="flex items-center justify-end gap-3">
                             {reviewMode ? (
@@ -2896,41 +2920,14 @@ export default function ContentManager({
             </table>
 
             {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-gray-200 bg-white px-6 py-3">
-                <p className="text-sm text-gray-500">
-                  Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredItems.length)} of {filteredItems.length}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`rounded-md border px-3 py-1.5 text-sm ${page === currentPage
-                        ? "border-primary bg-primary text-white"
-                        : "border-gray-300 text-gray-700 hover:bg-gray-50"
-                        }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                    className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-40"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
+            <CommonPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalCount={filteredItems.length}
+              pageSize={PAGE_SIZE}
+              itemName="entries"
+              onPageChange={setCurrentPage}
+            />
           </div>
         )}
 
