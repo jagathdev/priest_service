@@ -37,6 +37,7 @@ interface ParticipantItem {
   name: string;
   gotra: string;
   dontKnowGotra: boolean;
+  isAncestor?: boolean;
 }
 
 function SankalpContent() {
@@ -307,7 +308,19 @@ function SankalpContent() {
     return s.includes("tharpanam") || s.includes("tarpanam") || t.includes("tharpanam") || t.includes("tarpanam");
   }, [slug, pujaData?.title, queryTitle]);
 
-  const targetParticipantCount = isTarpanam ? Math.max(2, defaultParticipantCount) : defaultParticipantCount;
+  const ancestorCount = React.useMemo(() => {
+    if (!isTarpanam) return 0;
+    const raw = selectedPackage?.ancestorCount;
+    if (raw) {
+      const parsed = parseInt(String(raw), 10);
+      if (!isNaN(parsed) && parsed > 0) return parsed;
+    }
+    return 1;
+  }, [isTarpanam, selectedPackage]);
+
+  const targetParticipantCount = isTarpanam
+    ? (defaultParticipantCount + ancestorCount)
+    : defaultParticipantCount;
 
   useEffect(() => {
     setFormData(prev => {
@@ -317,9 +330,17 @@ function SankalpContent() {
 
       // When resizing (e.g. user selected package with 3 devotees), preserve existing entered names
       if (currentParticipants.length < targetParticipantCount) {
-        const padded = [...currentParticipants];
+        const padded = currentParticipants.map((p, i) => ({
+          ...p,
+          isAncestor: isTarpanam ? (p.isAncestor ?? i >= defaultParticipantCount) : false,
+        }));
         while (padded.length < targetParticipantCount) {
-          padded.push({ name: "", gotra: "", dontKnowGotra: false });
+          padded.push({
+            name: "",
+            gotra: "",
+            dontKnowGotra: false,
+            isAncestor: isTarpanam ? padded.length >= defaultParticipantCount : false,
+          });
         }
         return { ...prev, participants: padded };
       }
@@ -329,16 +350,17 @@ function SankalpContent() {
       if (allEmpty) {
         return {
           ...prev,
-          participants: Array.from({ length: targetParticipantCount }, () => ({
+          participants: Array.from({ length: targetParticipantCount }, (_, i) => ({
             name: "",
             gotra: "",
-            dontKnowGotra: false
+            dontKnowGotra: false,
+            isAncestor: isTarpanam ? i >= defaultParticipantCount : false,
           }))
         };
       }
       return prev;
     });
-  }, [targetParticipantCount]);
+  }, [targetParticipantCount, defaultParticipantCount, isTarpanam]);
 
   const offeringsList = React.useMemo(() => {
     return pujaData?.offerings && pujaData.offerings.length > 0 ? pujaData.offerings : [];
@@ -363,9 +385,13 @@ function SankalpContent() {
   const totalSavings = totalListPrice > totalActualAmount ? (totalListPrice - totalActualAmount) : 0;
 
   const isPhoneValid = /^[6-9]\d{9}$/.test(formData.whatsapp.trim());
-  const areParticipantsValid = formData.participants.length > 0 && formData.participants.every(p => {
-    const isNameOk = p.name.trim().length > 0 && /^[a-zA-Z\s]+$/.test(p.name.trim());
-    return isNameOk;
+  const firstAncestorIdx = isTarpanam ? formData.participants.findIndex((p) => p.isAncestor) : -1;
+  const areParticipantsValid = formData.participants.length > 0 && formData.participants.every((p, idx) => {
+    const trimmed = p.name.trim();
+    if (idx === 0 || (isTarpanam && idx === firstAncestorIdx)) {
+      return trimmed.length > 0 && /^[a-zA-Z\s.\-]+$/.test(trimmed);
+    }
+    return trimmed === "" || /^[a-zA-Z\s.\-]+$/.test(trimmed);
   });
 
   const handleProceedToStep2 = async () => {
@@ -380,7 +406,9 @@ function SankalpContent() {
     }
     if (!areParticipantsValid) {
       const firstInvalidIdx = formData.participants.findIndex(
-        (p) => !p.name.trim() || !/^[a-zA-Z\s.\-]+$/.test(p.name.trim())
+        (p, idx) =>
+          ((idx === 0 || (isTarpanam && idx === firstAncestorIdx)) && !p.name.trim()) ||
+          (p.name.trim() !== "" && !/^[a-zA-Z\s.\-]+$/.test(p.name.trim()))
       );
       if (firstInvalidIdx !== -1) {
         const targetInput = document.querySelector(
@@ -482,12 +510,12 @@ function SankalpContent() {
         whatsappNumber: formattedWa,
         participants: formData.participants
           .filter((p) => p.name.trim())
-          .map((p, pIdx) => ({
+          .map((p) => ({
             name: p.name.trim(),
             gotra: p.dontKnowGotra ? "" : p.gotra.trim(),
             doesNotKnowGotra: !!p.dontKnowGotra,
-            role: isTarpanam ? (pIdx === 0 ? "karta" : "ancestor") : "participant",
-            isAncestor: isTarpanam && pIdx > 0,
+            role: isTarpanam ? (p.isAncestor ? "ancestor" : "karta") : "participant",
+            isAncestor: isTarpanam && !!p.isAncestor,
           })),
         isTarpanam: isTarpanam,
         pricing: {

@@ -244,6 +244,12 @@ export default function AdminPujasPage() {
           type: "number",
           placeholder: "e.g. 3 (number of participant inputs)",
         },
+        {
+          name: "ancestorCount",
+          label: "Ancestor Count (Tharpanam only, e.g. 4, 8)",
+          type: "number",
+          placeholder: "e.g. 8 (number of ancestor inputs)",
+        },
 
         {
           name: "priceINR",

@@ -6,8 +6,6 @@ import {
   ChatBubbleBottomCenterTextIcon,
   MagnifyingGlassIcon,
   ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   XMarkIcon,
   TrashIcon,
   EyeIcon,
