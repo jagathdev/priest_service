@@ -251,11 +251,10 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-bold transition-all ${
-            toast.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-              : "bg-red-50 text-red-800 border-red-200"
-          }`}
+          className={`fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-bold transition-all ${toast.type === "success"
+            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+            : "bg-red-50 text-red-800 border-red-200"
+            }`}
         >
           <CheckCircleIcon className="w-4 h-4 text-emerald-600" />
           <span>{toast.message}</span>
@@ -418,8 +417,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                     {user.whatsappNumber
                       ? formatIndianPhoneNumber(user.whatsappNumber)
                       : user.mobileNumber
-                      ? formatIndianPhoneNumber(user.mobileNumber)
-                      : "Not Provided"}
+                        ? formatIndianPhoneNumber(user.mobileNumber)
+                        : "Not Provided"}
                   </span>
                 </div>
                 {waPhone && (
@@ -599,16 +598,16 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
                 <ShoppingBagIcon className="w-4 h-4 text-purple-600" />
-                Orders & Ritual Bookings ({user.orders?.length || 0})
+                Orders & Ritual Bookings ({(user.orders || []).filter((ord: any) => !["CREATED", "FAILED", "CANCELLED", "PENDING"].includes(String(ord.orderStatus || "").toUpperCase())).length})
               </h3>
               <span className="text-xs font-extrabold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200">
                 ₹ {user.totalAmountSpent.toLocaleString("en-IN")} Total
               </span>
             </div>
 
-            {user.orders && user.orders.length > 0 ? (
+            {(user.orders || []).filter((ord: any) => !["CREATED", "FAILED", "CANCELLED", "PENDING"].includes(String(ord.orderStatus || "").toUpperCase())).length > 0 ? (
               <div className="space-y-2.5 pt-1">
-                {user.orders.map((ord: any) => (
+                {(user.orders || []).filter((ord: any) => !["CREATED", "FAILED", "CANCELLED", "PENDING"].includes(String(ord.orderStatus || "").toUpperCase())).map((ord: any) => (
                   <Link
                     key={ord._id}
                     href={`/admin/orders/${ord._id}`}

@@ -1225,7 +1225,7 @@ export default function AdminOrdersPage() {
 
                               {/* First Landing Page */}
                               {landing ? (
-                                <div className="text-[10px] text-gray-500 font-mono break-all leading-tight" title={landing}>
+                                <div className="text-[10px] text-gray-500 font-mono truncate max-w-[220px]" title={landing}>
                                   <span className="text-gray-400 font-sans font-medium mr-1">Page:</span>
                                   <span>{landing}</span>
                                 </div>

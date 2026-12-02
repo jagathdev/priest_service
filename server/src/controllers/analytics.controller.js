@@ -346,11 +346,14 @@ export const getVisitorStats = async (req, res) => {
       createdAt: { $gte: effectiveStartD, $lte: effectiveEndD },
     });
 
-    // Repeat Logins: existing users (created before or during date range) who logged in again (loginCount > 1) within the date range
+    // Repeat Logins: existing users (created before date range, or loginCount > 1) who logged in within the date range
     const repeatLoginsCount = await User.countDocuments({
       role: "user",
       lastLoginAt: { $gte: effectiveStartD, $lte: effectiveEndD },
-      loginCount: { $gt: 1 },
+      $or: [
+        { createdAt: { $lt: effectiveStartD } },
+        { loginCount: { $gt: 1 } },
+      ],
     });
 
     // Active devotees who logged in today
@@ -457,7 +460,7 @@ export const getVisitorStats = async (req, res) => {
           loginUsers: {
             title: "Devotee Logins",
             prefix: "03",
-            count: totalUsersInDb || 0,
+            count: (newLoginsCount || 0) + (repeatLoginsCount || 0),
             todayCount: todayActiveLogins || 0,
             newLoginsCount: newLoginsCount || 0,
             repeatLoginsCount: repeatLoginsCount || 0,
