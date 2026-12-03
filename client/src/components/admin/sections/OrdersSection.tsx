@@ -191,6 +191,7 @@ export default function AdminOrdersPage() {
   // Date range filter between 2 dates
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [sortBy, setSortBy] = useState<"latest" | "oldest" | "puja" | "homa">("latest");
 
   // Checkbox multi-selection for bulk status updates
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
@@ -967,6 +968,19 @@ export default function AdminOrdersPage() {
             }}
           />
 
+          {/* Sort By Latest / Oldest / Pujas / Homas */}
+          <CustomDropdown
+            value={sortBy}
+            onChange={(val) => setSortBy(val as "latest" | "oldest" | "puja" | "homa")}
+            options={[
+              { value: "latest", label: "Sort by: Latest" },
+              { value: "oldest", label: "Sort by: Oldest" },
+              { value: "puja", label: "Sort by: Pujas" },
+              { value: "homa", label: "Sort by: Homas" },
+            ]}
+            placeholder="Sort by: Latest"
+          />
+
           {(startDate || endDate) && (
             <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
               Filtered: {data.totalOrders} {data.totalOrders === 1 ? "Order" : "Orders"}
@@ -1095,252 +1109,280 @@ export default function AdminOrdersPage() {
                   </td>
                 </tr>
               ) : (
-                data.orders.map((ord, idx) => {
-                  const serviceName = ord.serviceName || "Sacred Ritual";
-                  const devoteeName = ord.devoteeName || "Devotee";
-                  const isChecked = selectedOrderIds.includes(ord._id);
-                  const bookingTimeInfo = formatBookingTimestamp(ord.createdAt || ord.bookingDate);
-                  const serialNum = (currentPage - 1) * (data.limit || 10) + (idx + 1);
+                [...data.orders]
+                  .filter((ord) => {
+                    if (sortBy === "puja") {
+                      const t = (ord.serviceType || "").toLowerCase();
+                      return t.includes("puj") || t.includes("pooj");
+                    }
+                    if (sortBy === "homa") {
+                      return (ord.serviceType || "").toLowerCase().includes("hom");
+                    }
+                    return true;
+                  })
+                  .sort((a, b) => {
+                    const tA = new Date(a.createdAt || 0).getTime();
+                    const tB = new Date(b.createdAt || 0).getTime();
+                    if (sortBy === "puja") {
+                      const isAPuja = (a.serviceType || "").toLowerCase().includes("puj") || (a.serviceType || "").toLowerCase().includes("pooj");
+                      const isBPuja = (b.serviceType || "").toLowerCase().includes("puj") || (b.serviceType || "").toLowerCase().includes("pooj");
+                      if (isAPuja !== isBPuja) return isAPuja ? -1 : 1;
+                      return tB - tA;
+                    }
+                    if (sortBy === "homa") {
+                      const isAHoma = (a.serviceType || "").toLowerCase().includes("hom");
+                      const isBHoma = (b.serviceType || "").toLowerCase().includes("hom");
+                      if (isAHoma !== isBHoma) return isAHoma ? -1 : 1;
+                      return tB - tA;
+                    }
+                    return sortBy === "oldest" ? tA - tB : tB - tA;
+                  })
+                  .map((ord, idx) => {
+                    const serviceName = ord.serviceName || "Sacred Ritual";
+                    const devoteeName = ord.devoteeName || "Devotee";
+                    const isChecked = selectedOrderIds.includes(ord._id);
+                    const bookingTimeInfo = formatBookingTimestamp(ord.createdAt || ord.bookingDate);
+                    const serialNum = (currentPage - 1) * (data.limit || 10) + (idx + 1);
 
-                  return (
-                    <tr
-                      key={ord._id}
-                      onClick={() => router.push(`/admin/orders/${ord._id}`)}
-                      className={`hover:bg-emerald-50/40 transition cursor-pointer ${isChecked ? "bg-emerald-50/60" : ""}`}
-                    >
-                      {/* Checkbox */}
-                      <td
-                        className="pl-4 pr-1 py-3 text-center"
-                        onClick={(e) => e.stopPropagation()}
+                    return (
+                      <tr
+                        key={ord._id}
+                        onClick={() => router.push(`/admin/orders/${ord._id}`)}
+                        className={`hover:bg-emerald-50/40 transition cursor-pointer ${isChecked ? "bg-emerald-50/60" : ""}`}
                       >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => handleSelectOne(ord._id)}
-                          className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
-                        />
-                      </td>
-
-                      {/* Serial Number S.No */}
-                      <td className="px-2.5 py-3 text-center text-xs font-bold text-gray-400">
-                        {serialNum}
-                      </td>
-
-                      {/* 1. Order ID */}
-                      <td className="px-3 py-3 font-mono font-bold text-gray-900 text-xs">
-                        <Link
-                          href={`/admin/orders/${ord._id}`}
-                          className="text-emerald-700 hover:text-emerald-900 hover:underline flex items-center gap-1"
+                        {/* Checkbox */}
+                        <td
+                          className="pl-4 pr-1 py-3 text-center"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          {ord.orderNumber}
-                        </Link>
-                      </td>
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleSelectOne(ord._id)}
+                            className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                          />
+                        </td>
 
-                      {/* 2. Service Column */}
-                      <td className="px-3 py-3">
-                        <Link href={`/admin/orders/${ord._id}`} className="group block">
-                          <span className="font-bold text-gray-900 block group-hover:text-emerald-700 transition-colors leading-snug">
-                            {serviceName}
-                          </span>
-                          <span className="text-[10px] uppercase font-bold text-emerald-600 block mt-0.5">
-                            {ord.serviceType?.toUpperCase() || "PUJA"}
-                          </span>
-                        </Link>
-                      </td>
+                        {/* Serial Number S.No */}
+                        <td className="px-2.5 py-3 text-center text-xs font-bold text-gray-400">
+                          {serialNum}
+                        </td>
 
-                      {/* 3. Devotee Details */}
-                      <td className="px-3 py-3">
-                        <span className="font-bold text-gray-900 block leading-tight">{devoteeName}</span>
-                        {(() => {
-                          const mob = ord.mobileNumber || "";
-                          const wa = ord.whatsappNumber || "";
-                          const cleanMob = mob.replace(/\D/g, "");
-                          const cleanWa = wa.replace(/\D/g, "");
-                          const isSame =
-                            cleanMob &&
-                            cleanWa &&
-                            (cleanMob === cleanWa || cleanMob.endsWith(cleanWa) || cleanWa.endsWith(cleanMob));
-
-                          const fmtMob = mob ? formatIndianPhoneNumber(mob) : "";
-                          const fmtWa = wa ? formatIndianPhoneNumber(wa) : "";
-
-                          return (
-                            <div className="text-[11px] space-y-0.5 mt-0.5">
-                              {fmtMob && <div className="text-gray-600 font-medium">{fmtMob}</div>}
-                              {!isSame && fmtWa && (
-                                <div className="flex items-center gap-1 text-[10px] text-emerald-700 font-bold">
-                                  <span className="text-[8.5px] bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200">
-                                    WA
-                                  </span>
-                                  <span>{fmtWa}</span>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()}
-                        <span className="text-[10.5px] text-gray-400 block mt-0.5">
-                          Gotra: {ord.gotra || "Not Provided"}
-                        </span>
-                      </td>
-
-                      {/* 4. Marketing Source / Referrer / Landing Page */}
-                      <td className="px-3 py-3">
-                        {(() => {
-                          const src = ord.utmSource && ord.utmSource !== "-" ? ord.utmSource : "";
-                          const refDomain = formatReferrerDomain(ord.referrer);
-                          const landing = ord.landingPage && ord.landingPage !== "-" ? ord.landingPage : "";
-
-                          let badgeStyle = "bg-gray-100 text-gray-700 border-gray-200";
-                          if (src) {
-                            const lower = src.toLowerCase();
-                            if (lower.includes("google")) badgeStyle = "bg-blue-50 text-blue-700 border-blue-200";
-                            else if (lower.includes("facebook") || lower.includes("fb")) badgeStyle = "bg-indigo-50 text-indigo-700 border-indigo-200";
-                            else if (lower.includes("instagram")) badgeStyle = "bg-pink-50 text-pink-700 border-pink-200";
-                            else if (lower.includes("whatsapp")) badgeStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
-                            else if (lower.includes("youtube")) badgeStyle = "bg-red-50 text-red-700 border-red-200";
-                          }
-
-                          return (
-                            <div className="space-y-1 max-w-[190px]">
-                              {/* Source Badge */}
-                              <div className="flex items-center gap-1.5">
-                                {src ? (
-                                  <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold border ${badgeStyle}`}>
-                                    {src}
-                                  </span>
-                                ) : (
-                                  <span className="text-gray-400 font-bold text-xs">-</span>
-                                )}
-                              </div>
-
-                              {/* Referral Source */}
-                              <div className="flex items-center gap-1 text-[10.5px] text-gray-500" title={ord.referrer && ord.referrer !== "-" ? ord.referrer : "No referrer"}>
-                                <span className="text-gray-400 font-medium">Ref:</span>
-                                {refDomain !== "-" ? (
-                                  <span className="font-semibold text-gray-700 truncate max-w-[130px]">{refDomain}</span>
-                                ) : (
-                                  <span className="text-gray-400">-</span>
-                                )}
-                              </div>
-
-                              {/* First Landing Page */}
-                              {landing ? (
-                                <div className="text-[10px] text-gray-500 font-mono truncate max-w-[220px]" title={landing}>
-                                  <span className="text-gray-400 font-sans font-medium mr-1">Page:</span>
-                                  <span>{landing}</span>
-                                </div>
-                              ) : null}
-
-                              {/* UTM Campaign */}
-                              {ord.utmCampaign && (
-                                <div
-                                  className="text-[10.5px] font-semibold text-gray-800 break-words leading-tight"
-                                  title={ord.utmCampaign}
-                                >
-                                  {ord.utmCampaign}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </td>
-
-                      {/* 5. Booked At (Timestamp: Date + Time) */}
-                      <td className="px-3 py-3">
-                        {typeof bookingTimeInfo === "object" ? (
-                          <div className="space-y-0.5">
-                            <div className="font-bold text-gray-900 flex items-center gap-1 text-[11px]">
-                              <CalendarDaysIcon className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                              <span>{bookingTimeInfo.datePart}</span>
-                            </div>
-                            <div className="text-[10.5px] font-semibold text-gray-500 flex items-center gap-1">
-                              <ClockIcon className="w-3 h-3 text-gray-400 shrink-0" />
-                              <span>{bookingTimeInfo.timePart}</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <span className="text-gray-400">–</span>
-                        )}
-                      </td>
-
-                      {/* 6. Amount */}
-                      <td className="px-3 py-3 font-extrabold text-gray-900 text-xs">
-                        ₹{ord.pricing?.total || 0}
-                      </td>
-
-                      {/* 7. Status Display (Read-Only Pill; Editable via Edit Action) */}
-                      <td className="px-3 py-3">
-                        {(() => {
-                          const norm = (ord.orderStatus || "created").toLowerCase();
-                          const conf = STATUS_CONFIG[norm] || STATUS_CONFIG.created;
-
-                          // Format scheduled date if order is scheduled
-                          let scheduledDateFormatted = "";
-                          if (norm === "scheduled" && ord.scheduledDate) {
-                            try {
-                              const sd = new Date(ord.scheduledDate);
-                              if (!isNaN(sd.getTime())) {
-                                scheduledDateFormatted = sd.toLocaleDateString("en-IN", {
-                                  timeZone: "Asia/Kolkata",
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                });
-                              }
-                            } catch {
-                              scheduledDateFormatted = "";
-                            }
-                          }
-
-                          return (
-                            <div className="space-y-1">
-                              <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${conf.bg} ${conf.text} ${conf.border}`}
-                              >
-                                <span className={`w-1.5 h-1.5 rounded-full ${conf.dot}`} />
-                                <span>{conf.label}</span>
-                              </span>
-
-                              {norm === "scheduled" && scheduledDateFormatted && (
-                                <div
-                                  className="flex items-center gap-1 text-[10.5px] font-bold text-amber-800 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-md whitespace-nowrap shadow-2xs w-fit"
-                                  title={`Scheduled Muhurat: ${scheduledDateFormatted}`}
-                                >
-                                  <CalendarDaysIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                                  <span>{scheduledDateFormatted}</span>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </td>
-
-                      {/* 8. Quick Actions (View, Edit Modal) */}
-                      <td
-                        className="px-3 py-3 text-right pr-4"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <div className="flex items-center justify-end gap-1.5">
+                        {/* 1. Order ID */}
+                        <td className="px-3 py-3 font-mono font-bold text-gray-900 text-xs">
                           <Link
                             href={`/admin/orders/${ord._id}`}
-                            className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
-                            title="View order details"
+                            className="text-emerald-700 hover:text-emerald-900 hover:underline flex items-center gap-1"
                           >
-                            <EyeIcon className="w-4 h-4" />
+                            {ord.orderNumber}
                           </Link>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditModal(ord)}
-                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
-                            title="Edit order status & schedule"
-                          >
-                            <PencilSquareIcon className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
+                        </td>
+
+                        {/* 2. Service Column */}
+                        <td className="px-3 py-3">
+                          <Link href={`/admin/orders/${ord._id}`} className="group block">
+                            <span className="font-bold text-gray-900 block group-hover:text-emerald-700 transition-colors leading-snug">
+                              {serviceName}
+                            </span>
+                            <span className="text-[10px] uppercase font-bold text-emerald-600 block mt-0.5">
+                              {ord.serviceType?.toUpperCase() || "PUJA"}
+                            </span>
+                          </Link>
+                        </td>
+
+                        {/* 3. Devotee Details */}
+                        <td className="px-3 py-3">
+                          <span className="font-bold text-gray-900 block leading-tight">{devoteeName}</span>
+                          {(() => {
+                            const mob = ord.mobileNumber || "";
+                            const wa = ord.whatsappNumber || "";
+                            const cleanMob = mob.replace(/\D/g, "");
+                            const cleanWa = wa.replace(/\D/g, "");
+                            const isSame =
+                              cleanMob &&
+                              cleanWa &&
+                              (cleanMob === cleanWa || cleanMob.endsWith(cleanWa) || cleanWa.endsWith(cleanMob));
+
+                            const fmtMob = mob ? formatIndianPhoneNumber(mob) : "";
+                            const fmtWa = wa ? formatIndianPhoneNumber(wa) : "";
+
+                            return (
+                              <div className="text-[11px] space-y-0.5 mt-0.5">
+                                {fmtMob && <div className="text-gray-600 font-medium">{fmtMob}</div>}
+                                {!isSame && fmtWa && (
+                                  <div className="flex items-center gap-1 text-[10px] text-emerald-700 font-bold">
+                                    <span className="text-[8.5px] bg-emerald-50 px-1 py-0.2 rounded border border-emerald-200">
+                                      WA
+                                    </span>
+                                    <span>{fmtWa}</span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                          <span className="text-[10.5px] text-gray-400 block mt-0.5">
+                            Gotra: {ord.gotra || "Not Provided"}
+                          </span>
+                        </td>
+
+                        {/* 4. Marketing Source / Referrer / Landing Page */}
+                        <td className="px-3 py-3">
+                          {(() => {
+                            const src = ord.utmSource && ord.utmSource !== "-" ? ord.utmSource : "";
+                            const refDomain = formatReferrerDomain(ord.referrer);
+                            const landing = ord.landingPage && ord.landingPage !== "-" ? ord.landingPage : "";
+
+                            let badgeStyle = "bg-gray-100 text-gray-700 border-gray-200";
+                            if (src) {
+                              const lower = src.toLowerCase();
+                              if (lower.includes("google")) badgeStyle = "bg-blue-50 text-blue-700 border-blue-200";
+                              else if (lower.includes("facebook") || lower.includes("fb")) badgeStyle = "bg-indigo-50 text-indigo-700 border-indigo-200";
+                              else if (lower.includes("instagram")) badgeStyle = "bg-pink-50 text-pink-700 border-pink-200";
+                              else if (lower.includes("whatsapp")) badgeStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
+                              else if (lower.includes("youtube")) badgeStyle = "bg-red-50 text-red-700 border-red-200";
+                            }
+
+                            return (
+                              <div className="space-y-1 max-w-[190px]">
+                                {/* Source Badge */}
+                                <div className="flex items-center gap-1.5">
+                                  {src ? (
+                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold border ${badgeStyle}`}>
+                                      {src}
+                                    </span>
+                                  ) : (
+                                    <span className="text-gray-400 font-bold text-xs">-</span>
+                                  )}
+                                </div>
+
+                                {/* Referral Source */}
+                                <div className="flex items-center gap-1 text-[10.5px] text-gray-500" title={ord.referrer && ord.referrer !== "-" ? ord.referrer : "No referrer"}>
+                                  <span className="text-gray-400 font-medium">Ref:</span>
+                                  {refDomain !== "-" ? (
+                                    <span className="font-semibold text-gray-700 truncate max-w-[130px]">{refDomain}</span>
+                                  ) : (
+                                    <span className="text-gray-400">-</span>
+                                  )}
+                                </div>
+
+                                {/* First Landing Page */}
+                                {landing ? (
+                                  <div className="text-[10px] text-gray-500 font-mono truncate max-w-[220px]" title={landing}>
+                                    <span className="text-gray-400 font-sans font-medium mr-1">Page:</span>
+                                    <span>{landing}</span>
+                                  </div>
+                                ) : null}
+
+                                {/* UTM Campaign */}
+                                {ord.utmCampaign && (
+                                  <div
+                                    className="text-[10.5px] font-semibold text-gray-800 break-words leading-tight"
+                                    title={ord.utmCampaign}
+                                  >
+                                    {ord.utmCampaign}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                        </td>
+
+                        {/* 5. Booked At (Timestamp: Date + Time) */}
+                        <td className="px-3 py-3">
+                          {typeof bookingTimeInfo === "object" ? (
+                            <div className="space-y-0.5">
+                              <div className="font-bold text-gray-900 flex items-center gap-1 text-[11px]">
+                                <CalendarDaysIcon className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                <span>{bookingTimeInfo.datePart}</span>
+                              </div>
+                              <div className="text-[10.5px] font-semibold text-gray-500 flex items-center gap-1">
+                                <ClockIcon className="w-3 h-3 text-gray-400 shrink-0" />
+                                <span>{bookingTimeInfo.timePart}</span>
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-gray-400">–</span>
+                          )}
+                        </td>
+
+                        {/* 6. Amount */}
+                        <td className="px-3 py-3 font-extrabold text-gray-900 text-xs">
+                          ₹{ord.pricing?.total || 0}
+                        </td>
+
+                        {/* 7. Status Display (Read-Only Pill; Editable via Edit Action) */}
+                        <td className="px-3 py-3">
+                          {(() => {
+                            const norm = (ord.orderStatus || "created").toLowerCase();
+                            const conf = STATUS_CONFIG[norm] || STATUS_CONFIG.created;
+
+                            // Format scheduled date if order is scheduled
+                            let scheduledDateFormatted = "";
+                            if (norm === "scheduled" && ord.scheduledDate) {
+                              try {
+                                const sd = new Date(ord.scheduledDate);
+                                if (!isNaN(sd.getTime())) {
+                                  scheduledDateFormatted = sd.toLocaleDateString("en-IN", {
+                                    timeZone: "Asia/Kolkata",
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                  });
+                                }
+                              } catch {
+                                scheduledDateFormatted = "";
+                              }
+                            }
+
+                            return (
+                              <div className="space-y-1">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${conf.bg} ${conf.text} ${conf.border}`}
+                                >
+                                  <span className={`w-1.5 h-1.5 rounded-full ${conf.dot}`} />
+                                  <span>{conf.label}</span>
+                                </span>
+
+                                {norm === "scheduled" && scheduledDateFormatted && (
+                                  <div
+                                    className="flex items-center gap-1 text-[10.5px] font-bold text-amber-800 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-md whitespace-nowrap shadow-2xs w-fit"
+                                    title={`Scheduled Muhurat: ${scheduledDateFormatted}`}
+                                  >
+                                    <CalendarDaysIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                    <span>{scheduledDateFormatted}</span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                        </td>
+
+                        {/* 8. Quick Actions (View, Edit Modal) */}
+                        <td
+                          className="px-3 py-3 text-right pr-4"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Link
+                              href={`/admin/orders/${ord._id}`}
+                              className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                              title="View order details"
+                            >
+                              <EyeIcon className="w-4 h-4" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditModal(ord)}
+                              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
+                              title="Edit order status & schedule"
+                            >
+                              <PencilSquareIcon className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
               )}
             </tbody>
           </table>

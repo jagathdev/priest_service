@@ -15,6 +15,9 @@ import HomeBannersSection from "@/components/admin/sections/HomeBannersSection";
 import PaymentsSection from "@/components/admin/sections/PaymentsSection";
 import PromoCodesSection from "@/components/admin/sections/PromoCodesSection";
 import PromoCodeCreateSection from "@/components/admin/sections/PromoCodeCreateSection";
+import PromoCodeEditSection from "@/components/admin/sections/PromoCodeEditSection";
+import OrderDetailSection from "@/components/admin/sections/OrderDetailSection";
+import UserDetailSection from "@/components/admin/sections/UserDetailSection";
 import FeedbackSection from "@/components/admin/sections/FeedbackSection";
 import CustomerQueriesSection from "@/components/admin/sections/CustomerQueriesSection";
 import NotificationsSection from "@/components/admin/sections/NotificationsSection";
@@ -49,6 +52,20 @@ function AdminPageContent() {
   const slugParam = params?.slug;
   const slugPath = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
   const tab = slugPath || searchParams.get("tab") || "dashboard";
+
+  if (/^orders\/[^/]+$/.test(tab)) {
+    const id = tab.split("/")[1];
+    return <OrderDetailSection params={Promise.resolve({ id })} />;
+  }
+  if (/^users\/[^/]+$/.test(tab)) {
+    const id = tab.split("/")[1];
+    return <UserDetailSection params={Promise.resolve({ id })} />;
+  }
+  if (/^promo-codes\/[^/]+\/edit$/.test(tab)) {
+    const id = tab.split("/")[1];
+    return <PromoCodeEditSection params={Promise.resolve({ id })} />;
+  }
+
   const matchedRoute = ADMIN_ROUTES.find((r) => r.path === tab) || ADMIN_ROUTES[0];
   const ActiveComponent = matchedRoute.component;
   return <ActiveComponent />;

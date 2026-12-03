@@ -123,7 +123,9 @@ function SuccessContent() {
 
     const checkStatus = async () => {
       try {
-        const res = await fetch(`${baseUrl}/api/orders/status?razorpayOrderId=${encodeURIComponent(razorpayOrderId)}`);
+        const res = await fetch(`${baseUrl}/api/orders/status?razorpayOrderId=${encodeURIComponent(razorpayOrderId)}`, {
+          cache: "no-store",
+        });
         if (!isMounted) return;
 
         if (res.status === 404) {

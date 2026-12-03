@@ -116,10 +116,18 @@ export const generateOrderEmailHtml = (order) => {
       const gotraDisplay = rawGotra ? rawGotra : "Gotra not mentioned";
 
       const devoteeName = (p.name || (idx === 0 ? customerName : "") || `Devotee ${idx + 1}`).trim();
+      const isTarpanamOrder = Boolean(
+        order.isTarpanam ||
+        String(order.serviceName || "").toLowerCase().includes("tharpanam") ||
+        String(order.serviceName || "").toLowerCase().includes("tarpanam")
+      );
+      const roleLabel = isTarpanamOrder
+        ? (p.isAncestor || p.role === "ancestor" ? " (Ancestor)" : " (Devotee)")
+        : "";
 
       return `
       <tr style="border-bottom: 1px solid #f1e6d4;">
-        <td style="padding: 10px 12px; font-weight: 700; color: #1a1a1a;">${idx + 1}. ${devoteeName}</td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #1a1a1a;">${idx + 1}. ${devoteeName}${roleLabel}</td>
         <td style="padding: 10px 12px; color: ${gotraDisplay === "Gotra not mentioned" ? "#9ca3af" : "#78350f"}; font-weight: 600;">${gotraDisplay}</td>
       </tr>`;
     })

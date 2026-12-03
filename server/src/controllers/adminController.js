@@ -449,27 +449,6 @@ export const getAdminStats = async (req, res) => {
     ]);
     const revenue = revenueResult[0]?.total || 0;
 
-    const recentBookingsRaw = await Order.find({
-      orderStatus: { $ne: "created" },
-    })
-      .sort({ createdAt: -1 })
-      .limit(10)
-      .lean();
-
-    const recentBookings = recentBookingsRaw.map((b) => ({
-      ...b,
-      serviceName:
-        b.itemName ||
-        (typeof b.pooja === "string" ? b.pooja : b.pooja?.title || b.pooja?.name) ||
-        "Sacred Ritual",
-      devoteeName:
-        b.customerName ||
-        b.participants?.[0]?.name ||
-        "Devotee",
-      utmSource: b.utmSource || "Direct",
-      utmCampaign: b.utmCampaign || "",
-    }));
-
     const todayDateKey = new Date().toISOString().slice(0, 10);
     // Exclude internal admin portal visits so only real devotee visitors are counted
     const nonAdminPageFilter = {
@@ -516,6 +495,36 @@ export const getAdminStats = async (req, res) => {
       { $limit: 15 },
     ]);
 
+    const serviceBreakdown = await Order.aggregate([
+      {
+        $match: {
+          orderStatus: { $in: ["confirmed", "scheduled", "performed", "completed", "CONFIRMED", "SCHEDULED", "PERFORMED", "COMPLETED"] },
+        },
+      },
+      {
+        $group: {
+          _id: { $toLower: { $ifNull: ["$serviceType", "puja"] } },
+          count: { $sum: 1 },
+          revenue: { $sum: { $ifNull: ["$pricing.total", 0] } },
+        },
+      },
+    ]);
+
+    let pujaBookings = 0;
+    let pujaRevenue = 0;
+    let homaBookings = 0;
+    let homaRevenue = 0;
+    for (const row of serviceBreakdown) {
+      const key = String(row._id || "");
+      if (key.includes("hom")) {
+        homaBookings += row.count || 0;
+        homaRevenue += row.revenue || 0;
+      } else {
+        pujaBookings += row.count || 0;
+        pujaRevenue += row.revenue || 0;
+      }
+    }
+
     return res.status(200).json({
       success: true,
       data: {
@@ -523,6 +532,10 @@ export const getAdminStats = async (req, res) => {
         homas: homaCount,
         orders: ordersCount,
         revenue,
+        pujaBookings,
+        pujaRevenue,
+        homaBookings,
+        homaRevenue,
         visitors: {
           total: totalVisitors,
           today: todayVisitors,
@@ -542,7 +555,6 @@ export const getAdminStats = async (req, res) => {
           verified: verifiedOtps,
           pending: pendingOtps
         },
-        recentBookings,
       },
     });
   } catch (error) {

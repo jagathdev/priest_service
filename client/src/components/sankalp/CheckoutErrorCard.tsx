@@ -22,21 +22,19 @@ export default function CheckoutErrorCard({
     <div className="max-w-lg mx-auto my-8 sm:my-12 bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
       {/* Top Accent Bar */}
       <div
-        className={`h-1.5 w-full ${
-          isPriceMismatch
-            ? "bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500"
-            : "bg-gradient-to-r from-red-500 via-rose-500 to-red-600"
-        }`}
+        className={`h-1.5 w-full ${isPriceMismatch
+          ? "bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500"
+          : "bg-gradient-to-r from-red-500 via-rose-500 to-red-600"
+          }`}
       />
 
       <div className="p-6 sm:p-8 text-center">
         {/* Icon */}
         <div
-          className={`w-16 h-16 mx-auto mb-5 rounded-full flex items-center justify-center ring-8 ${
-            isPriceMismatch
-              ? "bg-amber-50 text-amber-600 ring-amber-50/50"
-              : "bg-red-50 text-red-600 ring-red-50/50"
-          }`}
+          className={`w-16 h-16 mx-auto mb-5 rounded-full flex items-center justify-center ring-8 ${isPriceMismatch
+            ? "bg-amber-50 text-amber-600 ring-amber-50/50"
+            : "bg-red-50 text-red-600 ring-red-50/50"
+            }`}
         >
           {isPriceMismatch ? (
             <AlertTriangle className="w-8 h-8" strokeWidth={2.2} />
@@ -86,11 +84,6 @@ export default function CheckoutErrorCard({
             <span>{isHoma ? "Browse Homas" : "Browse Pujas"}</span>
           </Link>
         </div>
-
-        {/* Reassurance Note */}
-        <p className="text-[11px] text-stone-400 font-medium mt-6 leading-relaxed">
-          If any amount was debited, it will be automatically refunded within 5–7 business days.
-        </p>
       </div>
     </div>
   );
