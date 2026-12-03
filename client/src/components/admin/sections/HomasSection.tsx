@@ -333,9 +333,12 @@ export default function AdminHomasPage() {
     {
       name: "inclusions",
       label: "What Will You Receive (Inclusions)",
-      type: "array-string",
-      placeholder: "e.g. Homa Video Delivered Within 48 hours, Sanctified Prasad box",
+      type: "array-object",
       section: "About & Sacred Details",
+      objectSchema: [
+        { name: "title", label: "Title", type: "text", placeholder: "e.g. Sankalpa in Your Name" },
+        { name: "description", label: "Description", type: "textarea", placeholder: "e.g. Personalized sankalpam performed with your Name & Gotra..." },
+      ],
     },
     {
       name: "benefits",

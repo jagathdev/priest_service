@@ -120,7 +120,7 @@ const pujaSchema = new mongoose.Schema(
     gallery: [{ type: String }],
     benefits: [benefitSchema],
     process: [processSchema],
-    inclusions: [{ type: String }],
+    inclusions: [{ type: mongoose.Schema.Types.Mixed }],
     faq: [faqSchema],
     packages: [packageSchema],
     howToBook: [howToBookStepSchema],
