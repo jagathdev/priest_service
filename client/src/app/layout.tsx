@@ -7,7 +7,7 @@ import { Providers } from "./Providers";
 import { cookies } from "next/headers";
 import Script from "next/script";
 import { Suspense } from "react";
-import UtmTracker from "@/components/UtmTracker";
+import UtmTracker from "@/components/admin/common/UtmTracker";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],

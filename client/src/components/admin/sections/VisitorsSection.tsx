@@ -11,7 +11,7 @@ import {
   CheckCircleIcon,
   EyeIcon,
 } from "@heroicons/react/24/outline";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import MetricGraphCard from "@/features/dashboard/MetricGraphCard";
 import { fetchDashboardMetrics } from "@/features/dashboard/dashboardApi";
 import { DashboardStatsResponse } from "@/features/dashboard/types";

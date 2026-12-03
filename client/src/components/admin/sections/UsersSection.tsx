@@ -16,7 +16,7 @@ import {
   ExclamationCircleIcon,
   ArrowUturnLeftIcon,
 } from "@heroicons/react/24/outline";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import { CommonPagination, CommonSearchBar, CommonStatusBadge } from "@/components/admin/common";
 

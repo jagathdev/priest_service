@@ -21,8 +21,8 @@ import {
   HeartIcon,
 } from "@heroicons/react/24/outline";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
-import CustomDropdown from "@/components/admin/CustomDropdown";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
+import CustomDropdown from "@/components/admin/common/CustomDropdown";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { ClockIcon } from "lucide-react";
 
 interface ParticipantItem {

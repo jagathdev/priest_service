@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import PromoCodeForm from "@/components/admin/PromoCodeForm";
+import PromoCodeForm from "@/components/admin/common/PromoCodeForm";
 
 export default function CreatePromoCodePage() {
     return (

@@ -8,7 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import { useUser } from "@/contexts/UserContext";
 import { apiClient, getAuthToken } from "@/services/api";
 
-import AccountAuthCard from "@/components/account/AccountAuthCard";
+import AccountAuthCard from "@/components/auth/UserLoginPage";
 import AccountSidebar, { ACCOUNT_TABS } from "@/components/account/AccountSidebar";
 import ProfileTab from "@/components/account/ProfileTab";
 import BookingsTab from "@/components/account/BookingsTab";
@@ -273,40 +273,46 @@ function AccountPageContent() {
 
               {/* Right Main Content Pane (9 Cols) */}
               <section className="lg:col-span-9 w-full">
-                {activeTab === "profile" && (
-                  <ProfileTab
-                    onNavigateTab={setActiveTab}
-                    bookingsCount={bookingsCount}
-                    loadingBookings={loadingBookings}
-                    wishlistCount={wishlistItems.length}
-                    loadingWishlist={loadingWishlist}
-                    addressesCount={addresses.length}
-                    loadingAddresses={loadingAddresses}
-                    onLogout={handleLogout}
-                  />
-                )}
-
-                {activeTab === "bookings" && <BookingsTab />}
-
-                {activeTab === "subscriptions" && <SubscriptionsTab />}
-
-                {activeTab === "wallet" && <WalletTab />}
-
-                {activeTab === "wishlist" && (
-                  <WishlistTab
-                    wishlistItems={wishlistItems}
-                    loadingWishlist={loadingWishlist}
-                    onRefreshWishlist={fetchWishlist}
-                  />
-                )}
-
-                {activeTab === "address" && (
-                  <SavedAddressTab loadingAddresses={loadingAddresses} />
-                )}
-
-                {activeTab === "about" && <AboutTab />}
-
-                {activeTab === "support" && <SupportTab />}
+                {(() => {
+                  const ACCOUNT_ROUTES: { path: string; render: () => React.ReactNode }[] = [
+                    {
+                      path: "profile",
+                      render: () => (
+                        <ProfileTab
+                          onNavigateTab={setActiveTab}
+                          bookingsCount={bookingsCount}
+                          loadingBookings={loadingBookings}
+                          wishlistCount={wishlistItems.length}
+                          loadingWishlist={loadingWishlist}
+                          addressesCount={addresses.length}
+                          loadingAddresses={loadingAddresses}
+                          onLogout={handleLogout}
+                        />
+                      ),
+                    },
+                    { path: "bookings", render: () => <BookingsTab /> },
+                    { path: "subscriptions", render: () => <SubscriptionsTab /> },
+                    { path: "wallet", render: () => <WalletTab /> },
+                    {
+                      path: "wishlist",
+                      render: () => (
+                        <WishlistTab
+                          wishlistItems={wishlistItems}
+                          loadingWishlist={loadingWishlist}
+                          onRefreshWishlist={fetchWishlist}
+                        />
+                      ),
+                    },
+                    {
+                      path: "address",
+                      render: () => <SavedAddressTab loadingAddresses={loadingAddresses} />,
+                    },
+                    { path: "about", render: () => <AboutTab /> },
+                    { path: "support", render: () => <SupportTab /> },
+                  ];
+                  const matched = ACCOUNT_ROUTES.find((r) => r.path === activeTab) || ACCOUNT_ROUTES[0];
+                  return matched.render();
+                })()}
               </section>
             </div>
           )}

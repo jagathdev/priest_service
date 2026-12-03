@@ -1,36 +1,36 @@
-import React from "react";
-import { cookies } from "next/headers";
+"use client";
 
-export default async function AdminPaymentsPage() {
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
-  let data = {
+import React, { useEffect, useState } from "react";
+
+export default function AdminPaymentsPage() {
+  const [data, setData] = useState({
     totalRevenue: 0,
     monthlyRevenue: 0,
     successfulPayments: 0,
     pendingPayments: 0,
     recentTransactions: [] as any[],
-  };
+  });
 
-  const cookieStore = await cookies();
-  const adminToken = cookieStore.get("adminToken")?.value;
-  const headers: Record<string, string> = adminToken
-    ? { Authorization: `Bearer ${adminToken}`, Cookie: `adminToken=${adminToken}` }
-    : {};
-
-  try {
-    const res = await fetch(`${baseUrl}/api/admin/orders`, {
-      cache: "no-store",
-      headers,
-    });
-    if (res.ok) {
-      const result = await res.json();
-      if (result.success && result.data) {
-        data = result.data;
+  useEffect(() => {
+    const fetchPayments = async () => {
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+        const res = await fetch(`${baseUrl}/api/admin/orders`, {
+          cache: "no-store",
+          credentials: "include",
+        });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.success && result.data) {
+            setData(result.data);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching admin payments:", err);
       }
-    }
-  } catch (err) {
-    console.error("Error fetching admin payments:", err);
-  }
+    };
+    fetchPayments();
+  }, []);
 
   const stats = {
     totalRevenue: data.totalRevenue || 0,

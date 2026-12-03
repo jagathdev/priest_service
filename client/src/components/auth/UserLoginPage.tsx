@@ -5,7 +5,7 @@ import { Check, ShieldCheck, Clock, Loader2, ArrowRight } from "lucide-react";
 import { authService } from "@/services/auth.service";
 import { useUser } from "@/contexts/UserContext";
 
-export default function AccountAuthCard() {
+export default function UserLoginPage() {
   const { setUser } = useUser();
   const [directPhone, setDirectPhone] = useState("");
   const [directOtp, setDirectOtp] = useState("");
@@ -285,13 +285,12 @@ export default function AccountAuthCard() {
                         return (
                           <div
                             key={index}
-                            className={`h-14 sm:h-16 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-bold font-mono transition-all duration-200 relative bg-white shadow-2xs ${
-                              isFocused
+                            className={`h-14 sm:h-16 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-bold font-mono transition-all duration-200 relative bg-white shadow-2xs ${isFocused
                                 ? "border-emerald-600 ring-4 ring-emerald-500/10 bg-emerald-50/20"
                                 : char
-                                ? "border-emerald-600 text-stone-900"
-                                : "border-stone-200 text-stone-400"
-                            }`}
+                                  ? "border-emerald-600 text-stone-900"
+                                  : "border-stone-200 text-stone-400"
+                              }`}
                           >
                             {char ? (
                               <span>{char}</span>

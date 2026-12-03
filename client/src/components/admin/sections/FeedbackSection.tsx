@@ -22,8 +22,8 @@ import {
   CheckCircleIcon,
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
-import CustomDropdown from "@/components/admin/CustomDropdown";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
+import CustomDropdown from "@/components/admin/common/CustomDropdown";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 
 // Crisp WhatsApp SVG Icon

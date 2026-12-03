@@ -10,8 +10,8 @@ import {
   ExclamationCircleIcon,
   PhoneIcon,
 } from "@heroicons/react/24/outline";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
-import CustomDropdown from "@/components/admin/CustomDropdown";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
+import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CommonPagination from "@/components/admin/common/CommonPagination";
 
 // WhatsApp SVG Icon
