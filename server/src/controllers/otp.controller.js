@@ -222,8 +222,15 @@ export const verifyOtp = async (req, res) => {
 
             isNewUser = true;
         } else {
-            // Existing user - ensure standard 91 format and verified status
-            user.mobileNumber = standardMobile;
+            // Existing user - only normalize to standard 91 format if it doesn't collide; otherwise use 10-digit mobile
+            if (user.mobileNumber !== standardMobile) {
+                const existingStandard = await User.findOne({ mobileNumber: standardMobile, _id: { $ne: user._id } });
+                if (!existingStandard) {
+                    user.mobileNumber = standardMobile;
+                } else {
+                    user.mobileNumber = mobile.slice(-10);
+                }
+            }
             user.isVerified = true;
             user.isLoggedIn = true;
             if (!user.firstLoginAt) {
@@ -324,6 +331,7 @@ export const verifyOtp = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to verify OTP",
+            error: error
         });
     }
 };
