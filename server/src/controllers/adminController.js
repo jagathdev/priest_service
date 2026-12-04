@@ -212,6 +212,19 @@ export const getAdminOrders = async (req, res) => {
         ],
       });
     }
+    const serviceTypeParam = String(req.query.serviceType || "").toLowerCase();
+    if (serviceTypeParam === "puja") {
+      const pujaRegex = { serviceType: { $regex: /puj|pooj/i } };
+      baseStatsConditions.push(pujaRegex);
+      query.$and = query.$and || [];
+      query.$and.push(pujaRegex);
+    } else if (serviceTypeParam === "homa") {
+      const homaRegex = { serviceType: { $regex: /hom/i } };
+      baseStatsConditions.push(homaRegex);
+      query.$and = query.$and || [];
+      query.$and.push(homaRegex);
+    }
+
     const baseStatsQuery = baseStatsConditions.length === 1
       ? baseStatsConditions[0]
       : { $and: baseStatsConditions };
@@ -289,9 +302,12 @@ export const getAdminOrders = async (req, res) => {
       services: [
         "All",
         ...new Set(
-          [...activePujas.map((p) => p.title), ...activeHomas.map((h) => h.title)].filter(
-            Boolean
-          )
+          (serviceTypeParam === "puja"
+            ? activePujas.map((p) => p.title)
+            : serviceTypeParam === "homa"
+              ? activeHomas.map((h) => h.title)
+              : [...activePujas.map((p) => p.title), ...activeHomas.map((h) => h.title)]
+          ).filter(Boolean)
         ),
       ],
       statuses: ["All", ...new Set(statusesRaw.filter((s) => Boolean(s) && s !== "created"))],

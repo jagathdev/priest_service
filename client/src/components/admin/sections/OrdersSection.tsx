@@ -191,7 +191,9 @@ export default function AdminOrdersPage() {
   // Date range filter between 2 dates
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [sortBy, setSortBy] = useState<"latest" | "oldest" | "puja" | "homa">("latest");
+  const [sortBy, setSortBy] = useState<"latest" | "oldest">("latest");
+  const [serviceTypeTab, setServiceTypeTab] = useState<"all" | "puja" | "homa">("all");
+  const [availableSources, setAvailableSources] = useState<string[]>([]);
 
   // Checkbox multi-selection for bulk status updates
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
@@ -282,6 +284,7 @@ export default function AdminOrdersPage() {
         if (query.trim()) params.append("search", query.trim());
         if (sDate) params.append("startDate", sDate);
         if (eDate) params.append("endDate", eDate);
+        if (serviceTypeTab !== "all") params.append("serviceType", serviceTypeTab);
 
         const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
         const headers = getAdminAuthHeaders();
@@ -302,6 +305,17 @@ export default function AdminOrdersPage() {
               sources: result.sources || ["All", "Google", "Facebook", "Instagram", "WhatsApp", "YouTube", "Direct"],
               stats: result.stats,
             });
+            if (source === "All") {
+              setAvailableSources(
+                Array.from(
+                  new Set(
+                    result.data
+                      .map((o: any) => (o.utmSource || "Direct").trim())
+                      .filter(Boolean)
+                  )
+                )
+              );
+            }
           }
         }
       } catch (err) {
@@ -310,7 +324,7 @@ export default function AdminOrdersPage() {
         setLoading(false);
       }
     },
-    []
+    [serviceTypeTab]
   );
 
   useEffect(() => {
@@ -318,7 +332,7 @@ export default function AdminOrdersPage() {
       fetchOrders(currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate);
     }, 300);
     return () => clearTimeout(handler);
-  }, [currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate, fetchOrders]);
+  }, [currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate, serviceTypeTab, fetchOrders]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -336,9 +350,42 @@ export default function AdminOrdersPage() {
   }, []);
 
   // Multi-select handlers
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectAll = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
-      setSelectedOrderIds(data.orders.map((o) => o._id));
+      const currentIds = data.orders.map((o) => o._id);
+      setSelectedOrderIds(currentIds);
+
+      if (data.totalOrders > currentIds.length) {
+        try {
+          const params = new URLSearchParams({
+            page: "1",
+            limit: "10000",
+            tab: activeTab,
+          });
+          if (selectedService !== "All") params.append("service", selectedService);
+          if (selectedStatus !== "All") params.append("status", selectedStatus);
+          if (selectedSource !== "All") params.append("source", selectedSource);
+          if (searchQuery.trim()) params.append("search", searchQuery.trim());
+          if (startDate) params.append("startDate", startDate);
+          if (endDate) params.append("endDate", endDate);
+          if (serviceTypeTab !== "all") params.append("serviceType", serviceTypeTab);
+
+          const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+          const headers = getAdminAuthHeaders();
+          const res = await fetch(`${baseUrl}/api/admin/orders?${params.toString()}`, {
+            credentials: "include",
+            headers,
+          });
+          if (res.ok) {
+            const result = await res.json();
+            if (result.success && Array.isArray(result.data)) {
+              setSelectedOrderIds(result.data.map((o: any) => o._id));
+            }
+          }
+        } catch (err) {
+          console.error("Error selecting all orders:", err);
+        }
+      }
     } else {
       setSelectedOrderIds([]);
     }
@@ -619,6 +666,27 @@ export default function AdminOrdersPage() {
           <p className="text-xs text-gray-500 mt-0.5">
             Manage ritual bookings, update statuses (Scheduled, Performed, Completed), and schedule dates.
           </p>
+        </div>
+
+        {/* All / Puja / Homa Segmented Toggle */}
+        <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200 self-start sm:self-auto">
+          {(["all", "puja", "homa"] as const).map((typeKey) => (
+            <button
+              key={typeKey}
+              type="button"
+              onClick={() => {
+                setServiceTypeTab(typeKey);
+                setSelectedService("All");
+                setCurrentPage(1);
+              }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${serviceTypeTab === typeKey
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-gray-600 hover:text-gray-900"
+                }`}
+            >
+              {typeKey === "all" ? "All" : typeKey === "puja" ? "Pujas" : "Homas"}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -924,12 +992,7 @@ export default function AdminOrdersPage() {
             onChange={(val) => setSelectedSource(val)}
             options={[
               { value: "All", label: "All Sources" },
-              { value: "Google", label: "Google / Ads" },
-              { value: "Facebook", label: "Facebook" },
-              { value: "Instagram", label: "Instagram" },
-              { value: "WhatsApp", label: "WhatsApp" },
-              { value: "YouTube", label: "YouTube" },
-              { value: "Direct", label: "Direct" },
+              ...availableSources.map((src) => ({ value: src, label: src })),
             ]}
             placeholder="All Sources"
           />
@@ -968,15 +1031,13 @@ export default function AdminOrdersPage() {
             }}
           />
 
-          {/* Sort By Latest / Oldest / Pujas / Homas */}
+          {/* Sort By Latest / Oldest */}
           <CustomDropdown
             value={sortBy}
-            onChange={(val) => setSortBy(val as "latest" | "oldest" | "puja" | "homa")}
+            onChange={(val) => setSortBy(val as "latest" | "oldest")}
             options={[
               { value: "latest", label: "Sort by: Latest" },
               { value: "oldest", label: "Sort by: Oldest" },
-              { value: "puja", label: "Sort by: Pujas" },
-              { value: "homa", label: "Sort by: Homas" },
             ]}
             placeholder="Sort by: Latest"
           />
@@ -1110,31 +1171,9 @@ export default function AdminOrdersPage() {
                 </tr>
               ) : (
                 [...data.orders]
-                  .filter((ord) => {
-                    if (sortBy === "puja") {
-                      const t = (ord.serviceType || "").toLowerCase();
-                      return t.includes("puj") || t.includes("pooj");
-                    }
-                    if (sortBy === "homa") {
-                      return (ord.serviceType || "").toLowerCase().includes("hom");
-                    }
-                    return true;
-                  })
                   .sort((a, b) => {
                     const tA = new Date(a.createdAt || 0).getTime();
                     const tB = new Date(b.createdAt || 0).getTime();
-                    if (sortBy === "puja") {
-                      const isAPuja = (a.serviceType || "").toLowerCase().includes("puj") || (a.serviceType || "").toLowerCase().includes("pooj");
-                      const isBPuja = (b.serviceType || "").toLowerCase().includes("puj") || (b.serviceType || "").toLowerCase().includes("pooj");
-                      if (isAPuja !== isBPuja) return isAPuja ? -1 : 1;
-                      return tB - tA;
-                    }
-                    if (sortBy === "homa") {
-                      const isAHoma = (a.serviceType || "").toLowerCase().includes("hom");
-                      const isBHoma = (b.serviceType || "").toLowerCase().includes("hom");
-                      if (isAHoma !== isBHoma) return isAHoma ? -1 : 1;
-                      return tB - tA;
-                    }
                     return sortBy === "oldest" ? tA - tB : tB - tA;
                   })
                   .map((ord, idx) => {
