@@ -409,10 +409,6 @@ export default function AdminCustomerQueriesPage() {
     return avatarColors[code % avatarColors.length];
   };
 
-  if (loading) {
-    return <AdminSkeleton variant="table" />;
-  }
-
   return (
     <div className="space-y-6">
       {/* Toast Alert */}

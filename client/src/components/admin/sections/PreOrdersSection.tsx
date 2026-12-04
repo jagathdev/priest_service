@@ -292,10 +292,6 @@ export default function AdminPreOrdersPage() {
     return colors[(code + index) % colors.length];
   };
 
-  if (loading) {
-    return <AdminSkeleton variant="table" />;
-  }
-
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Toast Notification */}

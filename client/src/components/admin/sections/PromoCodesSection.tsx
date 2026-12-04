@@ -103,10 +103,6 @@ export default function PromoCodesPage() {
         return "Active";
     };
 
-    if (loading) {
-        return <AdminSkeleton variant="table" />;
-    }
-
     return (
         <div className="p-6">
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

@@ -318,10 +318,6 @@ export default function AdminFeedbackPage() {
     { value: "rating_asc", label: "Rating: Low to High" },
   ];
 
-  if (loading) {
-    return <AdminSkeleton variant="table" />;
-  }
-
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">
       {/* Toast Alert */}

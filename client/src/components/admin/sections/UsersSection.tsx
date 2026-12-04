@@ -424,10 +424,6 @@ export default function UsersSection() {
     return colors[(code + index) % colors.length];
   };
 
-  if (loading && users.length === 0) {
-    return <AdminSkeleton variant="table" />;
-  }
-
   return (
     <div className="space-y-6 pb-12">
       {/* Toast */}

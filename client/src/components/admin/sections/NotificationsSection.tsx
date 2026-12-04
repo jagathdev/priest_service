@@ -322,10 +322,6 @@ export default function NotificationsAdminPage() {
     }
   };
 
-  if (loading) {
-    return <AdminSkeleton variant="table" />;
-  }
-
   return (
     <div className="space-y-6 max-w-[1400px] mx-auto">
       {/* Toast Alert */}

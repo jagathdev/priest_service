@@ -105,10 +105,6 @@ export default function DashboardSection() {
     fetchStats();
   }, []);
 
-  if (loading) {
-    return <AdminSkeleton variant="dashboard" />;
-  }
-
   return (
     <div className="p-4 md:p-6 space-y-8">
       {/* Top Welcome Header */}

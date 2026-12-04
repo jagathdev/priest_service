@@ -231,10 +231,6 @@ export default function AdminServiceDispatchPage() {
     return `https://wa.me/?text=${encodeURIComponent(msg)}`;
   };
 
-  if (loading) {
-    return <AdminSkeleton variant="table" />;
-  }
-
   return (
     <div className="space-y-6">
       {/* Toast */}
