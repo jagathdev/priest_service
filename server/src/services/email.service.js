@@ -72,8 +72,8 @@ export const generateOrderEmailHtml = (order) => {
   const customerName = order.customerName || "Devotee";
   const whatsappNumber = order.whatsappNumber || order.mobileNumber || "Not Provided";
   const totalAmount = Number(order.pricing?.total || order.amount || 0).toLocaleString("en-IN");
-  const transactionId = order.paymentDetails?.transactionId;
-  const paymentMethod = order.paymentDetails?.paymentMethod;
+  const transactionId = order.paymentDetails?.transactionId || order.transactionId || order.paymentId;
+  const paymentMethod = order.paymentDetails?.paymentMethod || order.paymentMethod;
   const promo = order.promo || null;
   const wish = order.wish || null;
 
@@ -327,7 +327,8 @@ export const sendOrderConfirmationEmail = async (order) => {
     const fromAddress = process.env.EMAIL_FROM || process.env.SMTP_USER || "orders@priestservices.astroved.com";
     const orderNumber = order.orderNumber || `PS-${order._id}`;
     const serviceName = order.itemName || order.pooja || "Sacred Ritual";
-    const subject = `🕉️ New Order Confirmed: ${serviceName} [${orderNumber}] - ₹${Number(order.pricing?.total || 0).toLocaleString("en-IN")}`;
+    const isManual = Boolean(order.isManual || order.source === "manual" || order.utmSource === "Manual Order");
+    const subject = `${isManual ? "📝 [Manual Order] " : "🕉️ New Order Confirmed: "}${serviceName} [${orderNumber}] - ₹${Number(order.pricing?.total || 0).toLocaleString("en-IN")}`;
     const html = generateOrderEmailHtml(order);
 
     console.log(`[email.service] 📧 Initiating order confirmation email for Order #${orderNumber} (${serviceName}). Recipients: ${emailList.join(", ")}`);
