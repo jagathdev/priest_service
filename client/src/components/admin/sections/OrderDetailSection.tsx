@@ -561,7 +561,17 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
             <div className="flex justify-between items-center">
               <span className="text-gray-500">Payment Method</span>
               <span className="font-bold text-gray-900">
-                {order.paymentDetails?.paymentMethod || "Razorpay"}
+                {order.paymentDetails?.paymentMethod ||
+                  (order.paymentMethod === "upi"
+                    ? "UPI"
+                    : order.paymentMethod === "bank_transfer"
+                    ? "Bank Transfer"
+                    : order.paymentMethod === "cash"
+                    ? "Cash"
+                    : order.paymentMethod === "manual"
+                    ? "Manual"
+                    : order.paymentMethod) ||
+                  "Razorpay"}
               </span>
             </div>
             {order.paymentDetails?.transactionId && (

@@ -16,8 +16,10 @@ import {
   getAdminOrderById,
   getAdminPayments,
   updateAdminOrder,
+  deleteAdminOrder,
   bulkScheduleOrders,
   bulkUpdateOrdersStatus,
+  createManualOrder,
   getAdminUsers,
   updateAdminUser,
   deleteAdminUser,
@@ -57,10 +59,12 @@ router.post("/logout", adminLogout);
 router.use(requireAuth, requireAdmin);
 router.get("/stats", getAdminStats);
 router.get("/orders", getAdminOrders);
+router.post("/orders/manual", createManualOrder);
 router.get("/orders/:id", getAdminOrderById);
 router.post("/orders/bulk-schedule", bulkScheduleOrders);
 router.post("/orders/bulk-status", bulkUpdateOrdersStatus);
 router.put("/orders/:id", updateAdminOrder);
+router.delete("/orders/:id", deleteAdminOrder);
 router.post("/orders/:orderId/resend-email", resendOrderEmail);
 router.get("/payments", getAdminPayments);
 

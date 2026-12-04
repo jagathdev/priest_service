@@ -8,6 +8,8 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import Admin from "../models/Admin.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
+import { sendOrderConfirmation } from "../services/whatsapp.service.js";
+import { sendOrderConfirmationEmail } from "../services/email.service.js";
 export const adminLogin = async (req, res) => {
   try {
     const { email, password } = req.body || {};
@@ -127,7 +129,11 @@ export const getAdminOrders = async (req, res) => {
 
     // UTM Source filter
     if (source && source !== "All") {
-      if (source === "Direct") {
+      if (source === "Manual Order") {
+        andConditions.push({
+          $or: [{ utmSource: "Manual Order" }, { isManual: true }, { source: "manual" }],
+        });
+      } else if (source === "Direct") {
         andConditions.push({
           $or: [
             { utmSource: "Direct" },
@@ -327,6 +333,150 @@ export const getAdminOrders = async (req, res) => {
   } catch (error) {
     console.error("Error fetching admin orders:", error);
     return res.status(500).json({ success: false, message: "Failed to fetch orders" });
+  }
+};
+
+export const createManualOrder = async (req, res) => {
+  try {
+    const {
+      customerName,
+      mobileNumber,
+      whatsappNumber,
+      email,
+      serviceType,
+      serviceId,
+      itemName,
+      packageName,
+      amount,
+      gotra,
+      participants,
+      prayerWishes,
+      scheduledDate,
+      paymentStatus,
+      paymentMethod,
+      transactionId,
+      orderStatus,
+    } = req.body || {};
+
+    const cleanName = (customerName || "").trim();
+    const cleanPhone = (whatsappNumber || mobileNumber || "").trim();
+
+    if (!cleanName || !cleanPhone || !itemName || amount === undefined || amount === null || Number.isNaN(Number(amount))) {
+      return res.status(400).json({
+        success: false,
+        message: "Customer name, phone number, service name, and valid amount are required.",
+      });
+    }
+
+    // Find or create customer user by phone
+    let user = await User.findOne({
+      $or: [{ mobileNumber: cleanPhone }, { phone: cleanPhone }, { whatsappNumber: cleanPhone }],
+    });
+
+    if (!user) {
+      user = await User.create({
+        name: cleanName,
+        mobileNumber: cleanPhone,
+        email: (email || "").trim() || undefined,
+        role: "user",
+        isVerified: true,
+      });
+    }
+
+    const numericAmount = Number(amount);
+    const normalizedType =
+      serviceType && String(serviceType).toLowerCase() === "homa" ? "Homa" : "Pooja";
+
+    const orderData = {
+      customer: user._id,
+      customerName: cleanName,
+      mobileNumber: (mobileNumber || cleanPhone).trim(),
+      whatsappNumber: cleanPhone,
+      serviceType: normalizedType,
+      serviceId: serviceId || undefined,
+      itemName: itemName.trim(),
+      pooja: itemName.trim(),
+      packageName: (packageName || "").trim() || undefined,
+      participants:
+        Array.isArray(participants) && participants.filter((p) => p && (p.name || "").trim()).length > 0
+          ? participants
+            .filter((p) => p && (p.name || "").trim())
+            .map((p) => ({
+              name: p.name.trim(),
+              gotra: (p.gotra || "").trim(),
+              role: p.role || "participant",
+            }))
+          : [
+            {
+              name: cleanName,
+              gotra: (gotra || "").trim(),
+              role: "devotee",
+            },
+          ],
+      gotra: (gotra || "").trim(),
+      prayerWishes: (prayerWishes || "").trim(),
+      amount: numericAmount,
+      totalAmount: numericAmount,
+      pricing: {
+        basePrice: numericAmount,
+        total: numericAmount,
+      },
+      bookingDate: scheduledDate ? new Date(scheduledDate) : new Date(),
+      paymentStatus: paymentStatus || "paid",
+      paymentMethod: paymentMethod || "manual",
+      transactionId: (transactionId || "").trim() || undefined,
+      paymentId: (transactionId || "").trim() || undefined,
+      orderStatus: orderStatus || "confirmed",
+      scheduledDate: scheduledDate ? new Date(scheduledDate) : undefined,
+      isManual: true,
+      source: "manual",
+      utmSource: "Manual Order",
+    };
+
+    const createdOrder = await Order.create(orderData);
+
+    // Trigger WhatsApp order confirmation message to user mobile number
+    sendOrderConfirmation({
+      mobileNumber: cleanPhone,
+      orderId: createdOrder.orderNumber || String(createdOrder._id),
+    }).catch((err) => {
+      console.error("Manual order WhatsApp confirmation failed:", err?.message || err);
+    });
+
+    // Trigger admin email notification for manual order
+    sendOrderConfirmationEmail(createdOrder).catch((err) => {
+      console.error("Manual order admin email notification failed:", err?.message || err);
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Manual order created successfully.",
+      order: createdOrder,
+    });
+  } catch (error) {
+    console.error("createManualOrder error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to create manual order.",
+    });
+  }
+};
+
+export const deleteAdminOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = await Order.findById(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: "Order not found." });
+    }
+    if (!(existing.isManual || existing.source === "manual" || existing.utmSource === "Manual Order")) {
+      return res.status(403).json({ success: false, message: "Only manual orders can be deleted." });
+    }
+    await Order.findByIdAndDelete(id);
+    return res.json({ success: true, message: "Order deleted successfully." });
+  } catch (error) {
+    console.error("deleteAdminOrder error:", error);
+    return res.status(500).json({ success: false, message: error.message || "Failed to delete order." });
   }
 };
 

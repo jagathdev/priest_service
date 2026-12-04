@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
@@ -19,11 +19,13 @@ import {
   XMarkIcon,
   ArrowPathIcon,
   SparklesIcon,
+  TrashIcon,
 } from "@heroicons/react/24/outline";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
+import ManualOrderModal from "@/components/admin/common/ManualOrderModal";
 
 const STATUS_CONFIG: Record<
   string,
@@ -179,7 +181,7 @@ export default function AdminOrdersPage() {
     limit: 10,
     services: ["All"],
     statuses: ["All"],
-    sources: ["All", "Google", "Facebook", "Instagram", "WhatsApp", "YouTube", "Direct"],
+    sources: ["All", "Manual Order", "Google", "Facebook", "Instagram", "WhatsApp", "YouTube", "Direct"],
   });
 
   const [loading, setLoading] = useState(true);
@@ -208,6 +210,43 @@ export default function AdminOrdersPage() {
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
   const [bulkStatusDropdownOpen, setBulkStatusDropdownOpen] = useState(false);
   const bulkDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Manual Order Modal State
+  const [manualModalOpen, setManualModalOpen] = useState(false);
+  const [pujasList, setPujasList] = useState<Array<{ _id: string; name?: string; title?: string; price?: number; packages?: Array<{ name?: string; title?: string; price?: number; discountedPrice?: number; devotees?: number; maxParticipants?: number }> }>>([]);
+  const [homasList, setHomasList] = useState<Array<{ _id: string; name?: string; title?: string; price?: number; packages?: Array<{ name?: string; title?: string; price?: number; discountedPrice?: number; devotees?: number; maxParticipants?: number }> }>>([]);
+
+  useEffect(() => {
+    if (!manualModalOpen || (pujasList.length > 0 && homasList.length > 0)) return;
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+    Promise.all([
+      fetch(`${baseUrl}/api/pujas`, { credentials: "include" }).then((r) => r.json()).catch(() => null),
+      fetch(`${baseUrl}/api/homas`, { credentials: "include" }).then((r) => r.json()).catch(() => null),
+    ]).then(([pRes, hRes]) => {
+      if (pRes) setPujasList(Array.isArray(pRes) ? pRes : pRes.pujas || pRes.data || []);
+      if (hRes) setHomasList(Array.isArray(hRes) ? hRes : hRes.homas || hRes.data || []);
+    });
+  }, [manualModalOpen, pujasList.length, homasList.length]);
+
+  const handleDeleteOrder = async (orderId: string, orderNumber?: string) => {
+    if (!window.confirm(`Are you sure you want to delete order ${orderNumber || orderId}?`)) return;
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+      const res = await fetch(`${baseUrl}/api/admin/orders/${orderId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || "Failed to delete order");
+      }
+      showToast("Order deleted successfully.", "success");
+      fetchOrders(currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate);
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : "Failed to delete order", "error");
+    }
+  };
+
 
   // Status Prompt Modal state (for Scheduled Date, Performed Date, Video Link)
   const [statusPromptModal, setStatusPromptModal] = useState<{
@@ -318,7 +357,7 @@ export default function AdminOrdersPage() {
                 Array.from(
                   new Set(
                     result.data
-                      .map((o: any) => (o.utmSource || "Direct").trim())
+                      .map((o: any) => (o.isManual || o.source === "manual" ? "Manual Order" : (o.utmSource || "Direct").trim()))
                       .filter(Boolean)
                   )
                 )
@@ -615,9 +654,9 @@ export default function AdminOrdersPage() {
   };
 
   const formatBookingTimestamp = (rawDate?: string) => {
-    if (!rawDate) return "–";
+    if (!rawDate) return "â€“";
     const d = new Date(rawDate);
-    if (isNaN(d.getTime())) return "–";
+    if (isNaN(d.getTime())) return "â€“";
     const datePart = d.toLocaleDateString("en-IN", {
       timeZone: "Asia/Kolkata",
       day: "2-digit",
@@ -680,25 +719,35 @@ export default function AdminOrdersPage() {
           </p>
         </div>
 
-        {/* All / Puja / Homa Segmented Toggle */}
-        <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200 self-start sm:self-auto">
-          {(["all", "puja", "homa"] as const).map((typeKey) => (
-            <button
-              key={typeKey}
-              type="button"
-              onClick={() => {
-                setServiceTypeTab(typeKey);
-                setSelectedService("All");
-                setCurrentPage(1);
-              }}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${serviceTypeTab === typeKey
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "text-gray-600 hover:text-gray-900"
-                }`}
-            >
-              {typeKey === "all" ? "All" : typeKey === "puja" ? "Pujas" : "Homas"}
-            </button>
-          ))}
+        {/* Right Controls: Manual Order + All / Puja / Homa Toggle */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setManualModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+          >
+            <span>+ Manual Order</span>
+          </button>
+
+          <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200">
+            {(["all", "puja", "homa"] as const).map((typeKey) => (
+              <button
+                key={typeKey}
+                type="button"
+                onClick={() => {
+                  setServiceTypeTab(typeKey);
+                  setSelectedService("All");
+                  setCurrentPage(1);
+                }}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${serviceTypeTab === typeKey
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "text-gray-600 hover:text-gray-900"
+                  }`}
+              >
+                {typeKey === "all" ? "All" : typeKey === "puja" ? "Pujas" : "Homas"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -713,7 +762,6 @@ export default function AdminOrdersPage() {
             <div className="flex items-center justify-between text-gray-500 mb-1 w-full">
               <span className="text-[11px] font-bold text-gray-700">Total Revenue</span>
               <div className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
-                ₹
               </div>
             </div>
             <div className="flex flex-col gap-0.5">
@@ -982,7 +1030,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold"
               >
-                ✕
+                âœ•
               </button>
             )}
           </div>
@@ -1279,14 +1327,20 @@ export default function AdminOrdersPage() {
                         {/* 4. Marketing Source / Referrer / Landing Page */}
                         <td className="px-3 py-3">
                           {(() => {
-                            const src = ord.utmSource && ord.utmSource !== "-" ? ord.utmSource : "";
+                            const isManualOrder = Boolean((ord as any).isManual || (ord as any).source === "manual");
+                            const src = isManualOrder
+                              ? "Manual Order"
+                              : ord.utmSource && ord.utmSource !== "-"
+                                ? ord.utmSource
+                                : "";
                             const refDomain = formatReferrerDomain(ord.referrer);
                             const landing = ord.landingPage && ord.landingPage !== "-" ? ord.landingPage : "";
 
                             let badgeStyle = "bg-gray-100 text-gray-700 border-gray-200";
                             if (src) {
                               const lower = src.toLowerCase();
-                              if (lower.includes("google")) badgeStyle = "bg-blue-50 text-blue-700 border-blue-200";
+                              if (lower.includes("manual")) badgeStyle = "bg-amber-50 text-amber-700 border-amber-200";
+                              else if (lower.includes("google")) badgeStyle = "bg-blue-50 text-blue-700 border-blue-200";
                               else if (lower.includes("facebook") || lower.includes("fb")) badgeStyle = "bg-indigo-50 text-indigo-700 border-indigo-200";
                               else if (lower.includes("instagram")) badgeStyle = "bg-pink-50 text-pink-700 border-pink-200";
                               else if (lower.includes("whatsapp")) badgeStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
@@ -1352,13 +1406,13 @@ export default function AdminOrdersPage() {
                               </div>
                             </div>
                           ) : (
-                            <span className="text-gray-400">–</span>
+                            <span className="text-gray-400">â€“</span>
                           )}
                         </td>
 
                         {/* 6. Amount */}
                         <td className="px-3 py-3 font-extrabold text-gray-900 text-xs">
-                          ₹{ord.pricing?.total || 0}
+                          {ord.pricing?.total || 0}
                         </td>
 
                         {/* 7. Status Display (Read-Only Pill; Editable via Edit Action) */}
@@ -1429,6 +1483,16 @@ export default function AdminOrdersPage() {
                             >
                               <PencilSquareIcon className="w-4 h-4" />
                             </button>
+                            {((ord as any).isManual || (ord as any).source === "manual" || ord.utmSource === "Manual Order") && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteOrder(ord._id, ord.orderNumber)}
+                                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                title="Delete manual order"
+                              >
+                                <TrashIcon className="w-4 h-4" />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1542,9 +1606,9 @@ export default function AdminOrdersPage() {
             <div className="px-6 py-4 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 text-white flex items-center justify-between">
               <div>
                 <h3 className="text-base font-extrabold capitalize">
-                  {statusPromptModal.status === "scheduled" && "📅 Schedule Puja Date"}
-                  {statusPromptModal.status === "performed" && "🔥 Puja Performed Date"}
-                  {statusPromptModal.status === "completed" && "🎥 Puja Video Link & Complete"}
+                  {statusPromptModal.status === "scheduled" && "ðŸ“… Schedule Puja Date"}
+                  {statusPromptModal.status === "performed" && "ðŸ”¥ Puja Performed Date"}
+                  {statusPromptModal.status === "completed" && "ðŸŽ¥ Puja Video Link & Complete"}
                 </h3>
                 <p className="text-xs text-emerald-100 mt-0.5">
                   {statusPromptModal.mode === "bulk"
@@ -1559,7 +1623,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setStatusPromptModal((prev) => ({ ...prev, open: false }))}
                 className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -1666,7 +1730,7 @@ export default function AdminOrdersPage() {
                   <span>Edit Order &amp; Status</span>
                 </h3>
                 <p className="text-xs text-emerald-100 mt-0.5 font-mono">
-                  Order ID: {editingOrder.orderNumber} • {editingOrder.serviceName || "Puja"}
+                  Order ID: {editingOrder.orderNumber} â€¢ {editingOrder.serviceName || "Puja"}
                 </p>
               </div>
               <button
@@ -1674,7 +1738,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setEditingOrder(null)}
                 className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -1784,7 +1848,7 @@ export default function AdminOrdersPage() {
               <div className="flex items-center gap-2 truncate pr-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <h4 className="font-bold text-xs sm:text-sm truncate">
-                  {activeVideoModal.title} — Puja Video Player
+                  {activeVideoModal.title} â€” Puja Video Player
                 </h4>
               </div>
               <button
@@ -1792,7 +1856,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setActiveVideoModal({ open: false, url: "", title: "" })}
                 className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition cursor-pointer"
               >
-                ✕
+                âœ•
               </button>
             </div>
             <div className="relative aspect-video w-full bg-black">
@@ -1821,6 +1885,13 @@ export default function AdminOrdersPage() {
           </div>
         </div>
       )}
+
+      <ManualOrderModal
+        isOpen={manualModalOpen}
+        onClose={() => setManualModalOpen(false)}
+        onSuccess={() => fetchOrders(currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate)}
+        showToast={showToast}
+      />
     </div>
   );
 }
