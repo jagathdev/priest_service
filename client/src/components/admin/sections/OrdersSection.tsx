@@ -24,7 +24,6 @@ import {
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 import ManualOrderModal from "@/components/admin/common/ManualOrderModal";
 
 const STATUS_CONFIG: Record<

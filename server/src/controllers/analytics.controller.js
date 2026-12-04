@@ -217,7 +217,7 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: { $ifNull: ["$updatedAt", "$createdAt"] } } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: { $ifNull: ["$updatedAt", "$createdAt"] } } },
           count: { $sum: 1 },
         },
       },
@@ -240,7 +240,7 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$createdAt" } },
           count: { $sum: 1 },
         },
       },
@@ -327,7 +327,7 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "+05:30" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$createdAt", timezone: "+05:30" } },
           count: { $sum: 1 },
           revenue: { $sum: { $ifNull: ["$pricing.total", 0] } },
           pujaCount: {
@@ -426,7 +426,7 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$lastLoginAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$lastLoginAt" } },
           count: { $sum: 1 },
         }
       }
