@@ -127,8 +127,8 @@ export const getVisitorStats = async (req, res) => {
     const { startDate, endDate } = req.query;
 
     const todayDateKey = new Date().toISOString().slice(0, 10);
-    const todayStart = new Date(todayDateKey + "T00:00:00.000Z");
-    const todayEnd = new Date(todayDateKey + "T23:59:59.999Z");
+    const todayStart = new Date(todayDateKey + "T00:00:00.000+05:30");
+    const todayEnd = new Date(todayDateKey + "T23:59:59.999+05:30");
 
     // Determine effective date range for graphs
     let effectiveStartDate = startDate ? String(startDate).trim() : "";
@@ -185,14 +185,14 @@ export const getVisitorStats = async (req, res) => {
     const visitorTrend = mapTrendToDates(visitorTrendRaw, continuousDates);
 
     // 2. OTP GENERATED (Otp) - DO NOT EXPOSE SENSITIVE VALUES
-    const effectiveStartD = new Date(effectiveStartDate + "T00:00:00.000Z");
-    const effectiveEndD = new Date(effectiveEndDate + "T23:59:59.999Z");
+    const effectiveStartD = new Date(effectiveStartDate + "T00:00:00.000+05:30");
+    const effectiveEndD = new Date(effectiveEndDate + "T23:59:59.999+05:30");
 
     const otpDateFilter = (startDate || endDate)
       ? {
         $or: [
-          { updatedAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } },
-          { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } },
+          { updatedAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") } },
+          { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") } },
         ]
       }
       : {};
@@ -226,7 +226,7 @@ export const getVisitorStats = async (req, res) => {
 
     // 3. PURCHASE INTEREST (PreOrderLead)
     const preOrderDateFilter = (startDate || endDate)
-      ? { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } }
+      ? { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") } }
       : {};
 
     const totalPreOrders = await PreOrderLead.countDocuments(preOrderDateFilter);
@@ -257,7 +257,7 @@ export const getVisitorStats = async (req, res) => {
     const orderDateFilter = (startDate || endDate)
       ? {
         ...paidBookingBaseFilter,
-        createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") },
+        createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") },
       }
       : paidBookingBaseFilter;
 
@@ -289,7 +289,7 @@ export const getVisitorStats = async (req, res) => {
         $match: (startDate || endDate)
           ? {
             paymentStatus: "paid",
-            createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") },
+            createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") },
           }
           : { paymentStatus: "paid" },
       },
