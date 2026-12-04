@@ -193,6 +193,13 @@ export default function AdminOrdersPage() {
   const [endDate, setEndDate] = useState("");
   const [sortBy, setSortBy] = useState<"latest" | "oldest">("latest");
   const [serviceTypeTab, setServiceTypeTab] = useState<"all" | "puja" | "homa">("all");
+
+  useEffect(() => {
+    const st = new URLSearchParams(window.location.search).get("serviceType");
+    if (st === "puja" || st === "homa") {
+      setServiceTypeTab(st);
+    }
+  }, []);
   const [availableSources, setAvailableSources] = useState<string[]>([]);
 
   // Checkbox multi-selection for bulk status updates

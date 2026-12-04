@@ -183,7 +183,7 @@ export default function DashboardSection() {
 
       {/* Puja & Homa Bookings + Revenue Breakdown */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <Link href="/admin/orders" className="bg-white rounded-2xl border border-amber-200/80 p-6 shadow-xs hover:shadow-md transition group flex items-center justify-between">
+        <Link href="/admin/orders?serviceType=puja" className="bg-white rounded-2xl border border-amber-200/80 p-6 shadow-xs hover:shadow-md transition group flex items-center justify-between">
           <div>
             <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider">Puja Bookings</dt>
             <dd className="text-3xl font-black text-gray-900 mt-2">{(stats as any).pujaBookings ?? 0}</dd>
@@ -196,7 +196,7 @@ export default function DashboardSection() {
           </div>
         </Link>
 
-        <Link href="/admin/orders" className="bg-white rounded-2xl border border-rose-200/80 p-6 shadow-xs hover:shadow-md transition group flex items-center justify-between">
+        <Link href="/admin/orders?serviceType=homa" className="bg-white rounded-2xl border border-rose-200/80 p-6 shadow-xs hover:shadow-md transition group flex items-center justify-between">
           <div>
             <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider">Homa Bookings</dt>
             <dd className="text-3xl font-black text-gray-900 mt-2">{(stats as any).homaBookings ?? 0}</dd>

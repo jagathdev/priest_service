@@ -748,7 +748,7 @@ export const getAdminUsers = async (req, res) => {
       totalRevenueAllUsers += item.totalSpent || 0;
     });
 
-    let sortOption = { createdAt: -1 };
+    let sortOption = { lastLoginAt: -1, createdAt: -1 };
     if (sort === "oldest") sortOption = { createdAt: 1 };
     else if (sort === "name_asc") sortOption = { name: 1 };
     else if (sort === "name_desc") sortOption = { name: -1 };

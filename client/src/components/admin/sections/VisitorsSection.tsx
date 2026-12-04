@@ -399,10 +399,10 @@ export default function VisitorsSection() {
               const color = lower.includes("direct")
                 ? "#10B981"
                 : lower.includes("facebook")
-                ? "#2563EB"
-                : lower.includes("instagram")
-                ? "#EC4899"
-                : "#6366F1";
+                  ? "#2563EB"
+                  : lower.includes("instagram")
+                    ? "#EC4899"
+                    : "#6366F1";
               return { label: item.source, ratio: item.count / total, color };
             });
           })()}
@@ -538,7 +538,7 @@ export default function VisitorsSection() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 gap-3 max-h-[380px] overflow-y-auto pr-1">
                 {normalizedSources.length > 0 ? (
                   normalizedSources.map((item, idx) => {
                     const totalV = data.filteredVisitors || 1;
