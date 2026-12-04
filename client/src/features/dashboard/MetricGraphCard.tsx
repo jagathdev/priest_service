@@ -226,20 +226,42 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
         {/* Custom Right Summary (e.g., Direct vs Social/Referral Views) */}
         {rightSummary}
 
-        {/* Revenue Display Box for Completed Orders */}
+        {/* Revenue & Puja/Homa Breakdown for Completed Orders */}
         {data.revenue !== undefined && (
-          <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl px-4 py-2.5 text-right shadow-2xs">
-            <span className="text-[10.5px] font-bold text-emerald-800 uppercase tracking-wider block">
-              Total Revenue
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-emerald-700 tracking-tight leading-tight mt-0.5 font-mono">
-              ₹{(data.revenue ?? 0).toLocaleString("en-IN")}
-            </div>
-            {data.allTimeRevenue !== undefined && data.allTimeRevenue !== data.revenue && (
-              <span className="text-[10px] font-medium text-emerald-600 block mt-0.5">
-                All-Time: ₹{data.allTimeRevenue.toLocaleString("en-IN")}
-              </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {(data as any).pujaBookings !== undefined && (
+              <div className="bg-teal-50/90 border border-teal-200/90 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+                <span className="text-[10px] font-extrabold text-teal-800 uppercase tracking-wider block">
+                  Pujas ({(data as any).pujaBookings ?? 0})
+                </span>
+                <div className="text-sm font-black text-teal-700 font-mono mt-0.5">
+                  ₹{((data as any).pujaRevenue ?? 0).toLocaleString("en-IN")}
+                </div>
+              </div>
             )}
+            {(data as any).homaBookings !== undefined && (
+              <div className="bg-indigo-50/90 border border-indigo-200/90 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+                <span className="text-[10px] font-extrabold text-indigo-800 uppercase tracking-wider block">
+                  Homas ({(data as any).homaBookings ?? 0})
+                </span>
+                <div className="text-sm font-black text-indigo-700 font-mono mt-0.5">
+                  ₹{((data as any).homaRevenue ?? 0).toLocaleString("en-IN")}
+                </div>
+              </div>
+            )}
+            <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl px-4 py-2.5 text-right shadow-2xs">
+              <span className="text-[10.5px] font-bold text-emerald-800 uppercase tracking-wider block">
+                Total Revenue
+              </span>
+              <div className="text-xl sm:text-2xl font-black text-emerald-700 tracking-tight leading-tight mt-0.5 font-mono">
+                ₹{(data.revenue ?? 0).toLocaleString("en-IN")}
+              </div>
+              {data.allTimeRevenue !== undefined && data.allTimeRevenue !== data.revenue && (
+                <span className="text-[10px] font-medium text-emerald-600 block mt-0.5">
+                  All-Time: ₹{data.allTimeRevenue.toLocaleString("en-IN")}
+                </span>
+              )}
+            </div>
           </div>
         )}
 
@@ -330,7 +352,16 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
           {points.map((pt, idx) => {
             const isHovered = hoveredIndex === idx;
             const barY = marginTop + chartHeight - pt.barHeight;
-            const hasShares = channelShares && channelShares.length > 0 && pt.count > 0;
+            const pujaCnt = Number((pt as any).pujaCount || 0);
+            const homaCnt = Number((pt as any).homaCount || 0);
+            const hasServiceSplit = ((pt as any).pujaCount !== undefined || (pt as any).homaCount !== undefined) && pt.count > 0;
+            const barSegments = hasServiceSplit
+              ? [
+                { label: "Pujas", ratio: pujaCnt / Math.max(1, pt.count), color: "#14b8a6" },
+                { label: "Homas", ratio: homaCnt / Math.max(1, pt.count), color: "#6366f1" },
+              ].filter((s) => s.ratio > 0)
+              : channelShares;
+            const hasShares = barSegments && barSegments.length > 0 && pt.count > 0;
             const clipId = `bar-clip-${data.prefix}-${idx}`;
             let currentY = barY + pt.barHeight;
 
@@ -351,9 +382,9 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
                       </clipPath>
                     </defs>
                     <g clipPath={`url(#${clipId})`} opacity={isHovered ? 0.9 : 0.78}>
-                      {channelShares.map((seg, sIdx) => {
+                      {barSegments!.map((seg, sIdx) => {
                         const segHeight =
-                          sIdx === channelShares.length - 1
+                          sIdx === barSegments!.length - 1
                             ? Math.max(0, currentY - barY)
                             : Math.max(0, pt.barHeight * seg.ratio);
                         currentY -= segHeight;
@@ -460,6 +491,18 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
 
             {/* Subtle separator */}
             <span className="w-1 h-1 rounded-full bg-gray-300" />
+            {(points[hoveredIndex] as any).pujaCount !== undefined && (
+              <div className="flex items-center gap-2 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
+                  {(points[hoveredIndex] as any).pujaCount || 0} Pujas
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                  {(points[hoveredIndex] as any).homaCount || 0} Homas
+                </span>
+              </div>
+            )}
 
             {/* Metric Count with Card's Theme Accent */}
             <span className={`text-base font-black ${colors.tooltipCountColor} tracking-tight leading-none`}>

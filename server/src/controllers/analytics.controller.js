@@ -327,13 +327,68 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "+05:30" } },
           count: { $sum: 1 },
           revenue: { $sum: { $ifNull: ["$pricing.total", 0] } },
+          pujaCount: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                0,
+                1,
+              ],
+            },
+          },
+          homaCount: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                1,
+                0,
+              ],
+            },
+          },
+          pujaRevenue: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                0,
+                { $ifNull: ["$pricing.total", 0] },
+              ],
+            },
+          },
+          homaRevenue: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                { $ifNull: ["$pricing.total", 0] },
+                0,
+              ],
+            },
+          },
         },
       },
     ]);
-    const completedOrdersTrend = mapTrendToDates(orderTrendRaw, continuousDates);
+    const completedOrdersTrend = continuousDates.map((dateStr) => {
+      const found = orderTrendRaw.find((r) => r._id === dateStr);
+      return {
+        date: dateStr,
+        count: found ? found.count : 0,
+        revenue: found ? found.revenue : 0,
+        pujaCount: found ? found.pujaCount : 0,
+        homaCount: found ? found.homaCount : 0,
+        pujaRevenue: found ? found.pujaRevenue : 0,
+        homaRevenue: found ? found.homaRevenue : 0,
+        sources: {
+          Pujas: found ? found.pujaCount : 0,
+          Homas: found ? found.homaCount : 0,
+        },
+      };
+    });
+    const pujaBookings = orderTrendRaw.reduce((acc, r) => acc + (r.pujaCount || 0), 0);
+    const homaBookings = orderTrendRaw.reduce((acc, r) => acc + (r.homaCount || 0), 0);
+    const pujaRevenue = orderTrendRaw.reduce((acc, r) => acc + (r.pujaRevenue || 0), 0);
+    const homaRevenue = orderTrendRaw.reduce((acc, r) => acc + (r.homaRevenue || 0), 0);
 
     // 5. DEVOTEE LOGIN ANALYTICS (New Logins vs Repeat Logins)
     // New Login = Devotee whose mobile number was registered newly within the filtered date range (first login)
@@ -483,6 +538,10 @@ export const getVisitorStats = async (req, res) => {
             prefix: "05",
             count: totalCompletedOrders || 0,
             todayCount: todayCompletedOrders || 0,
+            pujaBookings,
+            pujaRevenue,
+            homaBookings,
+            homaRevenue,
             subtitle: "Confirmed bookings",
             revenue: totalRevenue || 0,
             allTimeRevenue: allTimeRevenue || 0,

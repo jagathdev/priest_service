@@ -238,6 +238,10 @@ export default function VisitorsSection() {
       color: "green" as const,
       revenue: 0,
       allTimeRevenue: 0,
+      pujaBookings: 0,
+      pujaRevenue: 0,
+      homaBookings: 0,
+      homaRevenue: 0,
     },
   };
 
