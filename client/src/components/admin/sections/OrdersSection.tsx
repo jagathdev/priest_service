@@ -23,6 +23,7 @@ import {
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 const STATUS_CONFIG: Record<
   string,
@@ -641,6 +642,10 @@ export default function AdminOrdersPage() {
       return ref.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] || "-";
     }
   };
+
+  if (loading) {
+    return <AdminSkeleton variant="table" />;
+  }
 
   return (
     <div className="space-y-6">

@@ -24,6 +24,7 @@ import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { ClockIcon } from "lucide-react";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface ParticipantItem {
   name: string;
@@ -290,6 +291,10 @@ export default function AdminPreOrdersPage() {
     }
     return colors[(code + index) % colors.length];
   };
+
+  if (loading) {
+    return <AdminSkeleton variant="table" />;
+  }
 
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">

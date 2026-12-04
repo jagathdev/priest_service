@@ -19,6 +19,7 @@ import {
   ArchiveRestore,
   AlertCircle,
 } from "lucide-react";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface MediaItem {
   _id?: string;
@@ -472,6 +473,10 @@ export default function MediaManagerPage() {
     }
   };
 
+  if (loading) {
+    return <AdminSkeleton variant="table" />;
+  }
+
   return (
     <div className="space-y-6">
       {/* Toast Notification */}
@@ -716,8 +721,8 @@ export default function MediaManagerPage() {
               <div
                 key={item._id || item.filename}
                 className={`group bg-white rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-200 flex flex-col overflow-hidden relative ${isSelected
-                    ? "border-[#00B05F] ring-2 ring-[#00B05F]/20"
-                    : "border-slate-200/90 hover:border-emerald-500/50"
+                  ? "border-[#00B05F] ring-2 ring-[#00B05F]/20"
+                  : "border-slate-200/90 hover:border-emerald-500/50"
                   }`}
               >
                 {/* Selection Checkbox */}
@@ -951,8 +956,8 @@ export default function MediaManagerPage() {
               <div
                 onClick={() => fileInputRef.current?.click()}
                 className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${previewUrls.length > 0
-                    ? "border-emerald-400 bg-emerald-50/20"
-                    : "border-slate-300 hover:border-[#00B05F] bg-slate-50/50 hover:bg-slate-50"
+                  ? "border-emerald-400 bg-emerald-50/20"
+                  : "border-slate-300 hover:border-[#00B05F] bg-slate-50/50 hover:bg-slate-50"
                   }`}
               >
                 <input

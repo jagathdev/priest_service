@@ -23,6 +23,7 @@ import {
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 
@@ -316,6 +317,10 @@ export default function AdminFeedbackPage() {
     { value: "rating_desc", label: "Rating: High to Low" },
     { value: "rating_asc", label: "Rating: Low to High" },
   ];
+
+  if (loading) {
+    return <AdminSkeleton variant="table" />;
+  }
 
   return (
     <div className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto">

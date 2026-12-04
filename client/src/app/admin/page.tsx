@@ -24,6 +24,7 @@ import NotificationsSection from "@/components/admin/sections/NotificationsSecti
 import ImagesSection from "@/components/admin/sections/ImagesSection";
 import ProfileSection from "@/components/admin/sections/ProfileSection";
 import AdminLoginSection from "@/components/auth/AdminLogin";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 const ADMIN_ROUTES: { path: string; component: React.ComponentType }[] = [
   { path: "dashboard", component: DashboardSection },
@@ -73,7 +74,7 @@ function AdminPageContent() {
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs font-bold text-gray-500">Loading...</div>}>
+    <Suspense fallback={<AdminSkeleton variant="table" />}>
       <AdminPageContent />
     </Suspense>
   );

@@ -13,6 +13,7 @@ import {
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CommonPagination from "@/components/admin/common/CommonPagination";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 // WhatsApp SVG Icon
 function WhatsAppIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
@@ -229,6 +230,10 @@ export default function AdminServiceDispatchPage() {
     const msg = `Namaste Priest Service Team,\n\nHere is the devotee booking dispatch list for *${serviceTitle}*${dateLabel}.\n\n*Total Confirmed Devotees:* ${totalCount}\n\nPlease check the exported Excel file for full Sankalpam, Gotras, family member names, and prayer wishes.\n\nBlessings,\nPriest Services Admin`;
     return `https://wa.me/?text=${encodeURIComponent(msg)}`;
   };
+
+  if (loading) {
+    return <AdminSkeleton variant="table" />;
+  }
 
   return (
     <div className="space-y-6">

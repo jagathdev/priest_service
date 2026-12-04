@@ -19,6 +19,7 @@ import {
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import { CommonPagination, CommonSearchBar, CommonStatusBadge } from "@/components/admin/common";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface DevoteeUser {
   _id: string;
@@ -422,6 +423,10 @@ export default function UsersSection() {
     }
     return colors[(code + index) % colors.length];
   };
+
+  if (loading && users.length === 0) {
+    return <AdminSkeleton variant="table" />;
+  }
 
   return (
     <div className="space-y-6 pb-12">

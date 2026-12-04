@@ -17,6 +17,7 @@ import {
 import type { PromoCode, PromoCodeUsageRecord, PromoCodeUsageResponse } from "@/types/promoCode";
 import { getPromoCodes, togglePromoCode, deletePromoCode, getPromoCodeUsageDetails } from "@/lib/promoCodes";
 import { formatIndianPhoneNumber, getCleanWhatsAppDigits } from "@/lib/phoneFormatter";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 export default function PromoCodesPage() {
     const [promos, setPromos] = useState<PromoCode[]>([]);
@@ -103,14 +104,7 @@ export default function PromoCodesPage() {
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="flex items-center gap-3 text-gray-500 font-semibold text-sm">
-                    <Loader2 className="w-5 h-5 animate-spin text-[#6b62ff]" />
-                    Loading promo codes & revenue details...
-                </div>
-            </div>
-        );
+        return <AdminSkeleton variant="table" />;
     }
 
     return (

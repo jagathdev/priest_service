@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 import {
   SparklesIcon,
   FireIcon,
@@ -103,6 +104,10 @@ export default function DashboardSection() {
 
     fetchStats();
   }, []);
+
+  if (loading) {
+    return <AdminSkeleton variant="dashboard" />;
+  }
 
   return (
     <div className="p-4 md:p-6 space-y-8">
@@ -358,7 +363,11 @@ export default function DashboardSection() {
 
                   const orderId = booking._id;
 
-                  return (
+                  if (loading) {
+    return <AdminSkeleton variant="dashboard" />;
+  }
+
+  return (
                     <tr
                       key={booking._id || idx}
                       className="hover:bg-emerald-50/40 transition-colors group cursor-pointer"

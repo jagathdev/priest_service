@@ -19,6 +19,7 @@ import {
   ChatBubbleLeftRightIcon,
   ShoppingBagIcon,
 } from "@heroicons/react/24/outline";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface Recipient {
   _id: string;
@@ -320,6 +321,10 @@ export default function NotificationsAdminPage() {
       setSendingTest(false);
     }
   };
+
+  if (loading) {
+    return <AdminSkeleton variant="table" />;
+  }
 
   return (
     <div className="space-y-6 max-w-[1400px] mx-auto">
