@@ -161,8 +161,8 @@ export default function ManualOrderModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanPhone = form.whatsappNumber.replace(/\D/g, "");
-    if (!form.customerName.trim() || !form.itemName.trim() || !form.amount) {
-      showToast("Please fill in customer name, service name, and amount.", "error");
+    if (!form.customerName.trim() || !form.itemName.trim() || !form.amount || !form.transactionId.trim()) {
+      showToast("Please fill in customer name, service name, amount, and transaction ID.", "error");
       return;
     }
     if (!/^\d{10}$/.test(cleanPhone)) {
@@ -385,9 +385,10 @@ export default function ManualOrderModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">Transaction ID (Optional)</label>
+            <label className="block text-xs font-bold text-gray-700 mb-1">Transaction ID *</label>
             <input
               type="text"
+              required
               value={form.transactionId}
               onChange={(e) => setForm({ ...form, transactionId: e.target.value })}
               placeholder="e.g. UPI Ref / Bank Txn ID"
