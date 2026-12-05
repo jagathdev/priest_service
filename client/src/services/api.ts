@@ -81,6 +81,12 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
       errorMessage = response.statusText;
     }
 
+    if (response.status === 429) {
+      errorMessage = "Too many requests. Please wait 1 minute and try again.";
+    } else if (response.status >= 500 && (!errorMessage || errorMessage === "Something went wrong" || errorMessage === "Internal Server Error")) {
+      errorMessage = "Server is temporarily busy. Please wait 1 minute and try again.";
+    }
+
     if (response.status === 401 && typeof window !== 'undefined') {
       try {
         localStorage.removeItem('token');

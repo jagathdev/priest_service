@@ -22,7 +22,7 @@ import {
   ExclamationCircleIcon,
   VideoCameraIcon,
 } from "@heroicons/react/24/outline";
-import CustomAdminDateTimePicker from "./CustomAdminDateTimePicker";
+import CustomAdminDateTimePicker from "./common/CustomAdminDateTimePicker";
 import { CommonPagination } from "./common";
 
 export const getAdminBaseApiUrl = (): string => {

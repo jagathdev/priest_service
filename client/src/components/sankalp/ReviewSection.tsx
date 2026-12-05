@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { CreditCard, QrCode } from "lucide-react";
-import PromoCodeInput from "@/components/PromoCodeInput";
+import PromoCodeInput from "@/components/admin/common/PromoCodeInput";
 import PriceTag from "@/components/ui/PriceTag";
 import TrustBadgesCard from "@/components/sankalp/TrustBadgesCard";
 

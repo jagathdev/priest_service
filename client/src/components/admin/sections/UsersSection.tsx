@@ -16,9 +16,10 @@ import {
   ExclamationCircleIcon,
   ArrowUturnLeftIcon,
 } from "@heroicons/react/24/outline";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import { CommonPagination, CommonSearchBar, CommonStatusBadge } from "@/components/admin/common";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface DevoteeUser {
   _id: string;
@@ -428,9 +429,8 @@ export default function UsersSection() {
       {/* Toast */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-xs font-bold text-white transition-all transform animate-in slide-in-from-bottom-5 ${
-            toast.type === "success" ? "bg-emerald-600" : "bg-red-600"
-          }`}
+          className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-xl shadow-xl text-xs font-bold text-white transition-all transform animate-in slide-in-from-bottom-5 ${toast.type === "success" ? "bg-emerald-600" : "bg-red-600"
+            }`}
         >
           {toast.type === "success" ? (
             <CheckCircleIcon className="w-5 h-5 shrink-0" />
@@ -460,22 +460,20 @@ export default function UsersSection() {
             <button
               type="button"
               onClick={() => setActiveTab("active")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "active"
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "active"
                   ? "bg-white text-gray-900 shadow-xs"
                   : "text-gray-600 hover:text-gray-900"
-              }`}
+                }`}
             >
               All Users ({stats.totalUsers})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab("trash")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "trash"
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "trash"
                   ? "bg-red-50 text-red-700 shadow-xs"
                   : "text-gray-600 hover:text-red-600"
-              }`}
+                }`}
             >
               <TrashIcon className="w-3.5 h-3.5" />
               <span>Trash ({stats.trashUsers || 0})</span>
@@ -589,9 +587,8 @@ export default function UsersSection() {
                         setStatusDropdownOpen(false);
                         setCurrentPage(1);
                       }}
-                      className={`w-full text-left px-3.5 py-1.5 text-xs font-semibold hover:bg-gray-50 cursor-pointer ${
-                        statusFilter === opt ? "text-emerald-600 bg-emerald-50/50" : "text-gray-700"
-                      }`}
+                      className={`w-full text-left px-3.5 py-1.5 text-xs font-semibold hover:bg-gray-50 cursor-pointer ${statusFilter === opt ? "text-emerald-600 bg-emerald-50/50" : "text-gray-700"
+                        }`}
                     >
                       {opt === "All" ? "All Users" : opt}
                     </button>
@@ -612,10 +609,10 @@ export default function UsersSection() {
                   {sortBy === "latest"
                     ? "Latest"
                     : sortBy === "oldest"
-                    ? "Oldest"
-                    : sortBy === "name_asc"
-                    ? "Name (A-Z)"
-                    : "Name (Z-A)"}
+                      ? "Oldest"
+                      : sortBy === "name_asc"
+                        ? "Name (A-Z)"
+                        : "Name (Z-A)"}
                 </span>
                 <ChevronDownIcon className="w-3.5 h-3.5 text-gray-400" />
               </button>
@@ -634,9 +631,8 @@ export default function UsersSection() {
                         setSortDropdownOpen(false);
                         setCurrentPage(1);
                       }}
-                      className={`w-full text-left px-3.5 py-1.5 text-xs font-semibold hover:bg-gray-50 cursor-pointer ${
-                        sortBy === s.id ? "text-emerald-600 bg-emerald-50/50" : "text-gray-700"
-                      }`}
+                      className={`w-full text-left px-3.5 py-1.5 text-xs font-semibold hover:bg-gray-50 cursor-pointer ${sortBy === s.id ? "text-emerald-600 bg-emerald-50/50" : "text-gray-700"
+                        }`}
                     >
                       {s.label}
                     </button>
@@ -750,7 +746,7 @@ export default function UsersSection() {
                 <th className="py-3.5 px-3 whitespace-nowrap">Source / Referral</th>
                 <th className="py-3.5 px-3 whitespace-nowrap">Total Spent</th>
                 <th className="py-3.5 px-3 whitespace-nowrap">
-                  {activeTab === "trash" ? "Deleted On" : "Joined On"}
+                  {activeTab === "trash" ? "Deleted On" : "Last Login"}
                 </th>
                 <th className="py-3.5 pr-6 pl-3 text-center w-24">Actions</th>
               </tr>
@@ -790,9 +786,8 @@ export default function UsersSection() {
                     <tr
                       key={u._id}
                       onClick={() => router.push(`/admin/users/${u._id}`)}
-                      className={`hover:bg-emerald-50/40 transition-colors duration-150 cursor-pointer ${
-                        isChecked ? "bg-emerald-50/60" : ""
-                      }`}
+                      className={`hover:bg-emerald-50/40 transition-colors duration-150 cursor-pointer ${isChecked ? "bg-emerald-50/60" : ""
+                        }`}
                     >
                       <td className="py-4 pl-6 pr-2 text-center" onClick={(e) => e.stopPropagation()}>
                         <input
@@ -925,7 +920,7 @@ export default function UsersSection() {
 
                       <td className="py-4 px-3 text-gray-500 font-medium whitespace-nowrap">
                         {(() => {
-                          const timeInfo = formatDate(activeTab === "trash" ? u.deletedAt || u.createdAt : u.createdAt);
+                          const timeInfo = formatDate(activeTab === "trash" ? u.deletedAt || u.createdAt : (u.lastLoginAt || u.createdAt));
                           return (
                             <div className="space-y-0.5">
                               <div className="font-bold text-gray-900 flex items-center gap-1">
@@ -936,6 +931,11 @@ export default function UsersSection() {
                                 <div className="text-[11px] font-semibold text-gray-500 flex items-center gap-1">
                                   <ClockIcon className="w-3 h-3 text-gray-400 shrink-0" />
                                   <span>{timeInfo.timePart}</span>
+                                </div>
+                              )}
+                              {activeTab !== "trash" && u.createdAt && (
+                                <div className="text-[10px] text-gray-400 pt-0.5">
+                                  First: {formatDate(u.createdAt).datePart} {formatDate(u.createdAt).timePart}
                                 </div>
                               )}
                             </div>
@@ -1133,11 +1133,10 @@ export default function UsersSection() {
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-2xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-150 text-center animate-in fade-in zoom-in-95 duration-200">
             <div
-              className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${
-                confirmModal.actionType.includes("restore")
+              className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${confirmModal.actionType.includes("restore")
                   ? "bg-emerald-50 text-emerald-600"
                   : "bg-red-50 text-red-600"
-              }`}
+                }`}
             >
               {confirmModal.actionType.includes("restore") ? (
                 <ArrowUturnLeftIcon className="w-6 h-6" />
@@ -1164,11 +1163,10 @@ export default function UsersSection() {
                 type="button"
                 disabled={modalProcessing}
                 onClick={handleExecuteModalAction}
-                className={`flex-1 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm disabled:opacity-60 cursor-pointer ${
-                  confirmModal.actionType.includes("restore")
+                className={`flex-1 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm disabled:opacity-60 cursor-pointer ${confirmModal.actionType.includes("restore")
                     ? "bg-emerald-600 hover:bg-emerald-700"
                     : "bg-red-600 hover:bg-red-700"
-                }`}
+                  }`}
               >
                 {modalProcessing ? "Processing..." : confirmModal.actionLabel}
               </button>

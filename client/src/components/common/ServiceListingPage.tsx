@@ -17,8 +17,10 @@ import {
 import WishlistButton from "@/components/common/WishlistButton";
 import { formatDayDateMonth } from "@/lib/dateFormatter";
 import { formatStartingPrice, getPriceComparison } from "@/lib/pricing";
+import dynamic from "next/dynamic";
 import PriceTag from "@/components/ui/PriceTag";
-import ShareModal, { ShareData } from "@/components/common/ShareModal";
+import type { ShareData } from "@/components/common/ShareModal";
+const ShareModal = dynamic(() => import("@/components/common/ShareModal"), { ssr: false });
 import PujaFilterModal, {
   FilterState,
   defaultFilters,

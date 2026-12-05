@@ -127,8 +127,8 @@ export const getVisitorStats = async (req, res) => {
     const { startDate, endDate } = req.query;
 
     const todayDateKey = new Date().toISOString().slice(0, 10);
-    const todayStart = new Date(todayDateKey + "T00:00:00.000Z");
-    const todayEnd = new Date(todayDateKey + "T23:59:59.999Z");
+    const todayStart = new Date(todayDateKey + "T00:00:00.000+05:30");
+    const todayEnd = new Date(todayDateKey + "T23:59:59.999+05:30");
 
     // Determine effective date range for graphs
     let effectiveStartDate = startDate ? String(startDate).trim() : "";
@@ -185,14 +185,14 @@ export const getVisitorStats = async (req, res) => {
     const visitorTrend = mapTrendToDates(visitorTrendRaw, continuousDates);
 
     // 2. OTP GENERATED (Otp) - DO NOT EXPOSE SENSITIVE VALUES
-    const effectiveStartD = new Date(effectiveStartDate + "T00:00:00.000Z");
-    const effectiveEndD = new Date(effectiveEndDate + "T23:59:59.999Z");
+    const effectiveStartD = new Date(effectiveStartDate + "T00:00:00.000+05:30");
+    const effectiveEndD = new Date(effectiveEndDate + "T23:59:59.999+05:30");
 
     const otpDateFilter = (startDate || endDate)
       ? {
         $or: [
-          { updatedAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } },
-          { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } },
+          { updatedAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") } },
+          { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") } },
         ]
       }
       : {};
@@ -217,7 +217,7 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: { $ifNull: ["$updatedAt", "$createdAt"] } } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: { $ifNull: ["$updatedAt", "$createdAt"] } } },
           count: { $sum: 1 },
         },
       },
@@ -226,7 +226,7 @@ export const getVisitorStats = async (req, res) => {
 
     // 3. PURCHASE INTEREST (PreOrderLead)
     const preOrderDateFilter = (startDate || endDate)
-      ? { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") } }
+      ? { createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") } }
       : {};
 
     const totalPreOrders = await PreOrderLead.countDocuments(preOrderDateFilter);
@@ -240,7 +240,7 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$createdAt" } },
           count: { $sum: 1 },
         },
       },
@@ -257,7 +257,7 @@ export const getVisitorStats = async (req, res) => {
     const orderDateFilter = (startDate || endDate)
       ? {
         ...paidBookingBaseFilter,
-        createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") },
+        createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") },
       }
       : paidBookingBaseFilter;
 
@@ -289,7 +289,7 @@ export const getVisitorStats = async (req, res) => {
         $match: (startDate || endDate)
           ? {
             paymentStatus: "paid",
-            createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000Z"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999Z") },
+            createdAt: { $gte: new Date((startDate || effectiveStartDate) + "T00:00:00.000+05:30"), $lte: new Date((endDate || effectiveEndDate) + "T23:59:59.999+05:30") },
           }
           : { paymentStatus: "paid" },
       },
@@ -327,13 +327,68 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$createdAt", timezone: "+05:30" } },
           count: { $sum: 1 },
           revenue: { $sum: { $ifNull: ["$pricing.total", 0] } },
+          pujaCount: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                0,
+                1,
+              ],
+            },
+          },
+          homaCount: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                1,
+                0,
+              ],
+            },
+          },
+          pujaRevenue: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                0,
+                { $ifNull: ["$pricing.total", 0] },
+              ],
+            },
+          },
+          homaRevenue: {
+            $sum: {
+              $cond: [
+                { $regexMatch: { input: { $ifNull: ["$serviceType", "puja"] }, regex: /hom/i } },
+                { $ifNull: ["$pricing.total", 0] },
+                0,
+              ],
+            },
+          },
         },
       },
     ]);
-    const completedOrdersTrend = mapTrendToDates(orderTrendRaw, continuousDates);
+    const completedOrdersTrend = continuousDates.map((dateStr) => {
+      const found = orderTrendRaw.find((r) => r._id === dateStr);
+      return {
+        date: dateStr,
+        count: found ? found.count : 0,
+        revenue: found ? found.revenue : 0,
+        pujaCount: found ? found.pujaCount : 0,
+        homaCount: found ? found.homaCount : 0,
+        pujaRevenue: found ? found.pujaRevenue : 0,
+        homaRevenue: found ? found.homaRevenue : 0,
+        sources: {
+          Pujas: found ? found.pujaCount : 0,
+          Homas: found ? found.homaCount : 0,
+        },
+      };
+    });
+    const pujaBookings = orderTrendRaw.reduce((acc, r) => acc + (r.pujaCount || 0), 0);
+    const homaBookings = orderTrendRaw.reduce((acc, r) => acc + (r.homaCount || 0), 0);
+    const pujaRevenue = orderTrendRaw.reduce((acc, r) => acc + (r.pujaRevenue || 0), 0);
+    const homaRevenue = orderTrendRaw.reduce((acc, r) => acc + (r.homaRevenue || 0), 0);
 
     // 5. DEVOTEE LOGIN ANALYTICS (New Logins vs Repeat Logins)
     // New Login = Devotee whose mobile number was registered newly within the filtered date range (first login)
@@ -371,12 +426,26 @@ export const getVisitorStats = async (req, res) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$lastLoginAt" } },
+          _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$lastLoginAt" } },
           count: { $sum: 1 },
+          newLoginsCount: {
+            $sum: { $cond: [{ $lte: [{ $ifNull: ["$loginCount", 1] }, 1] }, 1, 0] },
+          },
+          repeatLoginsCount: {
+            $sum: { $cond: [{ $gt: [{ $ifNull: ["$loginCount", 1] }, 1] }, 1, 0] },
+          },
         }
       }
     ]);
-    const loginTrend = mapTrendToDates(loginTrendRaw, continuousDates);
+    const loginTrend = continuousDates.map((dateStr) => {
+      const found = loginTrendRaw.find((r) => r._id === dateStr);
+      return {
+        date: dateStr,
+        count: found ? found.count : 0,
+        newLoginsCount: found ? found.newLoginsCount : 0,
+        repeatLoginsCount: found ? found.repeatLoginsCount : 0,
+      };
+    });
 
     const formatSourceName = (src) => {
       if (!src || !src.trim() || src.trim().toLowerCase() === "direct") return "Direct";
@@ -483,6 +552,10 @@ export const getVisitorStats = async (req, res) => {
             prefix: "05",
             count: totalCompletedOrders || 0,
             todayCount: todayCompletedOrders || 0,
+            pujaBookings,
+            pujaRevenue,
+            homaBookings,
+            homaRevenue,
             subtitle: "Confirmed bookings",
             revenue: totalRevenue || 0,
             allTimeRevenue: allTimeRevenue || 0,

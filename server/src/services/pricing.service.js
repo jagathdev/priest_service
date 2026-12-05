@@ -179,6 +179,21 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
                 defaultDevotees = 1;
             }
         }
+
+        const isTarpanam =
+            String(service.slug || "").toLowerCase().includes("tharpanam") ||
+            String(service.slug || "").toLowerCase().includes("tarpanam") ||
+            String(service.title || "").toLowerCase().includes("tharpanam") ||
+            String(service.title || "").toLowerCase().includes("tarpanam");
+        if (isTarpanam) {
+            const rawAncestors = selectedPackage.ancestorCount;
+            const parsedAncestors =
+                rawAncestors !== undefined && rawAncestors !== null && String(rawAncestors).trim() !== ""
+                    ? parseInt(String(rawAncestors).replace(/\D/g, ""), 10)
+                    : NaN;
+            const defaultAncestors = !isNaN(parsedAncestors) && parsedAncestors > 0 ? parsedAncestors : 1;
+            defaultDevotees += defaultAncestors;
+        }
     }
 
     const count = Math.max(1, Number(participantsCount) || 1);
@@ -224,6 +239,21 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
                     imageUrl: matched?.imageUrl || item.imageUrl || "",
                 });
             }
+        }
+
+        const isTarpanam =
+            String(service.slug || "").toLowerCase().includes("tharpanam") ||
+            String(service.slug || "").toLowerCase().includes("tarpanam") ||
+            String(service.title || "").toLowerCase().includes("tharpanam") ||
+            String(service.title || "").toLowerCase().includes("tarpanam");
+        if (isTarpanam) {
+            const rawAncestors = selectedPackage.ancestorCount;
+            const parsedAncestors =
+                rawAncestors !== undefined && rawAncestors !== null && String(rawAncestors).trim() !== ""
+                    ? parseInt(String(rawAncestors).replace(/\D/g, ""), 10)
+                    : NaN;
+            const defaultAncestors = !isNaN(parsedAncestors) && parsedAncestors > 0 ? parsedAncestors : 1;
+            defaultDevotees += defaultAncestors;
         }
     }
 

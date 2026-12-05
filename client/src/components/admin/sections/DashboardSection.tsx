@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 import {
   SparklesIcon,
   FireIcon,
@@ -24,6 +25,10 @@ export default function DashboardSection() {
       verified: 0,
       pending: 0,
     },
+    pujaBookings: 0,
+    pujaRevenue: 0,
+    homaBookings: 0,
+    homaRevenue: 0,
   });
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,10 +52,17 @@ export default function DashboardSection() {
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const res = await fetch(`${baseUrl}/api/admin/stats`, {
-          headers,
-          credentials: "include",
-        });
+        const [res, ordersRes] = await Promise.all([
+          fetch(`${baseUrl}/api/admin/stats`, {
+            headers,
+            credentials: "include",
+          }),
+          fetch(`${baseUrl}/api/admin/orders?page=1&limit=10`, {
+            headers,
+            credentials: "include",
+            cache: "no-store",
+          }),
+        ]);
 
         if (res.ok) {
           const resData = await res.json();
@@ -60,6 +72,10 @@ export default function DashboardSection() {
               homas: resData.data.homas ?? 0,
               orders: resData.data.orders ?? 0,
               revenue: resData.data.revenue ?? 0,
+              pujaBookings: resData.data.pujaBookings ?? 0,
+              pujaRevenue: resData.data.pujaRevenue ?? 0,
+              homaBookings: resData.data.homaBookings ?? 0,
+              homaRevenue: resData.data.homaRevenue ?? 0,
               otps: {
                 total: resData.data.otps?.total ?? 0,
                 today: resData.data.otps?.today ?? 0,
@@ -67,9 +83,16 @@ export default function DashboardSection() {
                 pending: resData.data.otps?.pending ?? 0,
               },
             });
-            if (Array.isArray(resData.data.recentBookings)) {
-              setRecentBookings(resData.data.recentBookings);
-            }
+          }
+        }
+
+        if (ordersRes.ok) {
+          const ordersData = await ordersRes.json();
+          const list = Array.isArray(ordersData)
+            ? ordersData
+            : ordersData?.orders || ordersData?.data?.orders || ordersData?.data || [];
+          if (Array.isArray(list)) {
+            setRecentBookings(list);
           }
         }
       } catch (err) {
@@ -156,6 +179,35 @@ export default function DashboardSection() {
           </div>
           <dd className="text-3xl font-black text-success mt-3">₹{stats.revenue.toLocaleString()}</dd>
           <span className="text-xs font-bold text-success mt-2 inline-block group-hover:underline">View Bookings →</span>
+        </Link>
+      </div>
+
+      {/* Puja & Homa Bookings + Revenue Breakdown */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <Link href="/admin/orders?serviceType=puja" className="bg-white rounded-2xl border border-amber-200/80 p-6 shadow-xs hover:shadow-md transition group flex items-center justify-between">
+          <div>
+            <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider">Puja Bookings</dt>
+            <dd className="text-3xl font-black text-gray-900 mt-2">{(stats as any).pujaBookings ?? 0}</dd>
+            <span className="text-xs font-bold text-amber-700 mt-1 inline-block">
+              Revenue: ₹{((stats as any).pujaRevenue ?? 0).toLocaleString()}
+            </span>
+          </div>
+          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <SparklesIcon className="w-6 h-6" />
+          </div>
+        </Link>
+
+        <Link href="/admin/orders?serviceType=homa" className="bg-white rounded-2xl border border-rose-200/80 p-6 shadow-xs hover:shadow-md transition group flex items-center justify-between">
+          <div>
+            <dt className="text-xs font-bold text-gray-400 uppercase tracking-wider">Homa Bookings</dt>
+            <dd className="text-3xl font-black text-gray-900 mt-2">{(stats as any).homaBookings ?? 0}</dd>
+            <span className="text-xs font-bold text-rose-700 mt-1 inline-block">
+              Revenue: ₹{((stats as any).homaRevenue ?? 0).toLocaleString()}
+            </span>
+          </div>
+          <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <FireIcon className="w-6 h-6" />
+          </div>
         </Link>
       </div>
 
@@ -268,7 +320,7 @@ export default function DashboardSection() {
                   if (rawStatus === "scheduled") badgeClass = "bg-amber-50 text-amber-700 border border-amber-200";
                   else if (rawStatus === "performed") badgeClass = "bg-indigo-50 text-indigo-700 border border-indigo-200";
                   else if (rawStatus === "completed" || rawStatus === "paid") badgeClass = "bg-emerald-50 text-emerald-700 border border-emerald-200";
-                  else if (rawStatus === "confirmed") badgeClass = "bg-teal-50 text-teal-700 border border-teal-200";
+                  else if (rawStatus === "confirmed") badgeClass = "bg-sky-50 text-sky-700 border border-sky-200";
 
                   const dateSource = booking.createdAt || booking.bookingDate;
                   let bookingTimeInfo: { datePart: string; timePart: string } | null = null;
@@ -307,7 +359,11 @@ export default function DashboardSection() {
 
                   const orderId = booking._id;
 
-                  return (
+                  if (loading) {
+    return <AdminSkeleton variant="dashboard" />;
+  }
+
+  return (
                     <tr
                       key={booking._id || idx}
                       className="hover:bg-emerald-50/40 transition-colors group cursor-pointer"
@@ -320,7 +376,7 @@ export default function DashboardSection() {
 
                       <td className="py-3 px-3">
                         <Link href={`/admin/orders/${orderId}`} className="block">
-                          <span className="font-bold text-gray-900 block truncate group-hover:text-emerald-700 transition" title={booking.customerName || booking.participants?.[0]?.name || "Devotee"}>
+                          <span className="font-bold text-gray-900 line-clamp-2 max-w-[160px] break-words leading-snug group-hover:text-emerald-700 transition" title={booking.customerName || booking.participants?.[0]?.name || "Devotee"}>
                             {booking.customerName || booking.participants?.[0]?.name || booking.name || "Devotee"}
                           </span>
                         </Link>
@@ -328,7 +384,7 @@ export default function DashboardSection() {
 
                       <td className="py-3 px-3">
                         <Link href={`/admin/orders/${orderId}`} className="block">
-                          <span className="font-bold text-gray-800 block truncate group-hover:text-emerald-700 transition" title={serviceTitle}>
+                          <span className="font-bold text-gray-800 line-clamp-2 max-w-[170px] break-words leading-snug group-hover:text-emerald-700 transition" title={serviceTitle}>
                             {serviceTitle}
                           </span>
                         </Link>

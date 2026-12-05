@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
@@ -11,7 +11,7 @@ import {
   CheckCircleIcon,
   EyeIcon,
 } from "@heroicons/react/24/outline";
-import CustomDateRangePicker from "@/components/admin/CustomDateRangePicker";
+import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import MetricGraphCard from "@/features/dashboard/MetricGraphCard";
 import { fetchDashboardMetrics } from "@/features/dashboard/dashboardApi";
 import { DashboardStatsResponse } from "@/features/dashboard/types";
@@ -57,63 +57,70 @@ const getChannelMeta = (sourceName: string) => {
     return {
       label: "Facebook / Meta",
       tag: "Social",
-      bgClass: "bg-blue-50/60 hover:bg-blue-100/60",
+      bgClass: "bg-blue-50/70 hover:bg-blue-100/70",
       borderClass: "border-blue-200/80",
       accentBg: "bg-[#1877f2]",
       badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
-      barColor: "bg-blue-600",
+      barColor: "bg-[#1877f2]",
       hexColor: "#1877f2",
-      iconSvg: (
-        <svg className="w-5 h-5 text-[#1877f2]" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-        </svg>
-      ),
-    };
-  }
-  if (norm.includes("google")) {
-    return {
-      label: "Google Search / Ads",
-      tag: "Search",
-      bgClass: "bg-amber-50/60 hover:bg-amber-100/60",
-      borderClass: "border-amber-200/80",
-      accentBg: "bg-amber-500",
-      badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
-      barColor: "bg-amber-500",
-      hexColor: "#ea4335",
-      iconSvg: (
-        <svg className="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z" />
-        </svg>
-      ),
+      iconSvg: <GlobeAltIcon className="w-5 h-5 text-[#1877f2]" />,
     };
   }
   if (norm.includes("whatsapp")) {
     return {
-      label: "WhatsApp Share",
-      tag: "Messenger",
-      bgClass: "bg-emerald-50/60 hover:bg-emerald-100/60",
-      borderClass: "border-emerald-200/80",
-      accentBg: "bg-[#25d366]",
-      badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
-      barColor: "bg-emerald-500",
-      hexColor: "#25d366",
-      iconSvg: (
-        <svg className="w-5 h-5 text-[#25d366]" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M12.031 0C5.396 0 .029 5.367.029 11.987c0 2.079.529 4.117 1.544 5.934L0 24l6.235-1.574c1.77 1.011 3.779 1.544 5.796 1.544 6.635 0 12.002-5.367 12.002-11.987C24.033 5.367 18.666 0 12.031 0zm0 21.944c-1.815 0-3.58-.485-5.115-1.401l-.367-.218-3.799.96 1.01-3.693-.238-.38a9.88 9.88 0 01-1.517-5.225c0-5.467 4.453-9.92 9.926-9.92 2.651 0 5.143 1.033 7.016 2.907a9.873 9.873 0 012.91 7.013c0 5.467-4.453 9.92-9.926 9.92z" />
-        </svg>
-      ),
+      label: "WhatsApp",
+      tag: "Social",
+      bgClass: "bg-green-50/70 hover:bg-green-100/70",
+      borderClass: "border-green-200/80",
+      accentBg: "bg-[#25D366]",
+      badgeClass: "bg-green-100 text-green-800 border-green-200",
+      barColor: "bg-[#25D366]",
+      hexColor: "#25D366",
+      iconSvg: <GlobeAltIcon className="w-5 h-5 text-green-600" />,
     };
   }
+  if (norm.includes("chatgpt")) {
+    return {
+      label: "ChatGPT",
+      tag: "AI Referral",
+      bgClass: "bg-gray-100/80 hover:bg-gray-200/80",
+      borderClass: "border-gray-300/80",
+      accentBg: "bg-gray-900",
+      badgeClass: "bg-gray-200 text-gray-900 border-gray-300",
+      barColor: "bg-gray-900",
+      hexColor: "#111827",
+      iconSvg: <GlobeAltIcon className="w-5 h-5 text-gray-900" />,
+    };
+  }
+
+  const BRIGHT_PALETTE = [
+    { bgClass: "bg-blue-50/70 hover:bg-blue-100/70", borderClass: "border-blue-200/80", accentBg: "bg-blue-600", badgeClass: "bg-blue-100 text-blue-800 border-blue-200", barColor: "bg-blue-500", hexColor: "#3b82f6", textClass: "text-blue-600" },
+    { bgClass: "bg-rose-50/70 hover:bg-rose-100/70", borderClass: "border-rose-200/80", accentBg: "bg-rose-500", badgeClass: "bg-rose-100 text-rose-800 border-rose-200", barColor: "bg-rose-500", hexColor: "#f43f5e", textClass: "text-rose-600" },
+    { bgClass: "bg-amber-50/70 hover:bg-amber-100/70", borderClass: "border-amber-200/80", accentBg: "bg-amber-500", badgeClass: "bg-amber-100 text-amber-800 border-amber-200", barColor: "bg-amber-500", hexColor: "#f59e0b", textClass: "text-amber-600" },
+    { bgClass: "bg-teal-50/70 hover:bg-teal-100/70", borderClass: "border-teal-200/80", accentBg: "bg-teal-500", badgeClass: "bg-teal-100 text-teal-800 border-teal-200", barColor: "bg-teal-500", hexColor: "#14b8a6", textClass: "text-teal-600" },
+    { bgClass: "bg-purple-50/70 hover:bg-purple-100/70", borderClass: "border-purple-200/80", accentBg: "bg-purple-600", badgeClass: "bg-purple-100 text-purple-800 border-purple-200", barColor: "bg-purple-500", hexColor: "#a855f7", textClass: "text-purple-600" },
+    { bgClass: "bg-orange-50/70 hover:bg-orange-100/70", borderClass: "border-orange-200/80", accentBg: "bg-orange-500", badgeClass: "bg-orange-100 text-orange-800 border-orange-200", barColor: "bg-orange-500", hexColor: "#f97316", textClass: "text-orange-600" },
+    { bgClass: "bg-cyan-50/70 hover:bg-cyan-100/70", borderClass: "border-cyan-200/80", accentBg: "bg-cyan-500", badgeClass: "bg-cyan-100 text-cyan-800 border-cyan-200", barColor: "bg-cyan-500", hexColor: "#06b6d4", textClass: "text-cyan-600" },
+    { bgClass: "bg-fuchsia-50/70 hover:bg-fuchsia-100/70", borderClass: "border-fuchsia-200/80", accentBg: "bg-fuchsia-500", badgeClass: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200", barColor: "bg-fuchsia-500", hexColor: "#d946ef", textClass: "text-fuchsia-600" },
+    { bgClass: "bg-lime-50/70 hover:bg-lime-100/70", borderClass: "border-lime-200/80", accentBg: "bg-lime-600", badgeClass: "bg-lime-100 text-lime-800 border-lime-200", barColor: "bg-lime-500", hexColor: "#84cc16", textClass: "text-lime-600" },
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < norm.length; i++) {
+    hash = (hash * 31 + norm.charCodeAt(i)) >>> 0;
+  }
+  const theme = BRIGHT_PALETTE[hash % BRIGHT_PALETTE.length];
+
   return {
     label: sourceName,
     tag: "Referral",
-    bgClass: "bg-gray-50/70 hover:bg-gray-100/60",
-    borderClass: "border-gray-200",
-    accentBg: "bg-gray-700",
-    badgeClass: "bg-gray-100 text-gray-700 border-gray-200",
-    barColor: "bg-indigo-500",
-    hexColor: "#6366f1",
-    iconSvg: <GlobeAltIcon className="w-5 h-5 text-gray-500" />,
+    bgClass: theme.bgClass,
+    borderClass: theme.borderClass,
+    accentBg: theme.accentBg,
+    badgeClass: theme.badgeClass,
+    barColor: theme.barColor,
+    hexColor: theme.hexColor,
+    iconSvg: <GlobeAltIcon className={`w-5 h-5 ${theme.textClass}`} />,
   };
 };
 
@@ -238,6 +245,10 @@ export default function VisitorsSection() {
       color: "green" as const,
       revenue: 0,
       allTimeRevenue: 0,
+      pujaBookings: 0,
+      pujaRevenue: 0,
+      homaBookings: 0,
+      homaRevenue: 0,
     },
   };
 
@@ -395,10 +406,10 @@ export default function VisitorsSection() {
               const color = lower.includes("direct")
                 ? "#10B981"
                 : lower.includes("facebook")
-                ? "#2563EB"
-                : lower.includes("instagram")
-                ? "#EC4899"
-                : "#6366F1";
+                  ? "#2563EB"
+                  : lower.includes("instagram")
+                    ? "#EC4899"
+                    : "#6366F1";
               return { label: item.source, ratio: item.count / total, color };
             });
           })()}
@@ -534,7 +545,7 @@ export default function VisitorsSection() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 gap-3 max-h-[380px] overflow-y-auto pr-1">
                 {normalizedSources.length > 0 ? (
                   normalizedSources.map((item, idx) => {
                     const totalV = data.filteredVisitors || 1;

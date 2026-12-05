@@ -1,47 +1,80 @@
 "use client";
 
 import React, { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import dynamic from "next/dynamic";
+import { useParams, useSearchParams } from "next/navigation";
 
-// Dynamic Section imports to keep initial bundle fast and scoped
-const DashboardSection = dynamic(() => import("@/components/admin/sections/DashboardSection"), {
-  loading: () => <SectionLoadingSpinner title="Dashboard" />,
-});
-const UsersSection = dynamic(() => import("@/components/admin/sections/UsersSection"), {
-  loading: () => <SectionLoadingSpinner title="Users" />,
-});
-const VisitorsSection = dynamic(() => import("@/components/admin/sections/VisitorsSection"), {
-  loading: () => <SectionLoadingSpinner title="Visitor Analytics" />,
-});
+import DashboardSection from "@/components/admin/sections/DashboardSection";
+import UsersSection from "@/components/admin/sections/UsersSection";
+import VisitorsSection from "@/components/admin/sections/VisitorsSection";
+import OrdersSection from "@/components/admin/sections/OrdersSection";
+import ServiceDispatchSection from "@/components/admin/sections/ServiceDispatchSection";
+import PreOrdersSection from "@/components/admin/sections/PreOrdersSection";
+import PujasSection from "@/components/admin/sections/PujasSection";
+import HomasSection from "@/components/admin/sections/HomasSection";
+import HomeBannersSection from "@/components/admin/sections/HomeBannersSection";
+import PaymentsSection from "@/components/admin/sections/PaymentsSection";
+import PromoCodesSection from "@/components/admin/sections/PromoCodesSection";
+import PromoCodeCreateSection from "@/components/admin/sections/PromoCodeCreateSection";
+import PromoCodeEditSection from "@/components/admin/sections/PromoCodeEditSection";
+import OrderDetailSection from "@/components/admin/sections/OrderDetailSection";
+import UserDetailSection from "@/components/admin/sections/UserDetailSection";
+import FeedbackSection from "@/components/admin/sections/FeedbackSection";
+import CustomerQueriesSection from "@/components/admin/sections/CustomerQueriesSection";
+import NotificationsSection from "@/components/admin/sections/NotificationsSection";
+import ImagesSection from "@/components/admin/sections/ImagesSection";
+import ProfileSection from "@/components/admin/sections/ProfileSection";
+import AdminLoginSection from "@/components/auth/AdminLogin";
+import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
-function SectionLoadingSpinner({ title }: { title: string }) {
-  return (
-    <div className="p-8 flex flex-col items-center justify-center min-h-[350px] space-y-3">
-      <div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-      <span className="text-xs font-bold text-gray-500">Loading {title}...</span>
-    </div>
-  );
-}
+const ADMIN_ROUTES: { path: string; component: React.ComponentType }[] = [
+  { path: "dashboard", component: DashboardSection },
+  { path: "users", component: UsersSection },
+  { path: "visitors", component: VisitorsSection },
+  { path: "orders", component: OrdersSection },
+  { path: "service-dispatch", component: ServiceDispatchSection },
+  { path: "pre-orders", component: PreOrdersSection },
+  { path: "pujas", component: PujasSection },
+  { path: "homas", component: HomasSection },
+  { path: "home-banners", component: HomeBannersSection },
+  { path: "payments", component: PaymentsSection },
+  { path: "promo-codes", component: PromoCodesSection },
+  { path: "promo-codes/create", component: PromoCodeCreateSection },
+  { path: "feedback", component: FeedbackSection },
+  { path: "customer-queries", component: CustomerQueriesSection },
+  { path: "notifications", component: NotificationsSection },
+  { path: "images", component: ImagesSection },
+  { path: "profile", component: ProfileSection },
+  { path: "login", component: AdminLoginSection },
+];
 
 function AdminPageContent() {
   const searchParams = useSearchParams();
-  const tab = searchParams.get("tab") || "dashboard";
+  const params = useParams();
+  const slugParam = params?.slug;
+  const slugPath = Array.isArray(slugParam) ? slugParam.join("/") : slugParam;
+  const tab = slugPath || searchParams.get("tab") || "dashboard";
 
-  switch (tab) {
-    case "users":
-      return <UsersSection />;
-    case "visitors":
-      return <VisitorsSection />;
-    case "dashboard":
-    default:
-      return <DashboardSection />;
+  if (/^orders\/[^/]+$/.test(tab)) {
+    const id = tab.split("/")[1];
+    return <OrderDetailSection params={Promise.resolve({ id })} />;
   }
+  if (/^users\/[^/]+$/.test(tab)) {
+    const id = tab.split("/")[1];
+    return <UserDetailSection params={Promise.resolve({ id })} />;
+  }
+  if (/^promo-codes\/[^/]+\/edit$/.test(tab)) {
+    const id = tab.split("/")[1];
+    return <PromoCodeEditSection params={Promise.resolve({ id })} />;
+  }
+
+  const matchedRoute = ADMIN_ROUTES.find((r) => r.path === tab) || ADMIN_ROUTES[0];
+  const ActiveComponent = matchedRoute.component;
+  return <ActiveComponent />;
 }
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<SectionLoadingSpinner title="Admin Control Center" />}>
+    <Suspense fallback={<AdminSkeleton variant="table" />}>
       <AdminPageContent />
     </Suspense>
   );

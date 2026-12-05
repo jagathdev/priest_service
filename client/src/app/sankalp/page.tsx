@@ -640,7 +640,7 @@ function SankalpContent() {
             const verifyData = await verifyRes.json();
             const utmQuery = buildUtmQueryString();
             if (verifyData.success) {
-              router.push(`/payment/success?razorpayOrderId=${encodeURIComponent(targetOrderId)}${utmQuery}`);
+              router.push(`/payment?razorpayOrderId=${encodeURIComponent(targetOrderId)}${utmQuery}`);
             } else {
               setError(verifyData?.message || "Payment was not successful. Please retry.");
               setIsProcessing(false);
@@ -650,7 +650,7 @@ function SankalpContent() {
           } catch (err: any) {
             console.error("Payment verification caught error, redirecting to status page:", err);
             const utmQuery = buildUtmQueryString();
-            router.push(`/payment/success?razorpayOrderId=${encodeURIComponent(targetOrderId)}${utmQuery}`);
+            router.push(`/payment?razorpayOrderId=${encodeURIComponent(targetOrderId)}${utmQuery}`);
           }
         },
 

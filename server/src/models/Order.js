@@ -38,6 +38,14 @@ const orderSchema = new mongoose.Schema(
             type: String,
             unique: true
         },
+        isManual: {
+            type: Boolean,
+            default: false,
+        },
+        source: {
+            type: String,
+            default: "online",
+        },
         pooja: {
             type: String,
             trim: true,

@@ -7,7 +7,7 @@ import { Providers } from "./Providers";
 import { cookies } from "next/headers";
 import Script from "next/script";
 import { Suspense } from "react";
-import UtmTracker from "@/components/UtmTracker";
+import UtmTracker from "@/components/admin/common/UtmTracker";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -121,7 +121,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
         <Script
           id="meta-robots-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               if (window.location.search && window.location.search.length > 1) {
@@ -138,12 +138,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Script
           id="jquery-cdn"
           src="https://code.jquery.com/jquery-3.7.1.min.js"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
 
         <Script
           id="gtm-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               (function (w, d, s, l, i) {
@@ -164,7 +164,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
         <Script
           id="cookie-analytics-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               function getCookie(name) {
@@ -188,7 +188,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
         <Script
           id="suppress-chat-widget-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               (function() {

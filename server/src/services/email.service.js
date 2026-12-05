@@ -72,8 +72,8 @@ export const generateOrderEmailHtml = (order) => {
   const customerName = order.customerName || "Devotee";
   const whatsappNumber = order.whatsappNumber || order.mobileNumber || "Not Provided";
   const totalAmount = Number(order.pricing?.total || order.amount || 0).toLocaleString("en-IN");
-  const transactionId = order.paymentDetails?.transactionId;
-  const paymentMethod = order.paymentDetails?.paymentMethod;
+  const transactionId = order.paymentDetails?.transactionId || order.transactionId || order.paymentId;
+  const paymentMethod = order.paymentDetails?.paymentMethod || order.paymentMethod;
   const promo = order.promo || null;
   const wish = order.wish || null;
 
@@ -116,10 +116,18 @@ export const generateOrderEmailHtml = (order) => {
       const gotraDisplay = rawGotra ? rawGotra : "Gotra not mentioned";
 
       const devoteeName = (p.name || (idx === 0 ? customerName : "") || `Devotee ${idx + 1}`).trim();
+      const isTarpanamOrder = Boolean(
+        order.isTarpanam ||
+        String(order.serviceName || "").toLowerCase().includes("tharpanam") ||
+        String(order.serviceName || "").toLowerCase().includes("tarpanam")
+      );
+      const roleLabel = isTarpanamOrder
+        ? (p.isAncestor || p.role === "ancestor" ? " (Ancestor)" : " (Devotee)")
+        : "";
 
       return `
       <tr style="border-bottom: 1px solid #f1e6d4;">
-        <td style="padding: 10px 12px; font-weight: 700; color: #1a1a1a;">${idx + 1}. ${devoteeName}</td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #1a1a1a;">${idx + 1}. ${devoteeName}${roleLabel}</td>
         <td style="padding: 10px 12px; color: ${gotraDisplay === "Gotra not mentioned" ? "#9ca3af" : "#78350f"}; font-weight: 600;">${gotraDisplay}</td>
       </tr>`;
     })
@@ -319,7 +327,8 @@ export const sendOrderConfirmationEmail = async (order) => {
     const fromAddress = process.env.EMAIL_FROM || process.env.SMTP_USER || "orders@priestservices.astroved.com";
     const orderNumber = order.orderNumber || `PS-${order._id}`;
     const serviceName = order.itemName || order.pooja || "Sacred Ritual";
-    const subject = `🕉️ New Order Confirmed: ${serviceName} [${orderNumber}] - ₹${Number(order.pricing?.total || 0).toLocaleString("en-IN")}`;
+    const isManual = Boolean(order.isManual || order.source === "manual" || order.utmSource === "Manual Order");
+    const subject = `${isManual ? "📝 [Manual Order] " : "🕉️ New Order Confirmed: "}${serviceName} [${orderNumber}] - ₹${Number(order.pricing?.total || 0).toLocaleString("en-IN")}`;
     const html = generateOrderEmailHtml(order);
 
     console.log(`[email.service] 📧 Initiating order confirmation email for Order #${orderNumber} (${serviceName}). Recipients: ${emailList.join(", ")}`);
