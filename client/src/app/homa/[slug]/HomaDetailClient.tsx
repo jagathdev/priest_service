@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -1074,8 +1074,28 @@ export default function PujaDetailClient({
                 {homa.title}
               </h1>
 
+              {/* Dynamic Highlight Tags */}
+              {(() => {
+                const raw = (homa as any).highlightTags;
+                const tags: string[] = (Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : [])
+                  .flatMap((s) => String(s).split(","))
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                if (tags.length === 0) return null;
+                return (
+                  <div className="flex flex-wrap items-center justify-center xl:justify-start gap-x-2 gap-y-0.5 text-xs sm:text-sm font-semibold text-emerald-700 mb-1">
+                    {tags.map((tag, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && <span className="text-stone-300">|</span>}
+                        <span>{tag}</span>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                );
+              })()}
+
               {/* Subtitle / Description with Read More / Read Less option */}
-              <div className="mb-2.5 text-center xl:text-left">
+              <div className="mb-1.5 text-center xl:text-left">
                 <p className="text-stone-600 text-xs sm:text-[13px] font-medium leading-relaxed transition-all inline">
                   {descriptionText && descriptionText.length > 130 && !isDescExpanded
                     ? `${descriptionText.slice(0, 130).trim()}...`

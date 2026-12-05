@@ -18,6 +18,9 @@ interface PujaCountdownCardProps {
   showTimer?: boolean;
   title?: string;
   badgeLabel?: string;
+  conductedCount?: string;
+  ratingValue?: number;
+  reviewsCount?: string;
   devoteesCount?: number | string;
   className?: string;
 }
@@ -164,6 +167,9 @@ export default function PujaCountdownCard({
   eventDateTime,
   showTimer = true,
   devoteesCount = 150,
+  conductedCount = "10K+",
+  ratingValue = 4.9,
+  reviewsCount = "20K+",
   className = "",
 }: PujaCountdownCardProps) {
   const isClient = useIsClient();
@@ -227,7 +233,7 @@ export default function PujaCountdownCard({
         <div className="w-full h-[1px] bg-[#ECD9C3]/70" />
 
         {/* Row 2: Temple Venue & Location Full Width (Framed Bottom Band) */}
-        <div className="flex items-center gap-2.5 bg-white/90 border border-[#EADBCC]/80 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-1.5 shadow-2xs">
+        <div className="flex items-center gap-2 bg-white/90 border border-[#EADBCC]/80 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1 shadow-2xs">
           <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-md sm:rounded-lg bg-gradient-to-br from-[#E65100]/10 to-[#F97316]/15 text-[#C2410C] flex items-center justify-center shrink-0 border border-[#F5D8B3]">
             <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.2} />
           </div>
@@ -246,7 +252,7 @@ export default function PujaCountdownCard({
 
       {/* ── 2. Unified Muhurat Countdown Banner (Enlarged Timer & Left-Aligned Devotees) ── */}
       {canShowTimer && (
-        <div className="mt-1.5 sm:mt-2 w-full rounded-2xl bg-gradient-to-r from-[#FFFBF7] via-[#FFF5EA] to-[#FFFBF7] border border-[#F0D8BE] p-2.5 sm:p-2 shadow-2xs flex flex-col sm:flex-row items-center gap-2.5 sm:gap-0">
+        <div className="mt-1 sm:mt-1.5 w-full rounded-2xl bg-gradient-to-r from-[#FFFBF7] via-[#FFF5EA] to-[#FFFBF7] border border-[#F0D8BE] p-2 sm:p-1.5 shadow-2xs flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
           {/* Left Side: Flame Icon + Live Countdown Chips with Enlarged Digits */}
           <div className="w-full sm:w-[58%] flex items-center gap-2 sm:gap-3 pr-0 sm:pr-3 min-w-0 justify-center sm:justify-start">
             {/* Glowing Terracotta Icon Badge */}
@@ -293,7 +299,7 @@ export default function PujaCountdownCard({
             </div>
           </div>
 
-          {/* Right Side: Devotees Booking Count (Left-aligned right beside the vertical divider) */}
+          {/* Right Side: Devotees Booking Count */}
           <div className="w-full sm:w-[42%] text-center sm:text-left border-t sm:border-t-0 sm:border-l border-[#EADBCC] pt-2 sm:pt-0 pl-0 sm:pl-3.5 md:pl-4 mt-0 shrink-0">
             <div className="font-black text-[#8B2516] text-sm sm:text-[15px] md:text-base leading-tight flex items-center justify-center sm:justify-start gap-1">
               <span className="text-[#C2410C] font-extrabold">{devoteesCount}+</span>
@@ -305,6 +311,49 @@ export default function PujaCountdownCard({
           </div>
         </div>
       )}
+
+      {/* Devotee Avatars + Conducted Count + Ratings Strip */}
+      <div className="mt-1 pt-1 border-t border-[#ECD9C3]/70 flex items-center justify-between gap-4 pr-2 sm:pr-6">
+        <div className="flex items-center gap-2">
+          <div className="flex -space-x-2 shrink-0">
+            {[
+              "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=faces",
+              "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=faces",
+              "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&crop=faces",
+              "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=80&h=80&fit=crop&crop=faces",
+              "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=80&h=80&fit=crop&crop=faces",
+            ].map((src, idx) => (
+              <img
+                key={idx}
+                src={src}
+                alt={`Devotee ${idx + 1}`}
+                className="w-6 h-6 rounded-full object-cover ring-2 ring-white shadow-xs"
+              />
+            ))}
+          </div>
+          <div className="text-left">
+            <div className="text-sm font-black text-[#EA580C] leading-none">
+              {(typeof conductedCount === "string" && conductedCount) || "10K+"}
+            </div>
+            <div className="text-[11px] text-stone-500 font-medium leading-tight mt-0.5">
+              pujas conducted
+            </div>
+          </div>
+        </div>
+
+        <div className="text-center shrink-0">
+          <div className="text-[11px] sm:text-xs text-stone-600 font-semibold leading-none">Ratings</div>
+          <div className="flex items-center gap-1.5 mt-1 border-b-2 border-dotted border-emerald-500 pb-0.5">
+            <span className="text-amber-400 text-sm sm:text-base leading-none">★</span>
+            <span className="text-sm sm:text-base font-black text-emerald-700 leading-none">
+              {ratingValue ?? 4.9}
+            </span>
+            <span className="text-xs sm:text-sm font-bold text-stone-700 leading-none">
+              ({reviewsCount || "20K+"})
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

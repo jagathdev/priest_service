@@ -69,19 +69,39 @@ export default function HeroDetails({
       </div>
 
       {/* Main Title */}
-      <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-extrabold text-gray-900 leading-tight mb-3">
+      <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-extrabold text-gray-900 leading-tight mb-2">
         {service.title}
       </h1>
 
+      {/* Dynamic Highlight Tags */}
+      {(() => {
+        const raw = (service as any).highlightTags;
+        const tags: string[] = (Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : [])
+          .flatMap((s) => String(s).split(","))
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (tags.length === 0) return null;
+        return (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm font-semibold text-emerald-700 mb-2.5">
+            {tags.map((tag, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && <span className="text-stone-300">|</span>}
+                <span>{tag}</span>
+              </React.Fragment>
+            ))}
+          </div>
+        );
+      })()}
+
       {/* Description Snippet */}
       {service.description && (
-        <p className="text-stone-600 text-sm sm:text-[15px] leading-relaxed mb-4">
+        <p className="text-stone-600 text-sm sm:text-[15px] leading-snug mb-3">
           {service.description}
         </p>
       )}
 
       {/* Date, Time & Venue Card */}
-      <div className="bg-gradient-to-b from-[#FFFDF9] to-[#FFF9F0] border border-[#ECD9C3] rounded-2xl p-3 shadow-xs space-y-2 mb-5">
+      <div className="bg-gradient-to-b from-[#FFFDF9] to-[#FFF9F0] border border-[#ECD9C3] rounded-2xl p-2.5 shadow-xs space-y-1.5 mb-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {service.date && (
             <div className="flex items-center gap-2 bg-white/95 border border-[#E8D5B5] rounded-xl px-2.5 py-1.5 shadow-2xs">
@@ -137,11 +157,10 @@ export default function HeroDetails({
                   key={pkg.id}
                   type="button"
                   onClick={() => onSelectPackage(pkg.id)}
-                  className={`p-3 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between cursor-pointer ${
-                    isSelected
+                  className={`p-3 rounded-2xl border-2 text-left transition-all relative flex flex-col justify-between cursor-pointer ${isSelected
                       ? "border-[#00B05F] bg-[#F1FBF5] shadow-xs"
                       : "border-stone-200/90 bg-white hover:border-stone-300"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-1.5 mb-1.5">
                     <span className="font-extrabold text-xs sm:text-sm text-stone-900 leading-snug">

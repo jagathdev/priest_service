@@ -97,6 +97,34 @@ export default function AdminHomasPage() {
       placeholder: "Book Now / Participate",
       section: "Basic & Header Info",
     },
+    {
+      name: "highlightTags",
+      label: "Highlight Tags (comma separated)",
+      type: "array",
+      placeholder: "Shani Dosha, Sade Sati, Career and financial growth",
+      section: "Basic & Header Info",
+    },
+    {
+      name: "conductedCount",
+      label: "Homas Conducted Count",
+      type: "text",
+      placeholder: "10K+",
+      section: "Basic & Header Info",
+    },
+    {
+      name: "ratingValue",
+      label: "Rating (e.g. 4.9)",
+      type: "number",
+      placeholder: "4.9",
+      section: "Basic & Header Info",
+    },
+    {
+      name: "reviewsCount",
+      label: "Reviews Count (e.g. 20K+)",
+      type: "text",
+      placeholder: "20K+",
+      section: "Basic & Header Info",
+    },
 
     // ── 2. Media & Banners ──
     {
