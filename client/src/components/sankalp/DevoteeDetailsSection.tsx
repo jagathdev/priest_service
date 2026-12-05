@@ -174,7 +174,7 @@ export default function DevoteeDetailsSection({
             disabled={formData.dontKnowGotra}
             value={formData.dontKnowGotra ? "" : formData.gotra}
             onChange={(e) => {
-              const newGotra = e.target.value;
+              const newGotra = e.target.value.replace(/[^a-zA-Z\s.\-]/g, "");
               setFormData({
                 ...formData,
                 gotra: newGotra,

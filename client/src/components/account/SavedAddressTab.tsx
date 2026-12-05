@@ -451,11 +451,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                     key={type}
                     type="button"
                     onClick={() => setAddressFormData((prev) => ({ ...prev, type }))}
-                    className={`px-5 py-2 rounded-full text-sm font-bold border transition cursor-pointer ${
-                      addressFormData.type === type
-                        ? "bg-primary text-white border-primary"
-                        : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                    }`}
+                    className={`px-5 py-2 rounded-full text-sm font-bold border transition cursor-pointer ${addressFormData.type === type
+                      ? "bg-primary text-white border-primary"
+                      : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                      }`}
                   >
                     {type}
                   </button>
@@ -478,11 +477,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                         setAddressErrors((prev) => ({ ...prev, fullName: "" }));
                       }
                     }}
-                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                      addressErrors.fullName
-                        ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                        : "border-gray-250 focus:border-primary"
-                    }`}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.fullName
+                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                      : "border-gray-250 focus:border-primary"
+                      }`}
                   />
                   {addressErrors.fullName && (
                     <p className="text-red-500 text-xs mt-1 font-medium">{addressErrors.fullName}</p>
@@ -507,11 +505,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                         setAddressErrors((prev) => ({ ...prev, phone: "" }));
                       }
                     }}
-                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                      addressErrors.phone
-                        ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                        : "border-gray-250 focus:border-primary"
-                    }`}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.phone
+                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                      : "border-gray-250 focus:border-primary"
+                      }`}
                   />
                   {addressErrors.phone && (
                     <p className="text-red-500 text-xs mt-1 font-medium">{addressErrors.phone}</p>
@@ -533,11 +530,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                       setAddressErrors((prev) => ({ ...prev, address: "" }));
                     }
                   }}
-                  className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                    addressErrors.address
-                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                      : "border-gray-250 focus:border-primary"
-                  }`}
+                  className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.address
+                    ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                    : "border-gray-250 focus:border-primary"
+                    }`}
                 />
                 {addressErrors.address && (
                   <p className="text-red-500 text-xs mt-1 font-medium">{addressErrors.address}</p>
@@ -578,11 +574,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                     onFocus={() => {
                       if (citySuggestions.length > 0) setShowCitySuggestions(true);
                     }}
-                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                      addressErrors.city
-                        ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                        : "border-gray-250 focus:border-primary"
-                    }`}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.city
+                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                      : "border-gray-250 focus:border-primary"
+                      }`}
                   />
                   {isLoadingCities && (
                     <div className="absolute right-3 top-[38px] text-[11px] text-stone-400 font-medium animate-pulse">
@@ -631,6 +626,7 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                     type="text"
                     placeholder="State"
                     value={addressFormData.state}
+                    disabled
                     onChange={(e) => {
                       const val = e.target.value.replace(/[^a-zA-Z\s]/g, "");
                       setAddressFormData((p) => ({ ...p, state: val }));
@@ -638,11 +634,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                         setAddressErrors((prev) => ({ ...prev, state: "" }));
                       }
                     }}
-                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                      addressErrors.state
-                        ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                        : "border-gray-250 focus:border-primary"
-                    }`}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.state
+                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                      : "border-gray-250 focus:border-primary"
+                      }`}
                   />
                   {addressErrors.state && (
                     <p className="text-red-500 text-xs mt-1 font-medium">{addressErrors.state}</p>
@@ -667,11 +662,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                         setAddressErrors((prev) => ({ ...prev, pincode: "" }));
                       }
                     }}
-                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                      addressErrors.pincode
-                        ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                        : "border-gray-250 focus:border-primary"
-                    }`}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.pincode
+                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                      : "border-gray-250 focus:border-primary"
+                      }`}
                   />
                   {addressErrors.pincode && (
                     <p className="text-red-500 text-xs mt-1 font-medium">{addressErrors.pincode}</p>
@@ -684,6 +678,7 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                   <input
                     type="text"
                     placeholder="India"
+                    disabled
                     value={addressFormData.country}
                     onChange={(e) => {
                       const val = e.target.value.replace(/[^a-zA-Z\s]/g, "");
@@ -692,11 +687,10 @@ export default function SavedAddressTab({ loadingAddresses }: SavedAddressTabPro
                         setAddressErrors((prev) => ({ ...prev, country: "" }));
                       }
                     }}
-                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${
-                      addressErrors.country
-                        ? "border-red-500 focus:border-red-500 bg-red-50/20"
-                        : "border-gray-250 focus:border-primary"
-                    }`}
+                    className={`w-full border rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none transition ${addressErrors.country
+                      ? "border-red-500 focus:border-red-500 bg-red-50/20"
+                      : "border-gray-250 focus:border-primary"
+                      }`}
                   />
                   {addressErrors.country && (
                     <p className="text-red-500 text-xs mt-1 font-medium">{addressErrors.country}</p>
