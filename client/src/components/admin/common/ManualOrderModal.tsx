@@ -37,6 +37,7 @@ interface ManualOrderModalProps {
   onClose: () => void;
   onSuccess: () => void;
   showToast: (message: string, type?: "success" | "error") => void;
+  editOrder?: any;
 }
 
 const DEFAULT_PARTICIPANTS: ParticipantRow[] = [
@@ -51,6 +52,7 @@ export default function ManualOrderModal({
   onClose,
   onSuccess,
   showToast,
+  editOrder,
 }: ManualOrderModalProps) {
   const [saving, setSaving] = useState(false);
   const [pujasList, setPujasList] = useState<ServiceItem[]>([]);
@@ -76,6 +78,39 @@ export default function ManualOrderModal({
     participants: DEFAULT_PARTICIPANTS.map((p) => ({ ...p })),
     ancestors: [{ name: "", gotra: "" }],
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (editOrder) {
+      setManualAmountOverride(true);
+      const rawParticipants = Array.isArray(editOrder.participants) ? editOrder.participants : [];
+      const nonAncestors = rawParticipants.filter((p: any) => !p.isAncestor && p.role !== "ancestor");
+      const ancestorList = rawParticipants.filter((p: any) => p.isAncestor || p.role === "ancestor");
+      setForm({
+        customerName: editOrder.customerName || editOrder.customer?.name || "",
+        whatsappNumber: (editOrder.whatsappNumber || editOrder.mobileNumber || editOrder.customer?.mobileNumber || "").replace(/\D/g, "").slice(-10),
+        email: editOrder.customer?.email || "",
+        serviceType: /hom/i.test(editOrder.serviceType || "") ? "Homa" : "Pooja",
+        serviceId: editOrder.serviceId || "",
+        itemName: editOrder.itemName || editOrder.pooja || "",
+        packageName: editOrder.packageName || "",
+        amount: String(editOrder.pricing?.total ?? editOrder.amount ?? ""),
+        gotra: editOrder.gotra || "",
+        prayerWishes: editOrder.wish || editOrder.prayerWishes || "",
+        scheduledDate: editOrder.scheduledDate ? new Date(editOrder.scheduledDate).toISOString().split("T")[0] : "",
+        paymentStatus: editOrder.paymentStatus || "paid",
+        paymentMethod: editOrder.paymentMethod || editOrder.paymentDetails?.paymentMethod || "cash",
+        transactionId: editOrder.transactionId || editOrder.paymentId || editOrder.paymentDetails?.transactionId || "",
+        orderStatus: editOrder.orderStatus || "confirmed",
+        participants: nonAncestors.length > 0
+          ? nonAncestors.map((p: any) => ({ name: p.name || "", gotra: p.gotra || "" }))
+          : DEFAULT_PARTICIPANTS.map((p) => ({ ...p })),
+        ancestors: ancestorList.length > 0
+          ? ancestorList.map((a: any) => ({ name: a.name || "", gotra: a.gotra || "" }))
+          : [{ name: "", gotra: "" }],
+      });
+    }
+  }, [isOpen, editOrder]);
 
   useEffect(() => {
     if (!isOpen || (pujasList.length > 0 && homasList.length > 0)) return;
@@ -104,8 +139,46 @@ export default function ManualOrderModal({
 
   // Dynamic pricing calculation matching user /sankalp flow
   useEffect(() => {
+    if (!isOpen) return;
+    if (editOrder) {
+      setManualAmountOverride(true);
+      const rawParticipants = Array.isArray(editOrder.participants) ? editOrder.participants : [];
+      const nonAncestors = rawParticipants.filter((p: any) => !p.isAncestor && p.role !== "ancestor");
+      const ancestorList = rawParticipants.filter((p: any) => p.isAncestor || p.role === "ancestor");
+      setForm({
+        customerName: editOrder.customerName || editOrder.customer?.name || "",
+        whatsappNumber: (editOrder.whatsappNumber || editOrder.mobileNumber || editOrder.customer?.mobileNumber || "").replace(/\D/g, "").slice(-10),
+        email: editOrder.customer?.email || "",
+        serviceType: /hom/i.test(editOrder.serviceType || "") ? "Homa" : "Pooja",
+        serviceId: editOrder.serviceId || "",
+        itemName: editOrder.itemName || editOrder.pooja || "",
+        packageName: editOrder.packageName || "",
+        amount: String(editOrder.pricing?.total ?? editOrder.amount ?? ""),
+        gotra: editOrder.gotra || "",
+        prayerWishes: editOrder.wish || editOrder.prayerWishes || "",
+        scheduledDate: editOrder.scheduledDate ? new Date(editOrder.scheduledDate).toISOString().split("T")[0] : "",
+        paymentStatus: editOrder.paymentStatus || "paid",
+        paymentMethod: editOrder.paymentMethod || editOrder.paymentDetails?.paymentMethod || "cash",
+        transactionId: editOrder.transactionId || editOrder.paymentId || editOrder.paymentDetails?.transactionId || "",
+        orderStatus: editOrder.orderStatus || "confirmed",
+        participants: nonAncestors.length > 0
+          ? nonAncestors.map((p: any) => ({ name: p.name || "", gotra: p.gotra || "" }))
+          : DEFAULT_PARTICIPANTS.map((p) => ({ ...p })),
+        ancestors: ancestorList.length > 0
+          ? ancestorList.map((a: any) => ({ name: a.name || "", gotra: a.gotra || "" }))
+          : [{ name: "", gotra: "" }],
+      });
+    }
+  }, [isOpen, editOrder]);
+
+  useEffect(() => {
     if (manualAmountOverride || !selectedService) return;
-    const basePrice = selectedPkg
+    const isEditingSameService = Boolean(
+      editOrder && form.itemName === (editOrder.itemName || editOrder.pooja || "")
+    );
+    const basePrice = isEditingSameService
+      ? Number(editOrder.pricing?.total ?? editOrder.amount ?? 0)
+      : selectedPkg
       ? Number(selectedPkg.priceINR ?? selectedPkg.discountedPrice ?? selectedPkg.price ?? 0)
       : Number(selectedService.priceINR ?? selectedService.price ?? 0);
 
@@ -183,21 +256,25 @@ export default function ManualOrderModal({
           : []),
       ];
 
-      const res = await fetch(`${baseUrl}/api/admin/orders/manual`, {
-        method: "POST",
+      const url = editOrder
+        ? `${baseUrl}/api/admin/orders/${editOrder._id}`
+        : `${baseUrl}/api/admin/orders/manual`;
+      const res = await fetch(url, {
+        method: editOrder ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           ...form,
+          wish: form.prayerWishes,
           amount: Number(form.amount),
           participants: combinedParticipants,
         }),
       });
       const result = await res.json();
       if (!res.ok || !result.success) {
-        throw new Error(result.message || "Failed to create manual order");
+        throw new Error(result.message || (editOrder ? "Failed to update order" : "Failed to create manual order"));
       }
-      showToast("Manual order created successfully!", "success");
+      showToast(editOrder ? "Order updated successfully!" : "Manual order created successfully!", "success");
       resetForm();
       onSuccess();
       onClose();
@@ -215,8 +292,8 @@ export default function ManualOrderModal({
       <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/60 shrink-0">
           <div>
-            <h2 className="text-base font-black text-gray-900">Create Manual Order</h2>
-            <p className="text-xs text-gray-500">Add an offline/phone booking directly to the orders list.</p>
+            <h2 className="text-base font-black text-gray-900">{editOrder ? "Edit Order Details" : "Create Manual Order"}</h2>
+            <p className="text-xs text-gray-500">{editOrder ? "Update devotee, payment, or sankalpam details." : "Add an offline/phone booking directly to the orders list."}</p>
           </div>
           <button
             type="button"
@@ -401,12 +478,13 @@ export default function ManualOrderModal({
               <label className="block text-xs font-bold text-gray-700">Participants (Optional)</label>
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setManualAmountOverride(false);
                   setForm({
                     ...form,
                     participants: [...form.participants, { name: "", gotra: "" }],
-                  })
-                }
+                  });
+                }}
                 className="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
               >
                 + Add Participant
@@ -441,6 +519,7 @@ export default function ManualOrderModal({
                     <button
                       type="button"
                       onClick={() => {
+                        setManualAmountOverride(false);
                         const updated = form.participants.filter((_, i) => i !== idx);
                         setForm({ ...form, participants: updated });
                       }}
@@ -460,12 +539,13 @@ export default function ManualOrderModal({
                 <label className="block text-xs font-bold text-gray-700">Ancestors (Optional)</label>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    setManualAmountOverride(false);
                     setForm({
                       ...form,
                       ancestors: [...form.ancestors, { name: "", gotra: "" }],
-                    })
-                  }
+                    });
+                  }}
                   className="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 cursor-pointer"
                 >
                   + Add Ancestor
@@ -500,6 +580,7 @@ export default function ManualOrderModal({
                       <button
                         type="button"
                         onClick={() => {
+                          setManualAmountOverride(false);
                           const updated = form.ancestors.filter((_, i) => i !== idx);
                           setForm({ ...form, ancestors: updated });
                         }}
@@ -541,7 +622,7 @@ export default function ManualOrderModal({
             disabled={saving}
             className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold shadow-sm transition cursor-pointer"
           >
-            {saving ? "Creating..." : "Create Order"}
+            {saving ? (editOrder ? "Saving..." : "Creating...") : (editOrder ? "Save Changes" : "Create Order")}
           </button>
         </div>
       </div>

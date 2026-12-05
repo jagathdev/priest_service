@@ -268,19 +268,19 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
         {/* Login Breakdown Badges for Login Users */}
         {(data.newLoginsCount !== undefined || data.repeatLoginsCount !== undefined) && (
           <div className="flex items-center gap-2">
-            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
-              <span className="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider block">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+              <span className="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider block">
                 New Logins
               </span>
-              <div className="text-base sm:text-lg font-black text-indigo-900 tracking-tight leading-tight mt-0.5 font-mono">
+              <div className="text-base sm:text-lg font-black text-emerald-900 tracking-tight leading-tight mt-0.5 font-mono">
                 {(data.newLoginsCount ?? 0).toLocaleString("en-IN")}
               </div>
             </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
-              <span className="text-[10px] font-extrabold text-purple-700 uppercase tracking-wider block">
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2 text-center shadow-2xs">
+              <span className="text-[10px] font-extrabold text-amber-700 uppercase tracking-wider block">
                 Repeat Logins
               </span>
-              <div className="text-base sm:text-lg font-black text-purple-900 tracking-tight leading-tight mt-0.5 font-mono">
+              <div className="text-base sm:text-lg font-black text-amber-900 tracking-tight leading-tight mt-0.5 font-mono">
                 {(data.repeatLoginsCount ?? 0).toLocaleString("en-IN")}
               </div>
             </div>
@@ -355,12 +355,25 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
             const pujaCnt = Number((pt as any).pujaCount || 0);
             const homaCnt = Number((pt as any).homaCount || 0);
             const hasServiceSplit = ((pt as any).pujaCount !== undefined || (pt as any).homaCount !== undefined) && pt.count > 0;
+            const newCnt = Number((pt as any).newLoginsCount ?? (pt as any).newCount ?? 0);
+            const repeatCnt = Number((pt as any).repeatLoginsCount ?? (pt as any).repeatCount ?? 0);
+            const hasLoginSplit =
+              ((pt as any).newLoginsCount !== undefined ||
+                (pt as any).repeatLoginsCount !== undefined ||
+                (pt as any).newCount !== undefined ||
+                (pt as any).repeatCount !== undefined) &&
+              pt.count > 0;
             const barSegments = hasServiceSplit
               ? [
                 { label: "Pujas", ratio: pujaCnt / Math.max(1, pt.count), color: "#14b8a6" },
                 { label: "Homas", ratio: homaCnt / Math.max(1, pt.count), color: "#6366f1" },
               ].filter((s) => s.ratio > 0)
-              : channelShares;
+              : hasLoginSplit
+                ? [
+                  { label: "New Logins", ratio: newCnt / Math.max(1, pt.count), color: "#10b981" },
+                  { label: "Repeat Logins", ratio: repeatCnt / Math.max(1, pt.count), color: "#f59e0b" },
+                ].filter((s) => s.ratio > 0)
+                : channelShares;
             const hasShares = barSegments && barSegments.length > 0 && pt.count > 0;
             const clipId = `bar-clip-${data.prefix}-${idx}`;
             let currentY = barY + pt.barHeight;
@@ -422,7 +435,7 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
                     textAnchor="middle"
                     className="text-[10.5px] font-semibold fill-gray-400"
                   >
-                    {pt.label}
+                    {pt.label || (pt.date ? new Date(pt.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "")}
                   </text>
                 )}
 
@@ -486,7 +499,7 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
 
             {/* Date Tag */}
             <span className="text-gray-500 font-semibold tracking-tight">
-              {points[hoveredIndex].label}
+              {points[hoveredIndex].label || (points[hoveredIndex].date ? new Date(points[hoveredIndex].date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "")}
             </span>
 
             {/* Subtle separator */}
@@ -503,16 +516,22 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
                 </span>
               </div>
             )}
+            {((points[hoveredIndex] as any).newLoginsCount !== undefined ||
+              (points[hoveredIndex] as any).repeatLoginsCount !== undefined ||
+              (points[hoveredIndex] as any).newCount !== undefined ||
+              (points[hoveredIndex] as any).repeatCount !== undefined) && (
+                <div className="flex items-center gap-2 text-[11px] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    {(points[hoveredIndex] as any).newLoginsCount ?? (points[hoveredIndex] as any).newCount ?? 0} New
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                    {(points[hoveredIndex] as any).repeatLoginsCount ?? (points[hoveredIndex] as any).repeatCount ?? 0} Repeat
+                  </span>
+                </div>
+              )}
 
-            {/* Metric Count with Card's Theme Accent */}
-            <span className={`text-base font-black ${colors.tooltipCountColor} tracking-tight leading-none`}>
-              {points[hoveredIndex].count.toLocaleString("en-IN")}
-            </span>
-
-            {/* Metric Badge */}
-            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${colors.tooltipBadgeBg}`}>
-              {data.title}
-            </span>
           </div>
         )}
       </div>

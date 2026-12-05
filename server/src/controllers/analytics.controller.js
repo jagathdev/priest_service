@@ -428,10 +428,24 @@ export const getVisitorStats = async (req, res) => {
         $group: {
           _id: { $dateToString: { format: "%Y-%m-%d", timezone: "Asia/Kolkata", date: "$lastLoginAt" } },
           count: { $sum: 1 },
+          newLoginsCount: {
+            $sum: { $cond: [{ $lte: [{ $ifNull: ["$loginCount", 1] }, 1] }, 1, 0] },
+          },
+          repeatLoginsCount: {
+            $sum: { $cond: [{ $gt: [{ $ifNull: ["$loginCount", 1] }, 1] }, 1, 0] },
+          },
         }
       }
     ]);
-    const loginTrend = mapTrendToDates(loginTrendRaw, continuousDates);
+    const loginTrend = continuousDates.map((dateStr) => {
+      const found = loginTrendRaw.find((r) => r._id === dateStr);
+      return {
+        date: dateStr,
+        count: found ? found.count : 0,
+        newLoginsCount: found ? found.newLoginsCount : 0,
+        repeatLoginsCount: found ? found.repeatLoginsCount : 0,
+      };
+    });
 
     const formatSourceName = (src) => {
       if (!src || !src.trim() || src.trim().toLowerCase() === "direct") return "Direct";

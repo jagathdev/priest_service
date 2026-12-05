@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, useCallback, use } from "react";
+import ManualOrderModal from "@/components/admin/common/ManualOrderModal";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -126,6 +127,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
   const [videoLink, setVideoLink] = useState<string>("");
   const [isUpdating, setIsUpdating] = useState(false);
   const [isResendingEmail, setIsResendingEmail] = useState(false);
+  const [fullEditOpen, setFullEditOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<{ message: string; type: "success" | "error" } | null>(null);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
@@ -338,8 +340,16 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
           </p>
         </div>
 
-        {/* Action Buttons: Resend Email & Print */}
+        {/* Action Buttons: Edit Order, Resend Email & Print */}
         <div className="flex items-center gap-2.5 print:hidden">
+          <button
+            type="button"
+            onClick={() => setFullEditOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shadow-2xs transition active:scale-95 cursor-pointer"
+          >
+            <PencilSquareIcon className="w-4 h-4 text-emerald-600" />
+            <span>Edit Order</span>
+          </button>
           <button
             type="button"
             onClick={handleResendNotificationEmail}
@@ -565,12 +575,12 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                   (order.paymentMethod === "upi"
                     ? "UPI"
                     : order.paymentMethod === "bank_transfer"
-                    ? "Bank Transfer"
-                    : order.paymentMethod === "cash"
-                    ? "Cash"
-                    : order.paymentMethod === "manual"
-                    ? "Manual"
-                    : order.paymentMethod) ||
+                      ? "Bank Transfer"
+                      : order.paymentMethod === "cash"
+                        ? "Cash"
+                        : order.paymentMethod === "manual"
+                          ? "Manual"
+                          : order.paymentMethod) ||
                   "Razorpay"}
               </span>
             </div>
@@ -726,7 +736,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                           </td>
                           <td className="py-3.5 px-4 font-bold text-gray-900">{p.name}</td>
                           <td className="py-3.5 px-4 font-semibold text-gray-800">
-                            {p.doesNotKnowGotra ? "â€“" : (p.gotra || order.gotra || "Not specified")}
+                            {p.doesNotKnowGotra ? "Ã¢â‚¬â€œ" : (p.gotra || order.gotra || "Not specified")}
                           </td>
                           <td className="py-3.5 px-4">
                             {p.doesNotKnowGotra ? (
@@ -747,7 +757,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                         </span>
                       </td>
                       <td className="py-3.5 px-4 font-bold text-gray-900">{devoteeName}</td>
-                      <td className="py-3.5 px-4 font-semibold text-gray-800">{order.gotra || "â€“"}</td>
+                      <td className="py-3.5 px-4 font-semibold text-gray-800">{order.gotra || "Ã¢â‚¬â€œ"}</td>
                       <td className="py-3.5 px-4">{order.doesNotKnowGotra ? "Yes" : "No"}</td>
                     </tr>
                   )}
@@ -953,7 +963,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                           <p className={`text-[10px] mt-0.5 ${isRefunded ? "text-emerald-700" : "text-amber-700"}`}>
                             {isRefunded
                               ? "Refund has been processed and successfully credited to your account."
-                              : "Refund is initiated and will be credited to your original payment method in 3â€“5 business days."}
+                              : "Refund is initiated and will be credited to your original payment method in 3Ã¢â‚¬â€œ5 business days."}
                           </p>
                         </div>
                       </div>
@@ -1385,12 +1395,19 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                 className="text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1 transition"
               >
                 <span>Watch Full Video</span>
-                <span>â–¶</span>
+                <span>Ã¢–Â¶</span>
               </a>
             </div>
           </div>
         </div>
       )}
+      <ManualOrderModal
+        isOpen={fullEditOpen}
+        onClose={() => setFullEditOpen(false)}
+        editOrder={order}
+        onSuccess={() => window.location.reload()}
+        showToast={(msg) => console.log(msg)}
+      />
     </div>
   );
 }

@@ -653,9 +653,9 @@ export default function AdminOrdersPage() {
   };
 
   const formatBookingTimestamp = (rawDate?: string) => {
-    if (!rawDate) return "â€“";
+    if (!rawDate) return "–";
     const d = new Date(rawDate);
-    if (isNaN(d.getTime())) return "â€“";
+    if (isNaN(d.getTime())) return "–";
     const datePart = d.toLocaleDateString("en-IN", {
       timeZone: "Asia/Kolkata",
       day: "2-digit",
@@ -1025,7 +1025,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs font-bold"
               >
-                âœ•
+                X
               </button>
             )}
           </div>
@@ -1329,7 +1329,10 @@ export default function AdminOrdersPage() {
                                 ? ord.utmSource
                                 : "";
                             const refDomain = formatReferrerDomain(ord.referrer);
-                            const landing = ord.landingPage && ord.landingPage !== "-" ? ord.landingPage : "";
+                            const rawLanding = ord.landingPage && ord.landingPage !== "-" ? ord.landingPage : "";
+                            const landing = rawLanding
+                              ? rawLanding.replace(/^https?:\/\/[^/]+/i, "").split("?")[0].split("#")[0] || "/"
+                              : "";
 
                             let badgeStyle = "bg-gray-100 text-gray-700 border-gray-200";
                             if (src) {
@@ -1401,7 +1404,7 @@ export default function AdminOrdersPage() {
                               </div>
                             </div>
                           ) : (
-                            <span className="text-gray-400">â€“</span>
+                            <span className="text-gray-400">–</span>
                           )}
                         </td>
 
@@ -1618,7 +1621,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setStatusPromptModal((prev) => ({ ...prev, open: false }))}
                 className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
               >
-                âœ•
+                X
               </button>
             </div>
 
@@ -1725,7 +1728,7 @@ export default function AdminOrdersPage() {
                   <span>Edit Order &amp; Status</span>
                 </h3>
                 <p className="text-xs text-emerald-100 mt-0.5 font-mono">
-                  Order ID: {editingOrder.orderNumber} â€¢ {editingOrder.serviceName || "Puja"}
+                  Order ID: {editingOrder.orderNumber} • {editingOrder.serviceName || "Puja"}
                 </p>
               </div>
               <button
@@ -1733,7 +1736,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setEditingOrder(null)}
                 className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
               >
-                âœ•
+                X
               </button>
             </div>
 
@@ -1843,7 +1846,7 @@ export default function AdminOrdersPage() {
               <div className="flex items-center gap-2 truncate pr-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 <h4 className="font-bold text-xs sm:text-sm truncate">
-                  {activeVideoModal.title} â€” Puja Video Player
+                  {activeVideoModal.title} — Puja Video Player
                 </h4>
               </div>
               <button
@@ -1851,7 +1854,7 @@ export default function AdminOrdersPage() {
                 onClick={() => setActiveVideoModal({ open: false, url: "", title: "" })}
                 className="w-8 h-8 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition cursor-pointer"
               >
-                âœ•
+                X
               </button>
             </div>
             <div className="relative aspect-video w-full bg-black">

@@ -414,6 +414,7 @@ export const createManualOrder = async (req, res) => {
             },
           ],
       gotra: (gotra || "").trim(),
+      wish: (prayerWishes || "").trim(),
       prayerWishes: (prayerWishes || "").trim(),
       amount: numericAmount,
       totalAmount: numericAmount,
@@ -521,7 +522,21 @@ export const bulkUpdateOrdersStatus = async (req, res) => {
 export const updateAdminOrder = async (req, res) => {
   try {
     const { id } = req.params;
-    const { orderStatus, scheduledDate, videoLink } = req.body;
+    const {
+      orderStatus,
+      scheduledDate,
+      videoLink,
+      customerName,
+      whatsappNumber,
+      mobileNumber,
+      gotra,
+      wish,
+      paymentMethod,
+      paymentStatus,
+      transactionId,
+      packageName,
+      amount,
+    } = req.body;
 
     const updateData = {};
     if (orderStatus !== undefined) {
@@ -532,6 +547,27 @@ export const updateAdminOrder = async (req, res) => {
     }
     if (scheduledDate !== undefined) updateData.scheduledDate = scheduledDate ? new Date(scheduledDate) : null;
     if (videoLink !== undefined) updateData.videoLink = videoLink;
+    if (customerName !== undefined) updateData.customerName = String(customerName).trim();
+    if (whatsappNumber !== undefined) updateData.whatsappNumber = String(whatsappNumber).trim();
+    if (mobileNumber !== undefined) updateData.mobileNumber = String(mobileNumber).trim();
+    if (gotra !== undefined) updateData.gotra = String(gotra).trim();
+    if (wish !== undefined) {
+      updateData.wish = String(wish).trim();
+      updateData.prayerWishes = String(wish).trim();
+    }
+    if (paymentMethod !== undefined) updateData.paymentMethod = paymentMethod;
+    if (paymentStatus !== undefined) updateData.paymentStatus = paymentStatus;
+    if (transactionId !== undefined) {
+      updateData.transactionId = String(transactionId).trim();
+      updateData.paymentId = String(transactionId).trim();
+    }
+    if (packageName !== undefined) updateData.packageName = String(packageName).trim();
+    if (amount !== undefined && amount !== "" && !Number.isNaN(Number(amount))) {
+      const numAmt = Number(amount);
+      updateData.amount = numAmt;
+      updateData.totalAmount = numAmt;
+      updateData["pricing.total"] = numAmt;
+    }
 
     const updatedOrder = await Order.findByIdAndUpdate(
       id,
@@ -1188,13 +1224,16 @@ export const getAdminUserById = async (req, res) => {
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    const orders = await Order.find({ customer: user._id })
+    const orders = await Order.find({
+      customer: user._id,
+      paymentStatus: "paid",
+    })
       .sort({ createdAt: -1 })
       .select("orderNumber itemName pooja serviceType pricing orderStatus paymentStatus createdAt bookingDate")
       .lean();
 
     const totalSpent = orders.reduce((sum, ord) => {
-      if (ord.paymentStatus !== "failed" && !["cancelled", "refunded"].includes(ord.orderStatus)) {
+      if (!["cancelled", "refunded"].includes(ord.orderStatus)) {
         return sum + (ord.pricing?.total || 0);
       }
       return sum;
