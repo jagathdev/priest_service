@@ -17,7 +17,6 @@ import {
 import type { PromoCode, PromoCodeUsageRecord, PromoCodeUsageResponse } from "@/types/promoCode";
 import { getPromoCodes, togglePromoCode, deletePromoCode, getPromoCodeUsageDetails } from "@/lib/promoCodes";
 import { formatIndianPhoneNumber, getCleanWhatsAppDigits } from "@/lib/phoneFormatter";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 export default function PromoCodesPage() {
     const [promos, setPromos] = useState<PromoCode[]>([]);

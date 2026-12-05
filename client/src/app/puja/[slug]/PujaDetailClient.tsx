@@ -1043,7 +1043,7 @@ export default function PujaDetailClient({
                     ? `${descriptionText.slice(0, 180).trim()}...`
                     : descriptionText}
                 </p>
-                {descriptionText && descriptionText.length > 180 && ( 
+                {descriptionText && descriptionText.length > 180 && (
                   <button
                     type="button"
                     onClick={() => setIsDescExpanded((prev) => !prev)}

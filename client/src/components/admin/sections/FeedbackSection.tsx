@@ -23,7 +23,6 @@ import {
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 

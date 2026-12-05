@@ -19,7 +19,6 @@ import {
   ArchiveRestore,
   AlertCircle,
 } from "lucide-react";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface MediaItem {
   _id?: string;

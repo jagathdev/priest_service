@@ -24,7 +24,6 @@ import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { ClockIcon } from "lucide-react";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface ParticipantItem {
   name: string;

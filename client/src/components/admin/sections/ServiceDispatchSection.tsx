@@ -13,7 +13,6 @@ import {
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import CustomDropdown from "@/components/admin/common/CustomDropdown";
 import CommonPagination from "@/components/admin/common/CommonPagination";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 // WhatsApp SVG Icon
 function WhatsAppIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {

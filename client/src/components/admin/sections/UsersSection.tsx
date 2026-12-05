@@ -19,7 +19,6 @@ import {
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
 import { formatIndianPhoneNumber } from "@/lib/phoneFormatter";
 import { CommonPagination, CommonSearchBar, CommonStatusBadge } from "@/components/admin/common";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 interface DevoteeUser {
   _id: string;

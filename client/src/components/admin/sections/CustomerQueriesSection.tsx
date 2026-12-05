@@ -19,7 +19,6 @@ import {
   ChatBubbleLeftEllipsisIcon,
 } from "@heroicons/react/24/outline";
 import CustomDateRangePicker from "@/components/admin/common/CustomDateRangePicker";
-import AdminSkeleton from "@/components/admin/common/AdminSkeleton";
 
 // Crisp WhatsApp SVG Icon
 function WhatsAppIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
