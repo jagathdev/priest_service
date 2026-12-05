@@ -72,8 +72,19 @@ export const generateOrderEmailHtml = (order) => {
   const customerName = order.customerName || "Devotee";
   const whatsappNumber = order.whatsappNumber || order.mobileNumber || "Not Provided";
   const totalAmount = Number(order.pricing?.total || order.amount || 0).toLocaleString("en-IN");
-  const transactionId = order.paymentDetails?.transactionId || order.transactionId || order.paymentId;
-  const paymentMethod = order.paymentDetails?.paymentMethod || order.paymentMethod;
+  const transactionId = order.paymentDetails?.transactionId || order.transactionId || order.paymentId || "";
+  const rawPaymentMethod = order.paymentDetails?.paymentMethod || order.paymentMethod || "";
+  const paymentMethod =
+    rawPaymentMethod === "upi"
+      ? "UPI"
+      : rawPaymentMethod === "bank_transfer"
+      ? "Bank Transfer"
+      : rawPaymentMethod === "cash"
+      ? "Cash"
+      : rawPaymentMethod === "manual"
+      ? "Manual"
+      : rawPaymentMethod || "Razorpay";
+  const isManual = Boolean(order.isManual || order.source === "manual" || order.utmSource === "Manual Order");
   const promo = order.promo || null;
   const wish = order.wish || null;
 
@@ -229,9 +240,16 @@ export const generateOrderEmailHtml = (order) => {
                     </a>
                   </td>
                 </tr>
+                ${isManual ? `
+                <tr>
+                  <td style="padding: 6px 0; color: #78716c;">Order Source:</td>
+                  <td style="padding: 6px 0;">
+                    <span style="display: inline-block; background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a; border-radius: 9999px; padding: 2px 10px; font-size: 12px; font-weight: 700;">Manual Order</span>
+                  </td>
+                </tr>` : ""}
                 <tr>
                   <td style="padding: 6px 0; color: #78716c;">Payment Method:</td>
-                  <td style="padding: 6px 0; font-weight: 600; color: #44403c;">${paymentMethod} (Txn: ${transactionId})</td>
+                  <td style="padding: 6px 0; font-weight: 600; color: #44403c;">${paymentMethod}${transactionId ? ` (Txn: ${transactionId})` : ""}</td>
                 </tr>
                 ${promo ? `
                 <tr>
