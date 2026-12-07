@@ -1,6 +1,8 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState, useCallback, use } from "react";
+import AddressModal, { AddressFormData } from "@/components/common/AddressModal";
+import EditUserModal from "@/components/admin/common/EditUserModal";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -71,9 +73,47 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     name: "",
     email: "",
     mobileNumber: "",
+    whatsappNumber: "",
+    isVerified: false,
     status: "Active" as "Active" | "Inactive",
+    utmSource: "",
+    referrer: "",
+    landingPage: "",
   });
   const [savingUser, setSavingUser] = useState(false);
+  const [editingAddressIdx, setEditingAddressIdx] = useState<number | null>(null);
+  const [addingAddress, setAddingAddress] = useState(false);
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [addressForm, setAddressForm] = useState({
+    type: "Home",
+    name: "",
+    phone: "",
+    addressLine1: "",
+    addressLine2: "",
+    city: "",
+    state: "",
+    pincode: "",
+    country: "India",
+  });
+
+  const handleDeleteAddress = async (idx: number) => {
+    if (!user || !window.confirm("Remove this saved address?")) return;
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+      const updatedAddresses = (user.addresses || []).filter((_: any, i: number) => i !== idx);
+      const res = await fetch(`${baseUrl}/api/admin/users/${user._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ addresses: updatedAddresses }),
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.message || "Failed to delete address");
+      setUser({ ...user, addresses: updatedAddresses });
+    } catch (err) {
+      console.error("Address delete error:", err);
+    }
+  };
   const [editModalError, setEditModalError] = useState("");
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
@@ -117,7 +157,12 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           name: resData.data.name || "",
           email: resData.data.email || "",
           mobileNumber: resData.data.mobileNumber || "",
+          whatsappNumber: resData.data.whatsappNumber || "",
+          isVerified: Boolean(resData.data.isVerified),
           status: resData.data.status || "Active",
+          utmSource: resData.data.utmSource || "",
+          referrer: resData.data.referrer || "",
+          landingPage: resData.data.landingPage || "",
         });
       } else {
         throw new Error(resData.message || "Devotee record not found");
@@ -363,7 +408,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           <div className="bg-purple-50/70 border border-purple-150 rounded-xl px-4 py-2.5 text-center min-w-[110px]">
             <span className="text-[10.5px] font-bold text-purple-700 uppercase tracking-wider block">Total Spent</span>
             <span className="text-base font-extrabold text-purple-900">
-              ₹ {user.totalAmountSpent.toLocaleString("en-IN")}
+              â‚¹ {user.totalAmountSpent.toLocaleString("en-IN")}
             </span>
           </div>
 
@@ -503,22 +548,75 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
 
           {/* Card 3: Saved Delivery Addresses */}
           <div className="bg-white rounded-2xl border border-gray-150 p-5 space-y-4 shadow-xs">
-            <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-              <MapPinIcon className="w-4 h-4 text-rose-600" />
-              Saved Prasad Delivery Addresses ({user.addresses?.length || 0})
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                <MapPinIcon className="w-4 h-4 text-rose-600" />
+                Saved Prasad Delivery Addresses ({user.addresses?.length || 0})
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddressForm({
+                    type: "Home",
+                    name: user.name || "",
+                    phone: (user.mobileNumber || "").replace(/\D/g, "").slice(-10),
+                    addressLine1: "",
+                    addressLine2: "",
+                    city: "",
+                    state: "",
+                    pincode: "",
+                    country: "India",
+                  });
+                  setAddingAddress(true);
+                }}
+                className="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition cursor-pointer"
+              >
+                + Add Address
+              </button>
+            </div>
 
             {Array.isArray(user.addresses) && user.addresses.length > 0 ? (
               <div className="space-y-2.5 pt-1 max-h-[420px] overflow-y-auto pr-1">
                 {user.addresses.map((addr: any, aIdx: number) => (
                   <div key={addr._id || aIdx} className="p-3.5 rounded-xl bg-gray-50 border border-gray-150 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-gray-900 text-xs">{addr.type || "Home"}</span>
-                      {addr.isDefault && (
-                        <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          Default
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-gray-900 text-xs">{addr.type || "Home"}</span>
+                        {addr.isDefault && (
+                          <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                            Default
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddressForm({
+                              type: addr.type || "Home",
+                              name: addr.name || user.name || "",
+                              phone: (addr.phone || user.mobileNumber || "").replace(/\D/g, "").slice(-10),
+                              addressLine1: addr.addressLine1 || "",
+                              addressLine2: addr.addressLine2 || "",
+                              city: addr.city || "",
+                              state: addr.state || "",
+                              pincode: addr.pincode || "",
+                              country: addr.country || "India",
+                            });
+                            setEditingAddressIdx(aIdx);
+                          }}
+                          className="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 px-2 py-0.5 rounded-lg hover:bg-emerald-50 transition cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAddress(aIdx)}
+                          className="text-[11px] font-bold text-red-500 hover:text-red-600 px-2 py-0.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                     <p className="text-gray-600 text-xs leading-relaxed">
                       {[addr.addressLine1, addr.addressLine2, addr.city, addr.state, addr.pincode].filter(Boolean).join(", ")}
@@ -601,7 +699,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                 Orders & Ritual Bookings ({(user.orders || []).filter((ord: any) => !["CREATED", "FAILED", "CANCELLED", "PENDING"].includes(String(ord.orderStatus || "").toUpperCase())).length})
               </h3>
               <span className="text-xs font-extrabold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200">
-                ₹ {user.totalAmountSpent.toLocaleString("en-IN")} Total
+                â‚¹ {user.totalAmountSpent.toLocaleString("en-IN")} Total
               </span>
             </div>
 
@@ -619,12 +717,12 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                       </span>
                       <div className="flex items-center gap-2 text-[10.5px] text-gray-400 font-mono">
                         <span>{ord.orderNumber}</span>
-                        {ord.createdAt && <span>• {formatDate(ord.createdAt).datePart}</span>}
+                        {ord.createdAt && <span>â€¢ {formatDate(ord.createdAt).datePart}</span>}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <span className="font-extrabold text-gray-900 block text-xs">
-                        ₹{ord.amount}
+                        â‚¹{ord.amount}
                       </span>
                       <span className="text-[10px] uppercase font-bold text-emerald-700 block">
                         {ord.orderStatus}
@@ -640,97 +738,82 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
-      {/* Edit User Modal */}
-      {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-2xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-150 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-150">
-              <h3 className="text-base font-bold text-gray-900">Edit User Details</h3>
-              <button
-                onClick={() => setIsEditModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition cursor-pointer"
-              >
-                <XMarkIcon className="w-5 h-5" />
-              </button>
-            </div>
-
-            {editModalError && (
-              <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-                {editModalError}
-              </div>
-            )}
-
-            <div className="mt-4 space-y-4 text-left">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                  User Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={editFormData.name}
-                  onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
-                  placeholder="Enter full name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Email Address</label>
-                <input
-                  type="email"
-                  value={editFormData.email}
-                  onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
-                  placeholder="user@example.com"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                  Mobile Number <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  value={editFormData.mobileNumber}
-                  onChange={(e) => setEditFormData({ ...editFormData, mobileNumber: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
-                  placeholder="10-digit mobile number"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1.5">Status</label>
-                <select
-                  value={editFormData.status}
-                  onChange={(e) => setEditFormData({ ...editFormData, status: e.target.value as any })}
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500 bg-white"
-                >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-gray-150">
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={savingUser}
-                onClick={handleSaveEdit}
-                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm disabled:opacity-60 cursor-pointer"
-              >
-                {savingUser ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <EditUserModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        user={user}
+        onSuccess={(updatedFields) => {
+          setUser((prev) => (prev ? { ...prev, ...updatedFields } : prev));
+          showToast("Devotee details updated successfully!", "success");
+        }}
+        onAddAddress={() => {
+          setAddressForm({
+            type: "Home",
+            name: user.name || "",
+            phone: user.mobileNumber || "",
+            addressLine1: "",
+            addressLine2: "",
+            city: "",
+            state: "",
+            pincode: "",
+            country: "India",
+          });
+          setAddingAddress(true);
+        }}
+        onEditAddress={(idx, addr) => {
+          setAddressForm({
+            type: addr.type || "Home",
+            name: addr.name || "",
+            phone: addr.phone || "",
+            addressLine1: addr.addressLine1 || "",
+            addressLine2: addr.addressLine2 || "",
+            city: addr.city || "",
+            state: addr.state || "",
+            pincode: addr.pincode || "",
+            country: addr.country || "India",
+          });
+          setEditingAddressIdx(idx);
+        }}
+        onDeleteAddress={handleDeleteAddress}
+      />
+      <AddressModal
+        key={addingAddress ? "add" : editingAddressIdx !== null ? `edit-${editingAddressIdx}` : "closed"}
+        isOpen={editingAddressIdx !== null || addingAddress}
+        onClose={() => {
+          setEditingAddressIdx(null);
+          setAddingAddress(false);
+        }}
+        initialAddress={editingAddressIdx !== null || addingAddress ? addressForm : null}
+        title={addingAddress ? "Add New Address" : "Edit Address"}
+        submitLabel={addingAddress ? "Add Address" : "Save Address"}
+        saving={savingAddress}
+        onSave={async (data: AddressFormData) => {
+          if (!user) return;
+          setSavingAddress(true);
+          try {
+            const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+            const updatedAddresses = addingAddress
+              ? [...(user.addresses || []), { ...data, isDefault: (user.addresses || []).length === 0 }]
+              : (user.addresses || []).map((a: any, i: number) =>
+                i === editingAddressIdx ? { ...a, ...data } : a
+              );
+            const res = await fetch(`${baseUrl}/api/admin/users/${user._id}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({ addresses: updatedAddresses }),
+            });
+            const result = await res.json();
+            if (!res.ok || !result.success) throw new Error(result.message || "Failed to update address");
+            setUser({ ...user, addresses: updatedAddresses });
+            setEditingAddressIdx(null);
+          } catch (err) {
+            console.error("Address update error:", err);
+          } finally {
+            setSavingAddress(false);
+          }
+        }}
+      />
     </div>
   );
 }

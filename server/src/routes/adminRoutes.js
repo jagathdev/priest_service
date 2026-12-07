@@ -21,6 +21,7 @@ import {
   bulkUpdateOrdersStatus,
   createManualOrder,
   getAdminUsers,
+  createAdminUser,
   updateAdminUser,
   deleteAdminUser,
   bulkSoftDeleteUsers,
@@ -96,6 +97,7 @@ router.get("/service-dispatch/export", exportDispatchExcel);
 
 // User routes & bulk/trash operations
 router.get("/users", getAdminUsers);
+router.post("/users", createAdminUser);
 router.get("/users/:id", getAdminUserById);
 router.post("/users/bulk-delete", bulkSoftDeleteUsers);
 router.post("/users/bulk-restore", bulkRestoreUsers);

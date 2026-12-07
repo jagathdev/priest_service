@@ -100,6 +100,59 @@ export default function UsersSection() {
   const [savingUser, setSavingUser] = useState(false);
   const [modalError, setModalError] = useState("");
 
+  // Create User Modal State
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [createFormData, setCreateFormData] = useState({
+    name: "",
+    email: "",
+    mobileNumber: "",
+    whatsappNumber: "",
+    isVerified: true,
+  });
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [createModalError, setCreateModalError] = useState("");
+
+  const handleCreateUser = async () => {
+    if (!createFormData.name.trim() || !createFormData.mobileNumber.trim()) {
+      setCreateModalError("Name and mobile number are required");
+      return;
+    }
+    setCreatingUser(true);
+    setCreateModalError("");
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+      const token = getAdminToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${baseUrl}/api/admin/users`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify(createFormData),
+      });
+      const resData = await res.json();
+      if (!res.ok || !resData.success) {
+        throw new Error(resData.message || "Failed to create user");
+      }
+
+      showToast("User created successfully!", "success");
+      setIsCreateModalOpen(false);
+      setCreateFormData({
+        name: "",
+        email: "",
+        mobileNumber: "",
+        whatsappNumber: "",
+        isVerified: true,
+      });
+      fetchUsers();
+    } catch (err: any) {
+      setCreateModalError(err.message || "Failed to create user");
+    } finally {
+      setCreatingUser(false);
+    }
+  };
+
   // Confirmation Modal State (Soft Delete, Permanent Delete, Bulk Delete, Bulk Permanent Delete, Restore)
   const [confirmModal, setConfirmModal] = useState<{
     open: boolean;
@@ -454,6 +507,16 @@ export default function UsersSection() {
 
         {/* Action Controls & Tab Pills */}
         <div className="flex flex-wrap items-center gap-3 justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setCreateModalError("");
+              setIsCreateModalOpen(true);
+            }}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+          >
+            + Add User
+          </button>
           {/* Active vs Trash Tab Toggle */}
           <div className="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-2xs">
             <button
@@ -1168,6 +1231,111 @@ export default function UsersSection() {
                   }`}
               >
                 {modalProcessing ? "Processing..." : confirmModal.actionLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create User Modal (Manual, No OTP) */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-2xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-gray-150">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-150">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Create New User</h3>
+                <p className="text-[11px] text-gray-500 mt-0.5">Manual devotee registration without OTP</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCreateModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 text-lg font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+
+            {createModalError && (
+              <div className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                {createModalError}
+              </div>
+            )}
+
+            <div className="mt-4 space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={createFormData.name}
+                  onChange={(e) => setCreateFormData({ ...createFormData, name: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
+                  placeholder="Enter full name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  Mobile Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  value={createFormData.mobileNumber}
+                  onChange={(e) => setCreateFormData({ ...createFormData, mobileNumber: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
+                  placeholder="10-digit mobile number"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">WhatsApp Number</label>
+                <input
+                  type="tel"
+                  value={createFormData.whatsappNumber}
+                  onChange={(e) => setCreateFormData({ ...createFormData, whatsappNumber: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
+                  placeholder="Defaults to mobile number if blank"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">Email Address</label>
+                <input
+                  type="email"
+                  value={createFormData.email}
+                  onChange={(e) => setCreateFormData({ ...createFormData, email: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-xs font-medium text-gray-900 outline-none focus:border-emerald-500"
+                  placeholder="user@example.com"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={createFormData.isVerified}
+                  onChange={(e) => setCreateFormData({ ...createFormData, isVerified: e.target.checked })}
+                  className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                />
+                <span className="text-xs font-bold text-gray-700">Mark as Verified Account</span>
+              </label>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-gray-150">
+              <button
+                type="button"
+                onClick={() => setIsCreateModalOpen(false)}
+                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={creatingUser}
+                onClick={handleCreateUser}
+                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm disabled:opacity-60 cursor-pointer"
+              >
+                {creatingUser ? "Creating..." : "Create User"}
               </button>
             </div>
           </div>

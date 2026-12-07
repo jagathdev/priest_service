@@ -1038,10 +1038,57 @@ export const getAdminUsers = async (req, res) => {
   }
 };
 
+export const createAdminUser = async (req, res) => {
+  try {
+    const {
+      name,
+      email,
+      mobileNumber,
+      whatsappNumber,
+      isVerified,
+      utmSource,
+      referrer,
+      landingPage,
+    } = req.body;
+
+    if (!name?.trim() || !mobileNumber?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Name and mobile number are required",
+      });
+    }
+
+    const normalizedMobile = mobileNumber.trim();
+    const existing = await User.findOne({ mobileNumber: normalizedMobile });
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: "A user with this mobile number already exists",
+      });
+    }
+
+    const user = await User.create({
+      name: name.trim(),
+      email: email ? email.trim().toLowerCase() : "",
+      mobileNumber: normalizedMobile,
+      whatsappNumber: whatsappNumber ? whatsappNumber.trim() : normalizedMobile,
+      isVerified: isVerified !== undefined ? Boolean(isVerified) : true,
+      utmSource: utmSource ? utmSource.trim() : "Admin Manual",
+      referrer: referrer ? referrer.trim() : "",
+      landingPage: landingPage ? landingPage.trim() : "",
+    });
+
+    return res.status(201).json({ success: true, data: user });
+  } catch (error) {
+    console.error("Error creating admin user:", error);
+    return res.status(500).json({ success: false, message: "Failed to create user" });
+  }
+};
+
 export const updateAdminUser = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, email, mobileNumber, whatsappNumber, isVerified } = req.body;
+    const { name, email, mobileNumber, whatsappNumber, isVerified, addresses, utmSource, referrer, landingPage } = req.body;
 
     const user = await User.findById(id);
     if (!user) {
@@ -1053,6 +1100,12 @@ export const updateAdminUser = async (req, res) => {
     if (mobileNumber !== undefined) user.mobileNumber = mobileNumber.trim();
     if (whatsappNumber !== undefined) user.whatsappNumber = whatsappNumber.trim();
     if (isVerified !== undefined) user.isVerified = Boolean(isVerified);
+    if (utmSource !== undefined) user.utmSource = String(utmSource).trim();
+    if (referrer !== undefined) user.referrer = String(referrer).trim();
+    if (landingPage !== undefined) user.landingPage = String(landingPage).trim();
+    if (Array.isArray(addresses)) {
+      user.addresses = addresses;
+    }
 
     await user.save();
 
