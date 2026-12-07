@@ -122,12 +122,13 @@ export default function AboutTab() {
           Corporate Office:
         </p>
         <p className="text-[13px] text-gray-600 leading-relaxed mb-3">
-          6th Floor, B-Block, Prince Info Park,<br />
-          2nd Main Road,<br />
+          Prince Info Park, Plot No. 81B,
+          Tower B, 6th Floor, 2nd Main Road,<br />
           Ambattur Industrial Estate, Chennai 600058.
         </p>
+
         <p className="text-[13px] text-gray-700 font-semibold leading-relaxed">
-          Phone: <a href="tel:+914443419898" className="text-primary hover:underline">+91-44-43419898</a>
+          Phone: <a href="tel:044 43419898" className="text-primary hover:underline">044 43419898</a>
         </p>
       </div>
 

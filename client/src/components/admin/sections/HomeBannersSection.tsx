@@ -12,7 +12,7 @@ export default function AdminHomeBannersPage() {
     // { name: "eventDateTime", label: "Countdown Date & Time", type: "datetime-local", placeholder: "2026-10-10T18:30" },
     // { name: "templeVenue", label: "Temple Venue Name", type: "text", placeholder: "e.g. Kamrup Teerth Kshetra" },
     // { name: "location", label: "Location State / City", type: "text", placeholder: "e.g. Guwahati, Assam" },
-    // { name: "eventDateText", label: "Event Date & Occasion Text", type: "text", placeholder: "e.g. Saturday, 10 October Mahalaya Amavasya" },
+    // { name: "eventDateText", label: "Event Date & Occasion Text", type: "text", placeholder: "e.g. Saturday, 10 October " },
     {
       name: "isActive",
       label: "Status",

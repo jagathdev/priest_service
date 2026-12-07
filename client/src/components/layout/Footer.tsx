@@ -6,10 +6,10 @@ import priestservicesLogo from "../../../public/images/priest-services-logo.webp
 
 export default function Footer() {
   return (
-    <footer className="bg-[#fdfbf7] text-stone-700 pt-16 pb-12 sm:pb-16 border-t border-[#f0e4d0] relative">
-      <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-10 text-center border-b border-stone-200/80 pb-12 mb-10">
+    <footer className="bg-[#fdfbf7] text-stone-700 pt-8 pb-8 border-t border-[#f0e4d0] relative">
+      <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-10 text-center border-b border-stone-200/80 mb-10">
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#1f1a17] mb-4 leading-tight">
-          A Sacred Path to Divine Blessings Book Your<br className="hidden sm:inline" /> Sacred Puja
+          A Sacred Path to Divine Blessings Book Your<br className="hidden sm:inline" /> Sacred Puja & Homa
         </h2>
         <p className="text-stone-600 text-sm sm:text-base mb-8 font-medium">
           Connect with divine blessings through authentic Vedic rituals.
@@ -111,6 +111,7 @@ export default function Footer() {
           <ul className="flex flex-col gap-4 text-sm text-stone-600 font-medium">
             <li><Link href="/" className="hover:text-primary transition-colors">Home</Link></li>
             <li><Link href="/puja" className="hover:text-primary transition-colors">Puja</Link></li>
+            <li><Link href="/homa" className="hover:text-primary transition-colors">Homa</Link></li>
             <li><Link href="/account" className="hover:text-primary transition-colors">Account</Link></li>
           </ul>
         </div>
@@ -121,7 +122,6 @@ export default function Footer() {
           <ul className="flex flex-col gap-4 text-sm text-stone-600 font-medium">
             <li><Link href="mailto:support@astroved.com" className="hover:text-primary transition-colors">support@astroved.com</Link></li>
             <li><Link href="/account?tab=support" className="hover:text-primary transition-colors">Contact Us</Link></li>
-            <li><Link href="https://wa.me/919677391109" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">WhatsApp: +91 9677391109</Link></li>
             <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
             <li><Link href="/terms" className="hover:text-primary transition-colors">Terms & Conditions</Link></li>
           </ul>
@@ -134,12 +134,15 @@ export default function Footer() {
             <li>
               <strong className="block text-[#1f1a17] mb-1 font-semibold">Customer Care</strong>
               <a href="tel:+919677391108" className="hover:text-primary transition-colors block leading-relaxed">+91 9677391108</a>
-              <a href="tel:+914443419898" className="hover:text-primary transition-colors block leading-relaxed">+91 44 43419898</a>
             </li>
             <li>
+              <strong className="block text-[#1f1a17] mb-1 font-semibold">WhatsApp</strong>
+              <Link href="https://wa.me/919677391109" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors block leading-relaxed">+91 9677391109</Link>
+            </li>
+            {/* <li>
               <strong className="block text-[#1f1a17] mb-1 font-semibold">Toll Free</strong>
               <a href="tel:18001029098" className="hover:text-primary transition-colors block leading-relaxed">1800 102 9098</a>
-            </li>
+            </li> */}
           </ul>
         </div>
 
@@ -147,16 +150,16 @@ export default function Footer() {
         <div>
           <h4 className="text-[#1f1a17] font-bold text-sm tracking-[0.15em] uppercase mb-6">Corporate Office</h4>
           <div className="text-sm text-stone-600 font-medium leading-loose">
-            6th Floor, B-Block, Prince Info Park,<br />
-            2nd Main Road,<br />
-            Ambattur Industrial Estate, Chennai 600058.<br /><br />
-            Phone: <a href="tel:+914443419898" className="hover:text-primary transition-colors">+91-44-43419898</a>
+            Prince Info Park, Plot No. 81B,
+            Tower B, <br /> 6th Floor, 2nd Main Road,<br />
+            Ambattur Industrial Estate, Chennai 600058.<br />
+            Phone: <a href="tel:044 43419898" className="hover:text-primary transition-colors">044 43419898</a>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-stone-200/80 pt-8 text-center text-xs text-stone-500 font-medium flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-        <span>© 2026 Astroved PriestService. All rights reserved.</span>
+      <div className="border-t border-stone-200/80 pt-4 text-center text-xs text-stone-500 font-medium flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        <span>© 2026 Astroved PriestServices. All rights reserved.</span>
       </div>
     </footer>
   );

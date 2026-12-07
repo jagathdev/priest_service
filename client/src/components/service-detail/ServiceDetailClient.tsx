@@ -1066,7 +1066,7 @@ export default function ServiceDetailClient({
                 templeVenue={templeVenueText || "Sacred Temple Venue"}
                 location={templeLocationText !== templeVenueText ? templeLocationText : puja.location || "India"}
                 dateText={`${puja.date || "Saturday, 10 October"}${puja.time ? " at " + puja.time : ""}`}
-                occasionText={puja.subtitle || (puja as any).occasion || (puja as any).dateOccasion || puja.badge || (puja as any).tithis || "Mahalaya Amavasya"}
+                occasionText={puja.subtitle || (puja as any).occasion || (puja as any).dateOccasion || puja.badge || (puja as any).tithis || ""}
                 eventDateTime={puja.eventDateTime}
                 showTimer={puja.showTimer}
                 devoteesCount={(puja as any).devoteeCount || 150}

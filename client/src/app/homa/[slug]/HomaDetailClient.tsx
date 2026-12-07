@@ -1117,7 +1117,7 @@ export default function PujaDetailClient({
                 templeVenue={templeVenueText || "Sacred Temple Venue"}
                 location={templeLocationText !== templeVenueText ? templeLocationText : homa.location || "India"}
                 dateText={`${homa.date || "Saturday, 10 October"}${homa.time ? " at " + homa.time : ""}`}
-                occasionText={homa.subtitle || (homa as any).occasion || (homa as any).dateOccasion || homa.badge || (homa as any).tithis || "Mahalaya Amavasya"}
+                occasionText={homa.subtitle || (homa as any).occasion || (homa as any).dateOccasion || homa.badge || (homa as any).tithis || ""}
                 eventDateTime={homa.eventDateTime}
                 showTimer={homa.showTimer}
                 devoteesCount={(homa as any).devoteeCount || 150}
