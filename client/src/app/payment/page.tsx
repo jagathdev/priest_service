@@ -12,7 +12,6 @@ import {
   Gift,
   MapPin,
   Calendar,
-  X,
   Phone,
   User,
   CheckCircle2,
@@ -784,7 +783,7 @@ function SuccessContent() {
           <div className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-100 overflow-hidden max-h-[92vh] sm:max-h-[85vh] flex flex-col">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-amber-600 via-[#E65100] to-orange-600 p-4 sm:p-6 text-white relative shrink-0">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   setIsAddressModalOpen(false);
@@ -793,23 +792,23 @@ function SuccessContent() {
                 className="absolute top-3.5 right-3.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-all cursor-pointer"
               >
                 <X className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </button>
+              </button> */}
 
-              <div className="flex items-center gap-2.5 sm:gap-3 mb-1.5 sm:mb-2 pr-8">
-                <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
-                  <Gift className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              <div className="flex flex-col items-center text-center gap-2 mb-2">
+                <span className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shrink-0 shadow-xs">
+                  <Gift className="w-5 h-5 text-white" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-serif font-black text-base sm:text-lg text-white leading-tight truncate">
+                  <h3 className="font-serif font-black text-base sm:text-lg text-white leading-tight">
                     Prasad Delivery Address
                   </h3>
-                  <span className="text-[10px] sm:text-[11px] text-amber-100 font-semibold uppercase tracking-wider block">
+                  <span className="text-[10px] sm:text-[11px] text-amber-100 font-semibold uppercase tracking-wider block mt-0.5">
                     Sacred Homa Ash &amp; Prasad
                   </span>
                 </div>
               </div>
 
-              <p className="text-[11px] sm:text-xs text-amber-50 leading-relaxed font-medium">
+              <p className="text-[11px] sm:text-xs text-amber-50 leading-relaxed font-medium text-center max-w-md mx-auto">
                 Your booking is successful! In this homa, our priests will send sanctified prasad and raksha ash to your doorstep. Please share your delivery address:
               </p>
             </div>
@@ -826,6 +825,7 @@ function SuccessContent() {
                   <input
                     type="text"
                     required
+                    disabled
                     value={formData.country || "India"}
                     onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                     placeholder="Country (e.g. India)"
@@ -861,10 +861,20 @@ function SuccessContent() {
                     <Phone className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
                     <input
                       type="tel"
+                      inputMode="numeric"
                       required
+                      maxLength={10}
+                      pattern="[6-9][0-9]{9}"
+                      title="Please enter a valid mobile number"
                       placeholder="10-digit mobile"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      value={(formData.phone || "").replace(/\D/g, "").slice(-10)}
+                      onChange={(e) => {
+                        let digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                        if (digits.length > 0 && !/^[6-9]/.test(digits)) {
+                          digits = "";
+                        }
+                        setFormData({ ...formData, phone: digits });
+                      }}
                       className="w-full text-xs font-medium pl-8 sm:pl-9 pr-3 py-2 sm:py-2.5 rounded-xl border border-stone-200 focus:outline-hidden focus:border-[#00B05F] focus:ring-1 focus:ring-[#00B05F]"
                     />
                   </div>
@@ -952,6 +962,7 @@ function SuccessContent() {
                   </label>
                   <input
                     type="text"
+                    disabled
                     required
                     placeholder="State (e.g. Tamil Nadu)"
                     value={formData.state}
@@ -994,16 +1005,6 @@ function SuccessContent() {
 
               {/* Submit Buttons */}
               <div className="pt-2 sm:pt-3 flex flex-row items-center justify-between gap-2 sm:gap-3 border-t border-stone-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAddressModalOpen(false);
-                    setHasDismissedModal(true);
-                  }}
-                  className="px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl text-stone-500 hover:bg-stone-100 text-[11px] sm:text-xs font-bold transition text-left shrink-0"
-                >
-                  I&apos;ll add later
-                </button>
 
                 <button
                   type="submit"

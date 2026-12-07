@@ -501,7 +501,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
             <div className="flex justify-between items-center">
               <span className="text-gray-500">User ID</span>
               <span className="font-mono text-gray-800 text-[11px] font-bold">
-                {order.customer?._id || order.customer || "USR001245"}
+                {order.customer?._id || order.customer}
               </span>
             </div>
             {/* User Address */}
@@ -736,7 +736,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                           </td>
                           <td className="py-3.5 px-4 font-bold text-gray-900">{p.name}</td>
                           <td className="py-3.5 px-4 font-semibold text-gray-800">
-                            {p.doesNotKnowGotra ? "Ã¢â‚¬â€œ" : (p.gotra || order.gotra || "Not specified")}
+                            {p.doesNotKnowGotra ? "—" : (p.gotra || order.gotra || "Not specified")}
                           </td>
                           <td className="py-3.5 px-4">
                             {p.doesNotKnowGotra ? (
@@ -757,7 +757,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                         </span>
                       </td>
                       <td className="py-3.5 px-4 font-bold text-gray-900">{devoteeName}</td>
-                      <td className="py-3.5 px-4 font-semibold text-gray-800">{order.gotra || "Ã¢â‚¬â€œ"}</td>
+                      <td className="py-3.5 px-4 font-semibold text-gray-800">{order.gotra || "—"}</td>
                       <td className="py-3.5 px-4">{order.doesNotKnowGotra ? "Yes" : "No"}</td>
                     </tr>
                   )}
@@ -963,7 +963,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                           <p className={`text-[10px] mt-0.5 ${isRefunded ? "text-emerald-700" : "text-amber-700"}`}>
                             {isRefunded
                               ? "Refund has been processed and successfully credited to your account."
-                              : "Refund is initiated and will be credited to your original payment method in 3Ã¢â‚¬â€œ5 business days."}
+                              : "Refund is initiated and will be credited to your original payment method in 3—5 business days."}
                           </p>
                         </div>
                       </div>
@@ -1395,7 +1395,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                 className="text-emerald-400 hover:text-emerald-300 font-bold inline-flex items-center gap-1 transition"
               >
                 <span>Watch Full Video</span>
-                <span>Ã¢–Â¶</span>
+                <span>▶</span>
               </a>
             </div>
           </div>
