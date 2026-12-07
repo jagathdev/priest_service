@@ -408,7 +408,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           <div className="bg-purple-50/70 border border-purple-150 rounded-xl px-4 py-2.5 text-center min-w-[110px]">
             <span className="text-[10.5px] font-bold text-purple-700 uppercase tracking-wider block">Total Spent</span>
             <span className="text-base font-extrabold text-purple-900">
-              â‚¹ {user.totalAmountSpent.toLocaleString("en-IN")}
+              ₹ {user.totalAmountSpent.toLocaleString("en-IN")}
             </span>
           </div>
 
@@ -699,7 +699,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                 Orders & Ritual Bookings ({(user.orders || []).filter((ord: any) => !["CREATED", "FAILED", "CANCELLED", "PENDING"].includes(String(ord.orderStatus || "").toUpperCase())).length})
               </h3>
               <span className="text-xs font-extrabold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200">
-                â‚¹ {user.totalAmountSpent.toLocaleString("en-IN")} Total
+                ₹ {user.totalAmountSpent.toLocaleString("en-IN")} Total
               </span>
             </div>
 
@@ -717,12 +717,12 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                       </span>
                       <div className="flex items-center gap-2 text-[10.5px] text-gray-400 font-mono">
                         <span>{ord.orderNumber}</span>
-                        {ord.createdAt && <span>â€¢ {formatDate(ord.createdAt).datePart}</span>}
+                        {ord.createdAt && <span>• {formatDate(ord.createdAt).datePart}</span>}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <span className="font-extrabold text-gray-900 block text-xs">
-                        â‚¹{ord.amount}
+                        ₹{ord.amount}
                       </span>
                       <span className="text-[10px] uppercase font-bold text-emerald-700 block">
                         {ord.orderStatus}

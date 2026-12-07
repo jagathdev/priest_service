@@ -785,11 +785,11 @@ export default function UsersSection() {
         )}
 
         {/* Users Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="w-full overflow-x-hidden p-4">
+          <table className="w-full table-fixed text-left border-collapse">
             <thead>
               <tr className="bg-gray-50/70 border-b border-gray-150 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                <th className="py-3.5 pl-6 pr-2 w-10 text-center">
+                <th className="py-3.5 pl-5 pr-2 w-10 text-center">
                   <input
                     type="checkbox"
                     checked={isAllSelected}
@@ -801,16 +801,16 @@ export default function UsersSection() {
                     className="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer disabled:cursor-not-allowed"
                   />
                 </th>
-                <th className="py-3.5 px-2 w-10 text-center">#</th>
-                <th className="py-3.5 px-3">User Name</th>
-                <th className="py-3.5 px-3">Email</th>
-                <th className="py-3.5 px-3 whitespace-nowrap">Mobile Number</th>
-                <th className="py-3.5 px-3 whitespace-nowrap">Source / Referral</th>
-                <th className="py-3.5 px-3 whitespace-nowrap">Total Spent</th>
-                <th className="py-3.5 px-3 whitespace-nowrap">
+                <th className="py-3.5 px-2 w-9 text-center">#</th>
+                <th className="py-3.5 px-3 w-[19%]">User Name</th>
+                <th className="py-3.5 px-3 w-[16%]">Email</th>
+                <th className="py-3.5 px-3 w-[13%] whitespace-nowrap">Mobile Number</th>
+                <th className="py-3.5 px-3 w-[20%] whitespace-nowrap">Source / Referral</th>
+                <th className="py-3.5 px-3 w-[9%] whitespace-nowrap">Total Spent</th>
+                <th className="py-3.5 px-3 w-[14%] whitespace-nowrap">
                   {activeTab === "trash" ? "Deleted On" : "Last Login"}
                 </th>
-                <th className="py-3.5 pr-6 pl-3 text-center w-24">Actions</th>
+                <th className="py-3.5 pr-5 pl-3 text-center w-20">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-xs font-medium text-gray-700">
@@ -874,7 +874,7 @@ export default function UsersSection() {
                           <div className="flex flex-col min-w-0 max-w-[180px]">
                             <div className="flex items-start gap-1.5 flex-wrap">
                               <span
-                                className="font-bold text-gray-900 leading-snug break-words line-clamp-2"
+                                className="font-bold text-gray-900 leading-snug break-all line-clamp-2"
                                 title={u.name || "Devotee"}
                               >
                                 {u.name || "Devotee"}
