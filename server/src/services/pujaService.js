@@ -12,7 +12,7 @@ export const createPujaService = async (pujaData) => {
 
 // 2. Fetch all Pujas sorted by newest first
 export const getAllPujasService = async () => {
-  const pujas = await Puja.find({}).sort({ createdAt: -1 });
+  const pujas = await Puja.find({}).sort({ displayOrder: 1, createdAt: -1 });
   return pujas;
 };
 

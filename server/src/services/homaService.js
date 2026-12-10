@@ -12,7 +12,7 @@ export const createHomaService = async (homaData) => {
 
 // 2. Fetch all Homas sorted by newest first
 export const getAllHomasService = async () => {
-  const homas = await Homa.find({}).sort({ createdAt: -1 });
+  const homas = await Homa.find({}).sort({ displayOrder: 1, createdAt: -1 });
   return homas;
 };
 

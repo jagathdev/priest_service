@@ -323,6 +323,7 @@ export default function AdminOrdersPage() {
           page: page.toString(),
           limit: "10",
           tab: tab,
+          sort: sortBy,
         });
         if (service !== "All") params.append("service", service);
         if (status !== "All") params.append("status", status);
@@ -378,12 +379,12 @@ export default function AdminOrdersPage() {
       fetchOrders(currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate);
     }, 300);
     return () => clearTimeout(handler);
-  }, [currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate, serviceTypeTab, fetchOrders]);
+  }, [currentPage, selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate, serviceTypeTab, sortBy, fetchOrders]);
 
   useEffect(() => {
     setCurrentPage(1);
     setSelectedOrderIds([]);
-  }, [selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate]);
+  }, [selectedService, selectedStatus, selectedSource, searchQuery, activeTab, startDate, endDate, sortBy]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {

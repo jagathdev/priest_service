@@ -120,6 +120,13 @@ export default function AdminPujasPage() {
       section: "Basic & Header Info",
     },
     {
+      name: "displayOrder",
+      label: "Display Order",
+      type: "number",
+      placeholder: "1",
+      section: "Basic & Header Info",
+    },
+    {
       name: "ratingValue",
       label: "Rating (e.g. 4.9)",
       type: "number",
