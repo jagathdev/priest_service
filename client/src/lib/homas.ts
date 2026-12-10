@@ -590,7 +590,7 @@ export const normalizePuja = (homa: any, offeringsMap: Record<string, any> = {})
 export async function getAllHomas() {
   try {
     const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || (process.env.NODE_ENV === 'development' ? 'http://localhost:8564' : 'https://priestservices.astroved.com');
-    const res = await fetch(`${baseUrl}/api/homas`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/api/homas`, { cache: "no-store" });
     if (res.ok) {
       const resData = await res.json();
       const list = resData?.data && Array.isArray(resData.data) ? resData.data : Array.isArray(resData) ? resData : [];
