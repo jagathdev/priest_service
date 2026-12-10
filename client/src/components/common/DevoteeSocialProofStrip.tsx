@@ -24,7 +24,7 @@ export default function DevoteeSocialProofStrip({
   label = "pujas conducted",
 }: DevoteeSocialProofStripProps) {
   return (
-    <div className="py-2 flex items-center justify-between gap-4 pr-2 sm:pr-6">
+    <div className="py-1 flex items-center justify-between gap-4 pr-2 sm:pr-6">
       <div className="flex items-center gap-2">
         <div className="flex -space-x-2 shrink-0">
           {AVATAR_URLS.map((src, idx) => (

@@ -957,27 +957,27 @@ export default function PujaDetailClient({
               {/* Desktop Only (>=1280px): Frameless Ratings / Stat & Action Strip Under Image */}
               <div className="hidden xl:flex flex-row items-center justify-between gap-2 xl:gap-3 mt-3 w-full">
                 {/* Stats Container */}
-                <div className="flex items-center justify-between flex-1 py-0 px-0">
+                <div className="flex items-center justify-between flex-1 py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-amber-50/80 border border-amber-200/70 shadow-2xs">
                   {/* Stat 1: Poojas Performed */}
                   <div className="text-center flex-1 px-0.5 xl:px-1">
-                    <span className="block text-sm lg:text-[14px] xl:text-base 2xl:text-lg font-extrabold text-[#1f1a17] leading-tight whitespace-nowrap">10M+</span>
-                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs text-stone-500 font-medium block mt-0.5 leading-tight">pujas performed</span>
+                    <span className="block text-sm lg:text-[15px] xl:text-base 2xl:text-lg font-black text-[#C2410C] leading-tight whitespace-nowrap">10M+</span>
+                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs text-stone-700 font-semibold block mt-0.5 leading-tight">pujas performed</span>
                   </div>
 
-                  <div className="w-[1px] h-5 xl:h-6 bg-stone-300/80 shrink-0" />
+                  <div className="w-[1px] h-6 xl:h-7 bg-amber-200/90 shrink-0" />
 
                   {/* Stat 2: Scholars and Priests */}
                   <div className="text-center flex-1 px-0.5 xl:px-1">
-                    <span className="block text-sm lg:text-[14px] xl:text-base 2xl:text-lg font-extrabold text-[#1f1a17] leading-tight whitespace-nowrap">180+</span>
-                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs text-stone-500 font-medium block mt-0.5 leading-tight">scholars and priests</span>
+                    <span className="block text-sm lg:text-[15px] xl:text-base 2xl:text-lg font-black text-[#C2410C] leading-tight whitespace-nowrap">180+</span>
+                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs text-stone-700 font-semibold block mt-0.5 leading-tight">scholars and priests</span>
                   </div>
 
-                  <div className="w-[1px] h-5 xl:h-6 bg-stone-300/80 shrink-0" />
+                  <div className="w-[1px] h-6 xl:h-7 bg-amber-200/90 shrink-0" />
 
                   {/* Stat 3: Years of Vedic Expertise */}
                   <div className="text-center flex-1 px-0.5 xl:px-1">
-                    <span className="block text-sm lg:text-[14px] xl:text-base 2xl:text-lg font-extrabold text-[#1f1a17] leading-tight whitespace-nowrap">25+ years</span>
-                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs text-stone-500 font-medium block mt-0.5 leading-tight">of Vedic expertise</span>
+                    <span className="block text-sm lg:text-[15px] xl:text-base 2xl:text-lg font-black text-[#C2410C] leading-tight whitespace-nowrap">25+ years</span>
+                    <span className="text-[10px] xl:text-[11px] 2xl:text-xs text-stone-700 font-semibold block mt-0.5 leading-tight">of Vedic expertise</span>
                   </div>
                 </div>
 
@@ -1006,14 +1006,17 @@ export default function PujaDetailClient({
             {/* Right 6 Cols on Desktop (>= 1280px) / Full Width on Tablet & Mobile */}
             <div className="w-full xl:col-span-6 flex flex-col xl:pl-[10px]">
               {/* Filigree Subtag */}
-              <div className="flex items-center justify-center xl:justify-start gap-2 mb-1 lg:mb-1.5 w-full max-w-full overflow-hidden">
-                <span className="text-[#E65100] hover:text-[#C2410C] font-serif font-extrabold text-xs sm:text-[13px] tracking-wider uppercase flex items-center justify-center text-center gap-1.5 flex-wrap">
-                  <span className="text-center">{badgeText}</span>
-                </span>
+              <div className="flex items-center justify-center xl:justify-start mb-1 w-full max-w-full">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-50 via-orange-50/80 to-rose-50/70 border border-orange-200/80 shadow-2xs">
+                  <span className="text-[#EA580C] text-xs shrink-0">✦</span>
+                  <p className="bg-gradient-to-r from-[#C2410C] via-[#B45309] to-[#9A3412] bg-clip-text text-transparent font-sans font-bold text-xs sm:text-sm leading-snug text-center xl:text-left">
+                    {badgeText}
+                  </p>
+                </div>
               </div>
 
               {/* Title */}
-              <h1 className="font-serif font-bold text-[#1f1a17] text-xl sm:text-2xl lg:text-3xl leading-tight mb-1.5 lg:mb-2 text-center xl:text-left">
+              <h1 className="font-serif font-bold text-[#1f1a17] text-xl sm:text-2xl lg:text-3xl leading-tight mb-1 text-center xl:text-left">
                 {puja.title}
               </h1>
 
@@ -1282,20 +1285,20 @@ export default function PujaDetailClient({
       <div data-reveal className="xl:hidden w-full bg-white border-b border-stone-200/90 py-3 sm:py-3.5">
         {/* Mobile layout: stats and buttons cleanly proportioned */}
         <div className="md:hidden w-full px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2.5">
-          <div className="flex items-center justify-between flex-1 min-w-0 pr-1">
+          <div className="flex items-center justify-between flex-1 min-w-0 py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-amber-50/80 border border-amber-200/70 shadow-2xs">
             <div className="text-center flex-1 min-w-0 px-0.5">
-              <span className="block text-[11px] font-extrabold text-[#1f1a17] leading-tight whitespace-nowrap">10M+</span>
-              <span className="text-[9px] text-stone-500 font-medium block mt-0.5 leading-tight truncate">Pujas</span>
+              <span className="block text-[11px] font-black text-[#C2410C] leading-tight whitespace-nowrap">10M+</span>
+              <span className="text-[9px] text-stone-700 font-semibold block mt-0.5 leading-tight truncate">Pujas</span>
             </div>
-            <div className="w-[1px] h-5 bg-stone-200 shrink-0 mx-0.5" />
+            <div className="w-[1px] h-5 bg-amber-200/90 shrink-0 mx-0.5" />
             <div className="text-center flex-1 min-w-0 px-0.5">
-              <span className="block text-[11px] font-extrabold text-[#1f1a17] leading-tight whitespace-nowrap">180+</span>
-              <span className="text-[9px] text-stone-500 font-medium block mt-0.5 leading-tight truncate">Pandits</span>
+              <span className="block text-[11px] font-black text-[#C2410C] leading-tight whitespace-nowrap">180+</span>
+              <span className="text-[9px] text-stone-700 font-semibold block mt-0.5 leading-tight truncate">Pandits</span>
             </div>
-            <div className="w-[1px] h-5 bg-stone-200 shrink-0 mx-0.5" />
+            <div className="w-[1px] h-5 bg-amber-200/90 shrink-0 mx-0.5" />
             <div className="text-center flex-1 min-w-0 px-0.5">
-              <span className="block text-[11px] font-extrabold text-[#1f1a17] leading-tight whitespace-nowrap">25+ Yrs</span>
-              <span className="text-[9px] text-stone-500 font-medium block mt-0.5 leading-tight truncate">Vedic Seva</span>
+              <span className="block text-[11px] font-black text-[#C2410C] leading-tight whitespace-nowrap">25+ Yrs</span>
+              <span className="text-[9px] text-stone-700 font-semibold block mt-0.5 leading-tight truncate">Vedic Seva</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0 pl-1 border-l border-stone-200/80">
@@ -1316,27 +1319,28 @@ export default function PujaDetailClient({
         </div>
 
         {/* Tablet layout (768px - 1279px): all 5 items equal space */}
-        <div className="hidden md:flex xl:hidden w-full px-6 md:px-8 items-center max-w-[1350px] mx-auto">
-          {/* Stat 1 */}
-          <div className="flex-1 flex flex-col items-center justify-center text-center">
-            <span className="block text-base font-extrabold text-[#1f1a17] leading-tight">10M+</span>
-            <span className="text-xs text-stone-500 font-medium block mt-0.5 leading-tight">pujas performed</span>
+        <div className="hidden md:flex xl:hidden w-full px-6 md:px-8 items-center gap-3 max-w-[1350px] mx-auto">
+          <div className="flex-1 flex items-center justify-between py-2 px-3 rounded-xl bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-amber-50/80 border border-amber-200/70 shadow-2xs">
+            {/* Stat 1 */}
+            <div className="flex-1 flex flex-col items-center justify-center text-center">
+              <span className="block text-base font-black text-[#C2410C] leading-tight">10M+</span>
+              <span className="text-xs text-stone-700 font-semibold block mt-0.5 leading-tight">pujas performed</span>
+            </div>
+            <div className="w-[1px] h-7 bg-amber-200/90 shrink-0" />
+            {/* Stat 2 */}
+            <div className="flex-1 flex flex-col items-center justify-center text-center">
+              <span className="block text-base font-black text-[#C2410C] leading-tight">180+</span>
+              <span className="text-xs text-stone-700 font-semibold block mt-0.5 leading-tight">scholars and priests</span>
+            </div>
+            <div className="w-[1px] h-7 bg-amber-200/90 shrink-0" />
+            {/* Stat 3 */}
+            <div className="flex-1 flex flex-col items-center justify-center text-center">
+              <span className="block text-base font-black text-[#C2410C] leading-tight">25+ years</span>
+              <span className="text-xs text-stone-700 font-semibold block mt-0.5 leading-tight">of Vedic expertise</span>
+            </div>
           </div>
-          <div className="w-[1px] h-7 bg-stone-200 shrink-0" />
-          {/* Stat 2 */}
-          <div className="flex-1 flex flex-col items-center justify-center text-center">
-            <span className="block text-base font-extrabold text-[#1f1a17] leading-tight">180+</span>
-            <span className="text-xs text-stone-500 font-medium block mt-0.5 leading-tight">scholars and priests</span>
-          </div>
-          <div className="w-[1px] h-7 bg-stone-200 shrink-0" />
-          {/* Stat 3 */}
-          <div className="flex-1 flex flex-col items-center justify-center text-center">
-            <span className="block text-base font-extrabold text-[#1f1a17] leading-tight">25+ years</span>
-            <span className="text-xs text-stone-500 font-medium block mt-0.5 leading-tight">of Vedic expertise</span>
-          </div>
-          <div className="w-[1px] h-7 bg-stone-200 shrink-0" />
           {/* Wishlist */}
-          <div className="flex-1 flex items-center justify-center">
+          <div className="shrink-0 flex items-center justify-center">
             <WishlistButton
               itemId={puja._id}
               className="w-10 h-10 rounded-full border border-stone-300 hover:border-stone-500 bg-white flex items-center justify-center text-stone-700 shadow-2xs hover:bg-stone-50 transition-all active:scale-95"
@@ -1345,7 +1349,7 @@ export default function PujaDetailClient({
           </div>
           <div className="w-[1px] h-7 bg-stone-200 shrink-0" />
           {/* Share */}
-          <div className="flex-1 flex items-center justify-center">
+          <div className="shrink-0 flex items-center justify-center">
             <button
               type="button"
               aria-label="Share puja"
