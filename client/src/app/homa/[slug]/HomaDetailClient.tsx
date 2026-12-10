@@ -1099,7 +1099,7 @@ export default function PujaDetailClient({
                 conductedCount={(homa as any).conductedCount}
                 ratingValue={(homa as any).ratingValue}
                 reviewsCount={(homa as any).reviewsCount}
-                label="homas conducted"
+                label={(homa as any).conductedLabel || "homas conducted"}
               />
 
               {/* Subtitle / Description with Read More / Read Less option */}

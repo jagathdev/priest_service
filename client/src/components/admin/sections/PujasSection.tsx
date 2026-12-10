@@ -113,6 +113,13 @@ export default function AdminPujasPage() {
       section: "Basic & Header Info",
     },
     {
+      name: "conductedLabel",
+      label: "Conducted Label",
+      type: "text",
+      placeholder: "pujas conducted",
+      section: "Basic & Header Info",
+    },
+    {
       name: "ratingValue",
       label: "Rating (e.g. 4.9)",
       type: "number",

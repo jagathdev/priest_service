@@ -112,6 +112,13 @@ export default function AdminHomasPage() {
       section: "Basic & Header Info",
     },
     {
+      name: "conductedLabel",
+      label: "Conducted Label",
+      type: "text",
+      placeholder: "homas conducted",
+      section: "Basic & Header Info",
+    },
+    {
       name: "ratingValue",
       label: "Rating (e.g. 4.9)",
       type: "number",

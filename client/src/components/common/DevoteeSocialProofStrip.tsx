@@ -38,24 +38,24 @@ export default function DevoteeSocialProofStrip({
             />
           ))}
         </div>
-        <div className="text-left">
-          <div className="text-sm font-black text-[#EA580C] leading-none">
+        <div className="flex items-baseline gap-1.5 flex-wrap text-left">
+          <span className="text-lg sm:text-xl font-black text-[#EA580C] leading-none">
             {(typeof conductedCount === "string" && conductedCount) || "10K+"}
-          </div>
-          <div className="text-[11px] text-stone-500 font-medium leading-tight mt-0.5">
+          </span>
+          <span className="text-sm sm:text-base text-stone-700 font-semibold leading-tight">
             {label}
-          </div>
+          </span>
         </div>
       </div>
 
       <div className="text-center shrink-0">
-        <div className="text-[11px] sm:text-xs text-stone-600 font-semibold leading-none">Ratings</div>
+        <div className="text-xs text-stone-700 font-bold leading-none">Ratings</div>
         <div className="flex items-center gap-1.5 mt-1 border-b-2 border-dotted border-emerald-500 pb-0.5">
-          <span className="text-amber-400 text-sm sm:text-base leading-none">★</span>
-          <span className="text-sm sm:text-base font-black text-emerald-700 leading-none">
+          <span className="text-amber-400 text-base sm:text-lg leading-none">★</span>
+          <span className="text-base sm:text-lg font-black text-emerald-700 leading-none">
             {ratingValue ?? 4.9}
           </span>
-          <span className="text-xs sm:text-sm font-bold text-stone-700 leading-none">
+          <span className="text-xs sm:text-sm font-bold text-stone-800 leading-none">
             ({reviewsCount || "20K+"})
           </span>
         </div>

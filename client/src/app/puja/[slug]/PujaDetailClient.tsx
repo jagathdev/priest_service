@@ -1041,7 +1041,7 @@ export default function PujaDetailClient({
                 conductedCount={(puja as any).conductedCount}
                 ratingValue={(puja as any).ratingValue}
                 reviewsCount={(puja as any).reviewsCount}
-                label="pujas conducted"
+                label={(puja as any).conductedLabel || "pujas conducted"}
               />
 
               {/* Subtitle / Description with Read More / Read Less option */}
