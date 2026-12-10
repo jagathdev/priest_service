@@ -10,6 +10,8 @@ import { XMarkIcon } from "@heroicons/react/24/solid";
 import WishlistButton from "@/components/common/WishlistButton";
 import PujaCountdownCard from "@/components/common/PujaCountdownCard";
 import DevoteeSocialProofStrip from "@/components/common/DevoteeSocialProofStrip";
+import ProcedureTimeline from "@/components/common/ProcedureTimeline";
+import HowToBookTimeline from "@/components/common/HowToBookTimeline";
 import ShareModal from "@/components/common/ShareModal";
 import GalleryLightboxModal from "@/components/common/GalleryLightboxModal";
 import Image from "next/image";
@@ -1249,31 +1251,41 @@ export default function PujaDetailClient({
           <Sparkles key="sp" className="w-3.5 h-3.5" />,
           <Check key="c" className="w-3.5 h-3.5" />
         ];
+        const iconColors = [
+          "text-[#00B05F]",
+          "text-blue-600",
+          "text-[#800000]",
+          "text-[#EA580C]",
+          "text-amber-600",
+          "text-emerald-600",
+        ];
         const badgeList = (Array.isArray(puja.trustBadges) && puja.trustBadges.length > 0)
-          ? puja.trustBadges.map((text, i) => ({ icon: icons[i % icons.length], text }))
-          : defaultBadges;
+          ? puja.trustBadges.map((text, i) => ({ icon: icons[i % icons.length], color: iconColors[i % iconColors.length], text }))
+          : defaultBadges.map((b, i) => ({ ...b, color: iconColors[i % iconColors.length] }));
 
         // Two identical tracks with badges repeated twice each, separated with pr-8 sm:pr-12 for 100% seamless infinite loop without blank gaps below 1440px
         const trackBadges = [...badgeList, ...badgeList];
 
         return (
-          <div data-reveal className="w-full bg-[#F1F5F9] border-y border-slate-200 py-3.5 sm:py-4.5 overflow-hidden">
-            {/* Continuous Marquee on all screens */}
-            <div className="overflow-hidden w-full relative">
-              <div className="flex animate-marquee">
-                <div className="flex shrink-0 items-center gap-8 sm:gap-12 pr-8 sm:pr-12 text-xs sm:text-sm font-bold text-[#00B05F]">
-                  {trackBadges.map((b, idx) => (
-                    <span key={`t1-${idx}`} className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-                      <span className="bg-white text-[#00B05F] shadow-2xs rounded-full p-1.5 flex items-center justify-center shrink-0">{b.icon}</span> {b.text}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex shrink-0 items-center gap-8 sm:gap-12 pr-8 sm:pr-12 text-xs sm:text-sm font-bold text-[#00B05F]" aria-hidden="true">
-                  {trackBadges.map((b, idx) => (
-                    <span key={`t2-${idx}`} className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-                      <span className="bg-white text-[#00B05F] shadow-2xs rounded-full p-1.5 flex items-center justify-center shrink-0">{b.icon}</span> {b.text}
-                    </span>
-                  ))}
+          <div data-reveal className="px-3 sm:px-6 my-3">
+            <div className="w-full max-w-[1350px] mx-auto bg-white border border-stone-200/90 rounded-full py-2.5 sm:py-3 shadow-xs overflow-hidden">
+              {/* Continuous Marquee on all screens */}
+              <div className="overflow-hidden w-full relative">
+                <div className="flex animate-marquee">
+                  <div className="flex shrink-0 items-center gap-8 sm:gap-12 pr-8 sm:pr-12 text-xs sm:text-sm font-semibold text-stone-800">
+                    {trackBadges.map((b, idx) => (
+                      <span key={`t1-${idx}`} className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                        <span className={`${b.color} flex items-center justify-center shrink-0`}>{b.icon}</span> {b.text}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-8 sm:gap-12 pr-8 sm:pr-12 text-xs sm:text-sm font-semibold text-stone-800" aria-hidden="true">
+                    {trackBadges.map((b, idx) => (
+                      <span key={`t2-${idx}`} className="flex items-center gap-2 shrink-0 whitespace-nowrap">
+                        <span className={`${b.color} flex items-center justify-center shrink-0`}>{b.icon}</span> {b.text}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1363,11 +1375,11 @@ export default function PujaDetailClient({
       </div>
 
       {/* ── 3. Sticky Sub-navigation Tabs Bar ── */}
-      <div className="sticky top-[60px] sm:top-[68px] lg:top-[70px] xl:top-[76px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90 shadow-xs pt-1 sm:pt-2 w-full">
+      <div className="sticky top-[60px] sm:top-[68px] lg:top-[70px] xl:top-[76px] z-30 bg-white/95 backdrop-blur-md border-b border-[#ECD9C3]/80 shadow-xs py-2 w-full">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-10">
           <div
             ref={tabsContainerRef}
-            className="w-full flex items-center justify-start lg:justify-between overflow-x-auto no-scrollbar gap-7 sm:gap-6 lg:gap-8 text-xs sm:text-sm font-bold text-stone-600 scroll-smooth px-3 sm:px-1"
+            className="w-full flex items-center justify-start lg:justify-between overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold scroll-smooth bg-[#FAF6F0] border border-[#ECD9C3]/80 rounded-full p-1.5"
           >
             {subNavTabs.map((tab) => (
               <a
@@ -1379,15 +1391,12 @@ export default function PujaDetailClient({
                   setActiveTab(tab.id);
                   const el = document.getElementById(tab.id);
                   if (el) {
-                    const headerHeight = window.innerWidth < 640 ? 110 : window.innerWidth < 1024 ? 120 : 130;
+                    const headerHeight = window.innerWidth < 640 ? 120 : window.innerWidth < 1024 ? 136 : 156;
                     const y = el.getBoundingClientRect().top + window.pageYOffset - headerHeight;
                     window.scrollTo({ top: y, behavior: "smooth" });
                   }
                 }}
-                className={`py-3 sm:py-3.5 px-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${activeTab === tab.id
-                  ? "border-[#00B05F] text-[#00B05F]"
-                  : "border-transparent hover:text-stone-900"
-                  }`}
+                className={`py-1.5 sm:py-2 px-3.5 sm:px-4 rounded-full transition-all whitespace-nowrap shrink-0 ${activeTab === tab.id ? "bg-[#D45500] text-white shadow-sm" : "text-stone-700 hover:text-[#9A3412] hover:bg-white/80"}`}
               >
                 {tab.label}
               </a>
@@ -1475,42 +1484,7 @@ export default function PujaDetailClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-                {howToBookList.map((step: any, idx: number) => {
-                  const stepNum = step.stepNumber || idx + 1;
-                  const formattedNum = String(stepNum).padStart(2, "0");
-                  return (
-                    <div
-                      key={idx}
-                      className="relative bg-gradient-to-b from-[#FFFDF9] to-[#FFF9F0] border border-[#ECD9C3] rounded-3xl p-5 sm:p-5 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-[#D99B52] transition-all duration-300 group"
-                    >
-                      <div>
-                        {/* Step Header Badge */}
-                        <div className="flex items-center justify-between mb-3.5">
-                          <span className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#E65100]/15 via-[#F97316]/10 to-amber-100/60 border border-[#F0CA9E] text-[#C2410C] font-black text-sm flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-                            {formattedNum}
-                          </span>
-                          <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#C2410C]/70">
-                            Step {stepNum}
-                          </span>
-                        </div>
-
-                        {/* Step Title */}
-                        <h3 className="font-serif font-extrabold text-[#1f1a17] text-base sm:text-lg mb-2 leading-tight">
-                          {step.title}
-                        </h3>
-
-                        {/* Step Description */}
-                        <p className="text-stone-600 text-xs sm:text-[13px] leading-relaxed font-medium">
-                          {step.description}
-                        </p>
-                      </div>
-
-                      <div className="w-full h-1 bg-gradient-to-r from-[#E65100]/20 via-[#F97316]/40 to-transparent rounded-full mt-4" />
-                    </div>
-                  );
-                })}
-              </div>
+              <HowToBookTimeline steps={howToBookList} />
             </section>
           )}
 
@@ -1529,26 +1503,21 @@ export default function PujaDetailClient({
               </div>
 
               {/* Seamless list without separated card boxes */}
-              <div className="bg-gradient-to-b from-[#FFFDF9] via-white to-[#FFFDF9] border border-[#f0e4d0] rounded-3xl p-6 sm:p-8 shadow-xs divide-y divide-amber-100/70">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {whenToDoList.map((item: any, idx: number) => {
                   return (
                     <div
                       key={idx}
-                      className="py-4 sm:py-5 first:pt-0 last:pb-0 flex items-start gap-3.5 sm:gap-4 transition-colors hover:bg-amber-50/40 -mx-3 px-3 sm:-mx-4 sm:px-4 rounded-xl"
+                      className="bg-[#FAF6F0]/70 border border-[#ECD9C3] border-l-4 border-l-[#D45500] rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 hover:shadow-sm transition-all"
                     >
-                      {/* Sacred Flame / Diya Icon Bullet */}
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#E65100]/15 to-amber-100/80 border border-[#F0CA9E] flex items-center justify-center shrink-0 mt-0.5 text-[#C2410C] shadow-2xs">
-                        <Flame className="w-4 h-4 text-[#C2410C]" fill="#C2410C" strokeWidth={1.5} />
+                      <div className="w-9 h-9 rounded-xl bg-[#FFF3E6] border border-[#ECD9C3] flex items-center justify-center shrink-0 mt-0.5 text-[#D45500]">
+                        <Flame className="w-4 h-4 text-[#D45500]" fill="#D45500" strokeWidth={1.5} />
                       </div>
-
                       <div className="flex-1 min-w-0">
-                        {/* Title */}
-                        <h3 className="font-serif font-bold text-stone-900 text-base sm:text-[17px] mb-1 leading-snug">
+                        <h3 className="font-serif font-bold text-[#1f1a17] text-base mb-1 leading-snug">
                           {item.title}
                         </h3>
-
-                        {/* Description */}
-                        <p className="text-stone-600 text-xs sm:text-[14px] leading-relaxed font-medium">
+                        <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
                           {item.description}
                         </p>
                       </div>
@@ -1617,12 +1586,12 @@ export default function PujaDetailClient({
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1f1a17] mb-6">Puja Benefits</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               {benefitsList.map((b, idx) => (
-                <div key={idx} data-reveal data-delay={((idx % 4) * 100).toString()} className="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex items-center sm:items-start gap-3.5 sm:gap-4 shadow-xs hover:shadow-md transition-shadow min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#800000] text-white flex items-center justify-center shrink-0 font-bold text-base shadow-xs">
+                <div key={idx} data-reveal data-delay={((idx % 4) * 100).toString()} className="group bg-[#FAF6F0]/70 border border-[#ECD9C3] hover:border-[#D45500]/40 rounded-2xl p-5 flex items-start gap-4 shadow-2xs transition-colors min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#D45500] text-white flex items-center justify-center shrink-0 font-bold text-base shadow-2xs">
                     {b.icon || "❖"}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-stone-900 text-sm sm:text-base mb-1 leading-snug">{b.title}</h3>
+                    <h3 className="font-serif font-bold text-[#1f1a17] text-base mb-1 leading-snug">{b.title}</h3>
                     <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">{b.description}</p>
                   </div>
                 </div>
@@ -1633,25 +1602,13 @@ export default function PujaDetailClient({
           {/* Section: Puja Procedure */}
           <section id="process" data-reveal className="scroll-mt-36">
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1f1a17] mb-6">Puja Procedure</h2>
-            <div className="space-y-4">
-              {processList.map((step, idx) => (
-                <div key={idx} data-reveal data-delay={((idx % 4) * 100).toString()} className="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 flex items-center sm:items-start gap-3.5 sm:gap-4 shadow-xs min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#800000] text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-xs">
-                    {String(idx + 1).padStart(2, "0")}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-stone-900 text-sm sm:text-base mb-1 leading-snug">{step.title}</h3>
-                    <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">{step.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ProcedureTimeline steps={processList} />
           </section>
 
           {/* Section: Temple Details */}
           <section id="temple" data-reveal className="scroll-mt-36">
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1f1a17] mb-6">Temple Details</h2>
-            <div className="bg-white border border-stone-200/90 rounded-3xl flex flex-col md:flex-row gap-6 items-center shadow-xs overflow-hidden">
+            <div className="bg-[#FAF6F0]/70 border border-[#ECD9C3] rounded-3xl flex flex-col md:flex-row gap-6 items-center shadow-2xs overflow-hidden p-4 sm:p-5">
               {templeImage && (
                 <div className="w-full md:w-1/3 h-48 rounded-2xl overflow-hidden bg-stone-100 shrink-0 relative">
                   <Image
@@ -1664,9 +1621,9 @@ export default function PujaDetailClient({
                   />
                 </div>
               )}
-              <div className="flex-1 p-5 text-center sm:text-left">
-                <h3 className="font-serif font-bold text-stone-900 text-xl mb-2">{templeVenueText}</h3>
-                <p className="text-stone-600 text-xs sm:text-sm leading-relaxed font-medium mb-4">
+              <div className="flex-1 p-2 sm:p-3 text-center sm:text-left">
+                <h3 className="font-serif font-bold text-[#9A3412] text-xl sm:text-2xl mb-2">{templeVenueText}</h3>
+                <p className="text-stone-700 text-xs sm:text-sm leading-relaxed font-medium mb-4">
                   {templeNoteText}
                 </p>
                 <span className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-bold text-[#F47820]">
@@ -1684,12 +1641,12 @@ export default function PujaDetailClient({
                 const title = typeof inc === "string" ? inc : inc.title || inc.name || `Inclusion ${idx + 1}`;
                 const desc = typeof inc === "string" ? "Included in your sacred booking." : inc.description || "Included in your sacred booking.";
                 return (
-                  <div key={idx} data-reveal data-delay={((idx % 4) * 100).toString()} className="bg-white border border-stone-200/90 rounded-2xl p-5 flex items-start gap-4 shadow-xs">
-                    <div className="w-10 h-10 rounded-xl bg-[#800000] text-white flex items-center justify-center shrink-0 font-bold text-sm">
+                  <div key={idx} data-reveal data-delay={((idx % 4) * 100).toString()} className="bg-[#FAF6F0]/70 border border-[#ECD9C3] hover:border-[#D45500]/40 rounded-2xl p-5 flex items-start gap-4 shadow-2xs transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-[#D45500] text-white flex items-center justify-center shrink-0 font-bold text-sm shadow-2xs">
                       {String(idx + 1).padStart(2, "0")}
                     </div>
                     <div>
-                      <h3 className="font-bold text-stone-900 text-sm sm:text-base mb-1">{title}</h3>
+                      <h3 className="font-serif font-bold text-[#1f1a17] text-base mb-1 leading-snug">{title}</h3>
                       {desc && <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">{desc}</p>}
                     </div>
                   </div>
@@ -1702,25 +1659,41 @@ export default function PujaDetailClient({
           <section id="faqs" data-reveal className="scroll-mt-36">
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1f1a17] mb-6">Frequently Asked Questions (FAQs)</h2>
             <div className="space-y-3">
-              {faqList.map((faq, idx) => (
-                <div
-                  key={idx}
-                  onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                  className={`border rounded-2xl px-5 py-4 transition-all duration-300 cursor-pointer select-none ${openFaqIndex === idx ? 'border-[#00B05F] bg-white shadow-xs' : 'border-stone-200 bg-[#faf9f6]'}`}
-                >
-                  <div className="flex justify-between items-center">
-                    <h4 className="text-sm sm:text-base font-bold text-stone-800">{faq.question}</h4>
-                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ml-4 ${openFaqIndex === idx ? 'bg-[#00B05F] text-white' : 'bg-stone-200 text-stone-600'}`}>
-                      {openFaqIndex === idx ? '−' : '+'}
+              {faqList.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className={`border rounded-2xl px-5 py-4 transition-all duration-300 cursor-pointer select-none ${isOpen
+                      ? "border-[#D45500]/50 bg-[#FAF6F0] shadow-xs"
+                      : "border-[#ECD9C3]/80 bg-white hover:border-[#D45500]/30"
+                      }`}
+                  >
+                    <div className="flex justify-between items-center gap-4">
+                      <h4
+                        className={`text-sm sm:text-base font-bold transition-colors ${isOpen ? "text-[#9A3412]" : "text-[#1f1a17]"
+                          }`}
+                      >
+                        {faq.question}
+                      </h4>
+                      <div
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0 transition-all ${isOpen
+                          ? "bg-[#D45500] text-white"
+                          : "bg-[#FFF3E6] text-[#D45500]"
+                          }`}
+                      >
+                        {isOpen ? "−" : "+"}
+                      </div>
                     </div>
+                    {isOpen && (
+                      <div className="mt-3 text-xs sm:text-sm text-stone-600 leading-relaxed border-t border-[#ECD9C3]/70 pt-3">
+                        {faq.answer}
+                      </div>
+                    )}
                   </div>
-                  {openFaqIndex === idx && (
-                    <div className="mt-3 text-xs sm:text-sm text-stone-600 leading-relaxed border-t border-stone-100 pt-3">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 
@@ -1868,29 +1841,35 @@ export default function PujaDetailClient({
         <div className="lg:col-span-4 space-y-6 pt-0 pb-16 sm:pb-20 lg:pb-36">
 
           {/* Dedicated Vedic Puja Sticky Card */}
-          <div data-reveal className="bg-[#ffffff] border border-[#f0e4d0] rounded-3xl p-5 sm:p-6 pb-6 sm:pb-8 shadow-xs static lg:sticky lg:top-[140px] xl:top-[144px] space-y-4 sm:space-y-5 mb-0 lg:mb-28">
-            <div className="flex items-center gap-3">
-
+          <div data-reveal className="bg-[#FAF6F0]/80 border border-[#ECD9C3] rounded-3xl p-4 shadow-xs static lg:sticky lg:top-[144px] xl:top-[148px] space-y-2.5 mb-0 lg:mb-28">
+            <div className="flex items-center gap-3 pb-2 border-b border-[#ECD9C3]/80">
+              <div className="w-10 h-10 rounded-xl bg-[#D45500] text-white flex items-center justify-center shrink-0 font-bold text-base shadow-2xs">
+                ✦
+              </div>
               <div>
-                <h3 className="font-serif font-bold text-stone-900 text-base">Dedicated Vedic Puja</h3>
-                <span className="text-xs text-stone-500 font-semibold">100% Authentic Rituals</span>
+                <h3 className="font-serif font-bold text-[#1f1a17] text-lg leading-tight">Dedicated Vedic Puja</h3>
+                <span className="text-xs text-[#9A3412] font-semibold">100% Authentic Rituals</span>
               </div>
             </div>
 
             <div className="space-y-2.5 text-xs sm:text-sm text-stone-700 font-medium">
               <div className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#00B05F] shrink-0 mt-0.5" strokeWidth={3} />
+                <span className="w-5 h-5 rounded-full bg-[#E6F7EF] text-[#00B05F] flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                </span>
                 <span>Personalized Sankalpam performed with your Name, Gotra &amp; Wish</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <Check className="w-4 h-4 text-[#00B05F] shrink-0 mt-0.5" strokeWidth={3} />
+                <span className="w-5 h-5 rounded-full bg-[#E6F7EF] text-[#00B05F] flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                </span>
                 <span>Full Puja Video Recording delivered on WhatsApp within 48 hours</span>
               </div>
             </div>
 
             {/* WhatsApp Agent Container with Dedicated Margin & Padding */}
-            <div className="border-t border-[#f0e4d0] pt-5 mt-4 mb-2 pb-1">
-              <h4 className="font-bold text-stone-900 text-sm mb-1.5">Unsure which puja to book?</h4>
+            <div className="border-t border-[#ECD9C3] pt-4 mt-4 mb-1">
+              <h4 className="font-serif font-bold text-[#1f1a17] text-base mb-1">Unsure which puja to book?</h4>
               <p className="text-stone-600 text-xs mb-3.5 leading-relaxed font-medium">
                 Our devotee care team is available 24/7. Reach them on WhatsApp.
               </p>
@@ -1899,7 +1878,7 @@ export default function PujaDetailClient({
                   href="https://wa.me/919677391109"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full bg-[#00B05F] hover:bg-[#008F4C] text-white font-extrabold text-xs sm:text-sm py-3 px-4 rounded-full transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full bg-[#00B05F] hover:bg-[#008F4C] text-white font-extrabold text-xs sm:text-sm py-2.5 px-4 rounded-full transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   <i className="fa-brands fa-whatsapp text-lg text-white"></i>
                   <span>Get Free Puja Guidance</span>
