@@ -7,6 +7,7 @@ function useIsClient() {
   return useSyncExternalStore(emptySubscribe, () => true, () => false);
 }
 import { MapPin, Calendar } from "lucide-react";
+import Image from "next/image";
 
 interface PujaCountdownCardProps {
   templeVenue?: string;
@@ -312,48 +313,6 @@ export default function PujaCountdownCard({
         </div>
       )}
 
-      {/* Devotee Avatars + Conducted Count + Ratings Strip */}
-      <div className="mt-1 pt-1 border-t border-[#ECD9C3]/70 flex items-center justify-between gap-4 pr-2 sm:pr-6">
-        <div className="flex items-center gap-2">
-          <div className="flex -space-x-2 shrink-0">
-            {[
-              "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=80&h=80&fit=crop&crop=faces",
-              "https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=80&h=80&fit=crop&crop=faces",
-              "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&h=80&fit=crop&crop=faces",
-              "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=80&h=80&fit=crop&crop=faces",
-              "https://images.unsplash.com/photo-1595152772835-219674b2a8a6?w=80&h=80&fit=crop&crop=faces",
-            ].map((src, idx) => (
-              <img
-                key={idx}
-                src={src}
-                alt={`Devotee ${idx + 1}`}
-                className="w-6 h-6 rounded-full object-cover ring-2 ring-white shadow-xs"
-              />
-            ))}
-          </div>
-          <div className="text-left">
-            <div className="text-sm font-black text-[#EA580C] leading-none">
-              {(typeof conductedCount === "string" && conductedCount) || "10K+"}
-            </div>
-            <div className="text-[11px] text-stone-500 font-medium leading-tight mt-0.5">
-              pujas conducted
-            </div>
-          </div>
-        </div>
-
-        <div className="text-center shrink-0">
-          <div className="text-[11px] sm:text-xs text-stone-600 font-semibold leading-none">Ratings</div>
-          <div className="flex items-center gap-1.5 mt-1 border-b-2 border-dotted border-emerald-500 pb-0.5">
-            <span className="text-amber-400 text-sm sm:text-base leading-none">★</span>
-            <span className="text-sm sm:text-base font-black text-emerald-700 leading-none">
-              {ratingValue ?? 4.9}
-            </span>
-            <span className="text-xs sm:text-sm font-bold text-stone-700 leading-none">
-              ({reviewsCount || "20K+"})
-            </span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

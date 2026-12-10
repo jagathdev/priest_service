@@ -9,6 +9,7 @@ import { checkAuthStatus } from "@/lib/authCheck";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import WishlistButton from "@/components/common/WishlistButton";
 import PujaCountdownCard from "@/components/common/PujaCountdownCard";
+import DevoteeSocialProofStrip from "@/components/common/DevoteeSocialProofStrip";
 import ShareModal from "@/components/common/ShareModal";
 import GalleryLightboxModal from "@/components/common/GalleryLightboxModal";
 import Image from "next/image";
@@ -1094,8 +1095,15 @@ export default function PujaDetailClient({
                 );
               })()}
 
+              <DevoteeSocialProofStrip
+                conductedCount={(homa as any).conductedCount}
+                ratingValue={(homa as any).ratingValue}
+                reviewsCount={(homa as any).reviewsCount}
+                label="homas conducted"
+              />
+
               {/* Subtitle / Description with Read More / Read Less option */}
-              <div className="mb-1.5 text-center xl:text-left">
+              {/* <div className="mb-1.5 text-center xl:text-left">
                 <p className="text-stone-600 text-xs sm:text-[13px] font-medium leading-relaxed transition-all inline">
                   {descriptionText && descriptionText.length > 130 && !isDescExpanded
                     ? `${descriptionText.slice(0, 130).trim()}...`
@@ -1110,7 +1118,7 @@ export default function PujaDetailClient({
                     {isDescExpanded ? "Read Less" : "Read More"}
                   </button>
                 )}
-              </div>
+              </div> */}
 
               {/* Dynamic Countdown & Temple Card fetched from Dashboard */}
               <PujaCountdownCard
