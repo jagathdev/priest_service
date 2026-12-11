@@ -486,7 +486,7 @@ export default function AdminServiceDispatchPage() {
                           const activeAddr: any = ord.deliveryAddress?.addressLine1 ? ord.deliveryAddress : customerDefaultAddr;
 
                           if (activeAddr && activeAddr.addressLine1) {
-                            const recipientName = activeAddr.name || activeAddr.fullName || "Devotee";
+                            const recipientName = activeAddr.name || activeAddr.fullName || "";
                             return (
                               <div className="mt-1" title={`${recipientName} - ${activeAddr.addressLine1}, ${activeAddr.city} - ${activeAddr.pincode}`}>
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-300">

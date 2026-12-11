@@ -286,7 +286,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     );
   }
 
-  const devoteeName = user.name || "Devotee";
+  const devoteeName = user.name || "";
   const initial = devoteeName.trim().charAt(0).toUpperCase() || "D";
   const avatarClass = getAvatarBg(devoteeName);
   const waPhone = (user.whatsappNumber || user.mobileNumber || "").replace(/\D/g, "");

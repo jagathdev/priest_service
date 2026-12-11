@@ -59,7 +59,7 @@ export const submitOrderFeedback = async (req, res) => {
         order: order._id,
         orderNumber: order.orderNumber || "",
         user: order.customer || req.user?._id || null,
-        devoteeName: order.customerName || order.participants?.[0]?.name || "Devotee",
+        devoteeName: order.customerName || order.participants?.[0]?.name || "",
         mobileNumber: order.mobileNumber || "",
         whatsappNumber: order.whatsappNumber || order.mobileNumber || "",
         email: order.email || order.customerEmail || "",

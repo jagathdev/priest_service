@@ -343,7 +343,7 @@ function SuccessContent() {
       // Format new address according to user.addresses schema
       const newAddressItem = {
         type: "Home",
-        name: (formData.fullName || user?.name || "Devotee").trim(),
+        name: (formData.fullName || user?.name || "").trim(),
         phone: (formData.phone || user?.mobileNumber || user?.whatsappNumber || "").trim(),
         addressLine1: formData.addressLine1.trim(),
         addressLine2: (formData.addressLine2 || formData.landmark || "").trim(),
@@ -612,7 +612,7 @@ function SuccessContent() {
                           <span>Delivery Address Confirmed</span>
                         </div>
                         <p className="font-semibold text-stone-900 pt-1">
-                          {orderData.deliveryAddress.fullName || "Devotee"} ({orderData.deliveryAddress.phone})
+                          {orderData.deliveryAddress.fullName || ""} ({orderData.deliveryAddress.phone})
                         </p>
                         <p className="text-stone-600">
                           {orderData.deliveryAddress.addressLine1}

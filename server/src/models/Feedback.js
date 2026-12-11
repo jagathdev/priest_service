@@ -22,7 +22,7 @@ const feedbackSchema = new mongoose.Schema(
     },
     devoteeName: {
       type: String,
-      default: "Devotee",
+      default: "",
       trim: true,
     },
     mobileNumber: {

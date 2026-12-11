@@ -431,7 +431,7 @@ function SankalpContent() {
     const uId = user?.id || user?._id;
     const token = getAuthToken();
     if (uId && token) {
-      const nameToSave = formData.participants[0]?.name.trim() || user?.name || "Devotee";
+      const nameToSave = formData.participants[0]?.name.trim() || user?.name || "";
       apiClient('/api/users/updateProfile', {
         method: "PUT",
         body: JSON.stringify({
@@ -460,7 +460,7 @@ function SankalpContent() {
     try {
       const backendUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
 
-      const userName = formData.participants[0]?.name?.trim() || user?.name || "Devotee";
+      const userName = formData.participants[0]?.name?.trim() || user?.name || "";
       const userPhone = formData.whatsapp || user?.whatsapp || user?.mobileNumber || user?.phone || "";
       const mongoUserId = user?._id || user?.id || user?.customerId || null;
       const userEmail = user?.email || "";

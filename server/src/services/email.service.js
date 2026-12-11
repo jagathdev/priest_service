@@ -69,7 +69,7 @@ export const generateOrderEmailHtml = (order) => {
   const orderNumber = order.orderNumber || `PS-${order._id}`;
   const serviceName = order.itemName || order.pooja || "Sacred Vedic Ritual";
   const serviceType = (order.serviceType || "PUJA").toUpperCase();
-  const customerName = order.customerName || "Devotee";
+  const customerName = order.customerName || "";
   const whatsappNumber = order.whatsappNumber || order.mobileNumber || "Not Provided";
   const totalAmount = Number(order.pricing?.total || order.amount || 0).toLocaleString("en-IN");
   const transactionId = order.paymentDetails?.transactionId || order.transactionId || order.paymentId || "";
@@ -392,7 +392,7 @@ export const sendOrderConfirmationEmail = async (order) => {
  * Generates clean, responsive HTML email template for Customer Query / Support Alerts.
  */
 export const generateCustomerQueryEmailHtml = (query) => {
-  const customerName = query.name || "Devotee";
+  const customerName = query.name || "";
   const mobile = query.mobileNumber || "-";
   const email = query.email || "Not provided";
   const bookingId = query.bookingId || "N/A";
@@ -586,10 +586,10 @@ export const sendCustomerQueryAlertEmail = async (customerQuery) => {
 
     const transporter = getTransporter();
     const fromAddress = process.env.EMAIL_FROM || process.env.SMTP_USER || "support@astroved.com";
-    const subject = `💬 New Devotee Query: ${customerQuery.subject || "Customer Support"} - ${customerQuery.name || "Devotee"}`;
+    const subject = `💬 New Devotee Query: ${customerQuery.subject || "Customer Support"} - ${customerQuery.name || ""}`;
     const html = generateCustomerQueryEmailHtml(customerQuery);
 
-    console.log(`[email.service] 🚀 Sending Customer Query alert for devotee "${customerQuery.name || 'Devotee'}" to:`, emailList);
+    console.log(`[email.service] 🚀 Sending Customer Query alert for devotee "${customerQuery.name || ''}" to:`, emailList);
 
     const results = await Promise.allSettled(
       emailList.map((toEmail) =>

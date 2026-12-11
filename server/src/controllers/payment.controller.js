@@ -162,7 +162,7 @@ export const createPaymentOrder = async (req, res) => {
                 serviceId: serviceId || null,
                 serviceType: pricingCalculation.serviceType || serviceType || "POOJA",
                 customer: authenticatedUserId,
-                customerName: customerName || "Devotee",
+                customerName: customerName || "",
                 itemName: itemName || pooja || "Sacred Ritual",
                 mobileNumber: mobileNumber || "",
                 whatsappNumber: String(whatsappNumber).trim(),
@@ -221,7 +221,7 @@ export const createPaymentOrder = async (req, res) => {
                     $set: {
                         orderNumber: createdOrder.orderNumber || "",
                         user: authenticatedUserId,
-                        userName: customerName || "Devotee",
+                        userName: customerName || "",
                         mobileNumber: mobileNumber || "",
                         whatsappNumber: String(whatsappNumber).trim(),
                         email: req.user?.email || "",
@@ -261,7 +261,7 @@ export const createPaymentOrder = async (req, res) => {
         if (authenticatedUserId) {
             try {
                 const userUpdate = {};
-                if (customerName && customerName.trim() && customerName !== "Devotee") {
+                if (customerName && customerName.trim() && customerName !== "") {
                     userUpdate.name = customerName.trim();
                 }
                 const rawWa = whatsappNumber ? String(whatsappNumber).trim() : "";

@@ -371,8 +371,8 @@ export default function DashboardSection() {
 
                       <td className="py-3 px-3">
                         <Link href={`/admin/orders/${orderId}`} className="block">
-                          <span className="font-bold text-gray-900 line-clamp-2 max-w-[160px] break-words leading-snug group-hover:text-emerald-700 transition" title={booking.customerName || booking.participants?.[0]?.name || "Devotee"}>
-                            {booking.customerName || booking.participants?.[0]?.name || booking.name || "Devotee"}
+                          <span className="font-bold text-gray-900 line-clamp-2 max-w-[160px] break-words leading-snug group-hover:text-emerald-700 transition" title={booking.customerName || booking.participants?.[0]?.name || ""}>
+                            {booking.customerName || booking.participants?.[0]?.name || booking.name || ""}
                           </span>
                         </Link>
                       </td>

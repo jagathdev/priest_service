@@ -36,7 +36,7 @@ const preOrderLeadSchema = new mongoose.Schema(
     },
     userName: {
       type: String,
-      default: "Devotee",
+      default: "",
       trim: true,
     },
     mobileNumber: {

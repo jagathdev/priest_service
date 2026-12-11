@@ -318,7 +318,7 @@ export const exportDispatchExcel = async (req, res) => {
         const line2 = d.addressLine2 ? `, ${d.addressLine2}` : "";
         const landmark = d.landmark ? ` (Landmark: ${d.landmark})` : "";
         const country = d.country ? ` (${d.country})` : "";
-        deliveryAddressStr = `${d.fullName || d.name || ord.customer?.name || ord.customerName || "Devotee"} | Ph: ${d.phone || phoneStr}\n${d.addressLine1}${line2}\n${d.city || ""}, ${d.state || ""} - ${d.pincode || ""}${country}${landmark}`;
+        deliveryAddressStr = `${d.fullName || d.name || ord.customer?.name || ord.customerName || ""} | Ph: ${d.phone || phoneStr}\n${d.addressLine1}${line2}\n${d.city || ""}, ${d.state || ""} - ${d.pincode || ""}${country}${landmark}`;
       } else {
         const isHoma = (ord.serviceType && ["homa", "Homa", "HOMA"].includes(ord.serviceType)) ||
           (ord.itemName && ord.itemName.toLowerCase().includes("homa")) ||

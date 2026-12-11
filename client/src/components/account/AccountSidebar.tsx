@@ -120,10 +120,10 @@ export default function AccountSidebar({
         </div>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-bold text-gray-900 truncate">
-            {user?.name || "Devotee"}
+            {user?.name || ""}
           </div>
           <div className="text-xs text-gray-500 truncate">
-            {user?.mobileNumber ? formatIndianPhoneNumber(user.mobileNumber) : (user?.phone ? formatIndianPhoneNumber(user.phone) : (user?.email || "Devotee"))}
+            {user?.mobileNumber ? formatIndianPhoneNumber(user.mobileNumber) : (user?.phone ? formatIndianPhoneNumber(user.phone) : (user?.email || ""))}
           </div>
         </div>
       </div>

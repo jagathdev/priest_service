@@ -538,7 +538,7 @@ export default function AdminFeedbackPage() {
                 feedbacks.map((fb, idx) => {
                   const itemIndex = (currentPage - 1) * 10 + idx + 1;
                   const effectiveOrderNumber = fb.orderNumber || fb.order?.orderNumber || "—";
-                  const effectiveDevoteeName = fb.devoteeName || fb.order?.devoteeName || "Devotee";
+                  const effectiveDevoteeName = fb.devoteeName || fb.order?.devoteeName || "";
                   const effectiveMobile = fb.mobileNumber || fb.order?.mobileNumber || "";
                   const effectiveWhatsapp = fb.whatsappNumber || effectiveMobile;
                   const effectiveEmail = fb.email || fb.order?.email || "";
@@ -711,7 +711,7 @@ export default function AdminFeedbackPage() {
                     </span>
                     <span className="text-xs text-gray-400">•</span>
                     <span className="text-xs font-semibold text-gray-600">
-                      {viewingFeedback.devoteeName || viewingFeedback.order?.devoteeName || "Devotee"}
+                      {viewingFeedback.devoteeName || viewingFeedback.order?.devoteeName || ""}
                     </span>
                   </div>
                 </div>
@@ -776,7 +776,7 @@ export default function AdminFeedbackPage() {
                     {(viewingFeedback.whatsappNumber || viewingFeedback.mobileNumber) && (
                       <a
                         href={`https://wa.me/${(viewingFeedback.whatsappNumber || viewingFeedback.mobileNumber || "").replace(/\D/g, "")}?text=${encodeURIComponent(
-                          `Namaste ${viewingFeedback.devoteeName || "Devotee"}, thank you for your feedback regarding the ${viewingFeedback.serviceName} ritual.`
+                          `Namaste ${viewingFeedback.devoteeName || ""}, thank you for your feedback regarding the ${viewingFeedback.serviceName} ritual.`
                         )}`}
                         target="_blank"
                         rel="noreferrer"
@@ -793,7 +793,7 @@ export default function AdminFeedbackPage() {
                   <div>
                     <span className="text-gray-400 text-[11px] font-medium block">Devotee Name:</span>
                     <span className="font-bold text-gray-900 mt-0.5 block">
-                      {viewingFeedback.devoteeName || viewingFeedback.order?.devoteeName || "Devotee"}
+                      {viewingFeedback.devoteeName || viewingFeedback.order?.devoteeName || ""}
                     </span>
                   </div>
 
@@ -897,7 +897,7 @@ export default function AdminFeedbackPage() {
             <p className="text-xs text-gray-500 mb-6 leading-relaxed">
               Are you sure you want to delete this review from{" "}
               <span className="font-bold text-gray-800">
-                {deletingFeedback.devoteeName || "Devotee"}
+                {deletingFeedback.devoteeName || ""}
               </span>
               ? This action cannot be undone.
             </p>

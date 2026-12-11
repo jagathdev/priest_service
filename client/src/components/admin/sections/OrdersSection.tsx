@@ -1234,7 +1234,7 @@ export default function AdminOrdersPage() {
                   })
                   .map((ord, idx) => {
                     const serviceName = ord.serviceName || "Sacred Ritual";
-                    const devoteeName = ord.devoteeName || "Devotee";
+                    const devoteeName = ord.devoteeName || "";
                     const isChecked = selectedOrderIds.includes(ord._id);
                     const bookingTimeInfo = formatBookingTimestamp(ord.createdAt || ord.bookingDate);
                     const serialNum = (currentPage - 1) * (data.limit || 10) + (idx + 1);

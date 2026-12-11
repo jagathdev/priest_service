@@ -296,7 +296,7 @@ export const getAdminOrders = async (req, res) => {
       devoteeName:
         ord.customerName ||
         ord.participants?.[0]?.name ||
-        "Devotee",
+        "",
     }));
 
     return res.status(200).json({
@@ -603,7 +603,7 @@ export const getAdminOrderById = async (req, res) => {
     }
 
     const serviceName = order.itemName || order.pooja?.title || order.pooja?.name || order.pooja || "Sacred Ritual";
-    const devoteeName = order.customerName || order.participants?.[0]?.name || "Devotee";
+    const devoteeName = order.customerName || order.participants?.[0]?.name || "";
 
     return res.status(200).json({
       success: true,
@@ -797,7 +797,7 @@ export const getAdminPayments = async (req, res) => {
 
     const recentTransactions = orders.slice(0, 10).map((ord) => ({
       transactionId: ord.paymentDetails?.transactionId || `TXN-${ord.orderNumber}`,
-      devoteeName: ord.customerName || (ord.participants && ord.participants.length > 0 ? ord.participants[0].name : "Devotee"),
+      devoteeName: ord.customerName || (ord.participants && ord.participants.length > 0 ? ord.participants[0].name : ""),
       method: ord.paymentDetails?.paymentMethod || "Online Payment",
       amount: ord.pricing?.total || 0,
       status: ord.paymentStatus || "pending",
@@ -990,7 +990,7 @@ export const getAdminUsers = async (req, res) => {
 
       return {
         _id: u._id,
-        name: u.name || "Devotee",
+        name: u.name || "",
         email: u.email || "N/A",
         mobileNumber: u.mobileNumber || "N/A",
         whatsappNumber: u.whatsappNumber || "",

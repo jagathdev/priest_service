@@ -201,7 +201,7 @@ export const verifyOtp = async (req, res) => {
         if (!user) {
             user = await User.create({
                 mobileNumber: standardMobile,
-                name: "Devotee",
+                name: "",
                 email: "",
                 role: "user",
                 isVerified: true,
@@ -240,7 +240,7 @@ export const verifyOtp = async (req, res) => {
             user.loginCount = (user.loginCount || 0) + 1;
             user.sessionExpiresAt = sessionExpiryDate;
             if (!user.name || user.name.trim() === "") {
-                user.name = "Devotee";
+                user.name = "";
             }
             if (!user.role) {
                 user.role = "user";

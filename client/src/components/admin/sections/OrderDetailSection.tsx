@@ -301,7 +301,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
 
   const currentStatusObj = STATUS_CONFIG[selectedStatus.toLowerCase()] || STATUS_CONFIG.created;
   const serviceName = order.serviceName || order.itemName || "Navagraha Shanti Puja";
-  const devoteeName = order.devoteeName || order.customerName || "Devotee";
+  const devoteeName = order.devoteeName || order.customerName || "";
   const basePrice = order.pricing?.basePrice || order.originalAmount || 0;
   const extraParticipantAmount = order.pricing?.extraParticipantAmount || 0;
   const extraParticipantCount = order.pricing?.extraParticipantCount || 0;
@@ -470,7 +470,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Email</span>
-              <span className="font-medium text-gray-900">{order.customer?.email || "devotee@astroved.com"}</span>
+              <span className="font-medium text-gray-900">{order.customer?.email || ""}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-500">Mobile Number</span>

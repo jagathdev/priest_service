@@ -304,7 +304,7 @@ export const getPromoCodeUsageDetails = async (req, res) => {
                 createdAt: u.createdAt || order?.createdAt || promo.createdAt,
                 user: {
                     _id: user?._id ? String(user._id) : null,
-                    name: user?.name || order?.customerName || "Devotee",
+                    name: user?.name || order?.customerName || "",
                     mobileNumber: user?.mobileNumber || order?.mobileNumber || order?.whatsappNumber || "-",
                     email: user?.email || "-",
                 },
@@ -312,7 +312,7 @@ export const getPromoCodeUsageDetails = async (req, res) => {
                     ? {
                           _id: String(order._id),
                           orderNumber: order.orderNumber || "-",
-                          customerName: order.customerName || user?.name || "Devotee",
+                          customerName: order.customerName || user?.name || "",
                           mobileNumber: order.mobileNumber || order.whatsappNumber || user?.mobileNumber || "-",
                           totalAmount: order.pricing?.total ?? 0,
                           discountAmount: order.discountAmount ?? u.discountAmount ?? 0,
@@ -337,14 +337,14 @@ export const getPromoCodeUsageDetails = async (req, res) => {
                     createdAt: o.createdAt,
                     user: {
                         _id: user?._id ? String(user._id) : null,
-                        name: o.customerName || user?.name || "Devotee",
+                        name: o.customerName || user?.name || "",
                         mobileNumber: o.mobileNumber || o.whatsappNumber || user?.mobileNumber || "-",
                         email: user?.email || "-",
                     },
                     order: {
                         _id: String(o._id),
                         orderNumber: o.orderNumber || "-",
-                        customerName: o.customerName || user?.name || "Devotee",
+                        customerName: o.customerName || user?.name || "",
                         mobileNumber: o.mobileNumber || o.whatsappNumber || user?.mobileNumber || "-",
                         totalAmount: o.pricing?.total ?? 0,
                         discountAmount: o.discountAmount || 0,

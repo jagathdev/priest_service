@@ -420,7 +420,7 @@ export default function PromoCodesPage() {
                                                             <div className="font-bold text-gray-900 leading-tight">
                                                                 {record.order?.customerName ||
                                                                     record.user?.name ||
-                                                                    "Devotee"}
+                                                                    ""}
                                                             </div>
                                                             {record.user?.email && record.user.email !== "-" && (
                                                                 <div className="text-[10px] text-gray-400 truncate max-w-[130px]">

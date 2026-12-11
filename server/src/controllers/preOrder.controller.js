@@ -116,7 +116,7 @@ export const getAdminPreOrders = async (req, res) => {
       return {
         _id: l._id,
         orderNumber: displayOrderNumber,
-        userName: l.userName || "Devotee",
+        userName: l.userName || "",
         mobileNumber: l.mobileNumber || l.whatsappNumber || "N/A",
         whatsappNumber: l.whatsappNumber || l.mobileNumber || "",
         email: l.email || "",

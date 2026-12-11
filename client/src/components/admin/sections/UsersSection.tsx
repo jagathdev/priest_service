@@ -875,9 +875,9 @@ export default function UsersSection() {
                             <div className="flex items-start gap-1.5 flex-wrap">
                               <span
                                 className="font-bold text-gray-900 leading-snug break-all line-clamp-2"
-                                title={u.name || "Devotee"}
+                                title={u.name || ""}
                               >
-                                {u.name || "Devotee"}
+                                {u.name || ""}
                               </span>
                               <CommonStatusBadge
                                 status={u.isLoggedIn ? "Active" : "Offline"}
