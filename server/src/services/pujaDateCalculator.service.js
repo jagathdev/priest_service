@@ -386,7 +386,7 @@ export async function syncPujaDates(refDate = new Date()) {
         tharpanamPuja.eventDateTime = calculated.amavasya.eventDateTime;
         await tharpanamPuja.save();
         updates.push({
-          puja: "Rameshwaram Tharpanam",
+          puja: "Rameshwaram Tarpanam",
           slug: tharpanamPuja.slug,
           updatedDate: calculated.amavasya.dateStr,
           eventDateTime: calculated.amavasya.eventDateTime,

@@ -700,7 +700,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
                 ? "bg-amber-50 text-amber-800 border-amber-200"
                 : "bg-emerald-50 text-emerald-700 border-emerald-200"
                 }`}>
-                {isOrderTarpanam ? "Rameswaram Tharpanam" : `${order.participants?.length || 1} Participant${(order.participants?.length || 1) > 1 ? "s" : ""}`}
+                {isOrderTarpanam ? "Rameswaram Tarpanam" : `${order.participants?.length || 1} Participant${(order.participants?.length || 1) > 1 ? "s" : ""}`}
               </span>
             </div>
 

@@ -7,7 +7,6 @@ import { Menu } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import { useUser } from "@/contexts/UserContext";
 import { apiClient, getAuthToken } from "@/services/api";
-
 import AccountAuthCard from "@/components/auth/UserLoginPage";
 import AccountSidebar, { ACCOUNT_TABS } from "@/components/account/AccountSidebar";
 import ProfileTab from "@/components/account/ProfileTab";
@@ -51,7 +50,7 @@ function AccountPageContent() {
   const [loadingAddresses, setLoadingAddresses] = useState(!user?.addresses);
 
   const fetchWishlist = useCallback(async () => {
-    const userId = user?.id || user?._id;
+    const userId = user?.id;
     if (!userId) {
       setLoadingWishlist(false);
       return;
@@ -72,10 +71,10 @@ function AccountPageContent() {
     } finally {
       setLoadingWishlist(false);
     }
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(() => {
-    const userId = user?._id || user?.id;
+    const userId = user?.id;
     if (userId && getAuthToken()) {
       if (!user?.addresses || user.addresses.length === 0) {
         setLoadingAddresses(true);
@@ -96,10 +95,10 @@ function AccountPageContent() {
       setLoadingAddresses(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?._id, user?.id, setUser]);
+  }, [user?.id]);
 
   useEffect(() => {
-    const userId = user?._id || user?.id;
+    const userId = user?.id;
     if (userId) {
       setLoadingBookings(true);
       apiClient(`/api/orders/user/${userId}`)
@@ -124,7 +123,7 @@ function AccountPageContent() {
       setLoadingBookings(false);
       setLoadingWishlist(false);
     }
-  }, [user?._id, user?.id, fetchWishlist]);
+  }, [user?.id, fetchWishlist]);
 
   const handleLogout = async () => {
     try {
@@ -187,7 +186,6 @@ function AccountPageContent() {
   }
 
   const addresses = user?.addresses || [];
-
   return (
     <>
       <Navbar />

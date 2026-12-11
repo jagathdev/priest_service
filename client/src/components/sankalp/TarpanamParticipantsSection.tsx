@@ -23,7 +23,7 @@ export default function TarpanamParticipantsSection({
             Devotee Name (Participant Name)
           </h4>
           <p className="text-xs text-stone-500 mt-0.5">
-            Enter the name of the person offering Tharpanam.
+            Enter the name of the person offering Tarpanam.
           </p>
         </div>
 

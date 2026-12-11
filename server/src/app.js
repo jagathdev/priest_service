@@ -28,6 +28,7 @@ const __dirname = path.dirname(__filename);
 export const RAZORPAY_WEBHOOK_PATH = "/api/payments/getRazorpayWebhook";
 
 const app = express();
+app.disable("etag");
 
 // Trust proxy for reverse proxies (Render, Vercel, Nginx)
 app.set('trust proxy', 1);

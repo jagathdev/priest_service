@@ -78,12 +78,12 @@ export const generateOrderEmailHtml = (order) => {
     rawPaymentMethod === "upi"
       ? "UPI"
       : rawPaymentMethod === "bank_transfer"
-      ? "Bank Transfer"
-      : rawPaymentMethod === "cash"
-      ? "Cash"
-      : rawPaymentMethod === "manual"
-      ? "Manual"
-      : rawPaymentMethod || "Razorpay";
+        ? "Bank Transfer"
+        : rawPaymentMethod === "cash"
+          ? "Cash"
+          : rawPaymentMethod === "manual"
+            ? "Manual"
+            : rawPaymentMethod || "Razorpay";
   const isManual = Boolean(order.isManual || order.source === "manual" || order.utmSource === "Manual Order");
   const promo = order.promo || null;
   const wish = order.wish || null;
@@ -676,7 +676,7 @@ export const sendTestEmail = async (targetEmail = null, alertType = "ORDERS") =>
     const mockOrder = {
       _id: "test_order_preview_id",
       orderNumber: `PS-${now.getFullYear()}-TEST01`,
-      itemName: "Rameshwaram Tharpanam (Test Order)",
+      itemName: "Rameshwaram Tarpanam (Test Order)",
       serviceType: "Puja",
       customerName: "Devotee (Test Preview)",
       whatsappNumber: "+91 98765 43210",

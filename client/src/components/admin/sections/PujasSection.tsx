@@ -59,7 +59,7 @@ export default function AdminPujasPage() {
       label: "Main Title",
       type: "text",
       required: true,
-      placeholder: "e.g. Rameshwaram Tharpanam",
+      placeholder: "e.g. Rameshwaram Tarpanam",
       section: "Basic & Header Info",
     },
     {
@@ -289,7 +289,7 @@ export default function AdminPujasPage() {
         },
         {
           name: "ancestorCount",
-          label: "Ancestor Count (Tharpanam only, e.g. 4, 8)",
+          label: "Ancestor Count (Tarpanam only, e.g. 4, 8)",
           type: "number",
           placeholder: "e.g. 8 (number of ancestor inputs)",
         },

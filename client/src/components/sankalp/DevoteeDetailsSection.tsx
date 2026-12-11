@@ -157,7 +157,7 @@ export default function DevoteeDetailsSection({
           </button>
           <p className="text-[11px] text-stone-500 mt-2 font-medium">
             {isTarpanam
-              ? "Ancestor names will be chanted with reverence during the coastal Rameswaram Tharpanam ritual."
+              ? "Ancestor names will be chanted with reverence during the coastal Rameswaram Tarpanam ritual."
               : isHoma
                 ? "These names will be included in the sacred sankalpam during the homa."
                 : "These names will be included in the sacred sankalpam during the puja."}

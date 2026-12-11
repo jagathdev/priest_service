@@ -179,8 +179,8 @@ export default function ManualOrderModal({
     const basePrice = isEditingSameService
       ? Number(editOrder.pricing?.total ?? editOrder.amount ?? 0)
       : selectedPkg
-      ? Number(selectedPkg.priceINR ?? selectedPkg.discountedPrice ?? selectedPkg.price ?? 0)
-      : Number(selectedService.priceINR ?? selectedService.price ?? 0);
+        ? Number(selectedPkg.priceINR ?? selectedPkg.discountedPrice ?? selectedPkg.price ?? 0)
+        : Number(selectedService.priceINR ?? selectedService.price ?? 0);
 
     const includedParticipants = selectedPkg?.devotees || selectedPkg?.maxParticipants || 4;
     const extraParticipantFee = Number(
@@ -244,15 +244,15 @@ export default function ManualOrderModal({
     }
     setSaving(true);
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
       const combinedParticipants = [
         ...form.participants
           .filter((p) => p.name.trim())
           .map((p) => ({ ...p, isAncestor: false, role: "participant" })),
         ...(isTharpanam
           ? form.ancestors
-              .filter((a) => a.name.trim())
-              .map((a) => ({ ...a, isAncestor: true, role: "ancestor" }))
+            .filter((a) => a.name.trim())
+            .map((a) => ({ ...a, isAncestor: true, role: "ancestor" }))
           : []),
       ];
 
