@@ -317,7 +317,7 @@ export const sendEventWhatsAppTemplate = async ({
     try {
         if (!mobileNumber) return null;
         const mobile = validateMobile(mobileNumber);
-        const { messageUrl, source, template: fallbackTemplate } = getConfig();
+        const { messageUrl, template: fallbackTemplate } = getConfig();
         const template = await lookupNetcoreTemplate(eventName, fallbackTemplate);
         if (!template) {
             console.warn(`[WhatsApp] No template found for event: ${eventName}`);
@@ -357,7 +357,7 @@ export const sendRegistrationWhatsApp = async ({ mobileNumber, customerName = ""
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.USER_REGISTRATION,
-        values: [customerName || "Devotee", "AstroVed Priest Services", "https://priestservices.astroved.com"],
+        values: [customerName || "", "priestservices", "https://priestservices.astroved.com"],
     });
 };
 

@@ -674,7 +674,11 @@ export default function VisitorsSection() {
                               </span>
                             </div>
                             <div className="flex items-center gap-3 text-[11px] text-gray-400 mt-1">
-                              <span>UTM Tagged Session</span>
+                              <span>
+                                {(c as any).isUtm === false
+                                  ? (c as any).landingPage || "Organic / Referral Page"
+                                  : "UTM Tagged Session"}
+                              </span>
                               <button
                                 onClick={() => copyToClipboard(c.campaign)}
                                 className="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1 cursor-pointer transition"

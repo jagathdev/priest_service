@@ -477,31 +477,47 @@ export const getVisitorStats = async (req, res) => {
     }));
 
     // Group visitors by UTM Campaign (Normalized case-insensitively)
+    const formatLandingPageTitle = (pathStr) => {
+      const clean = String(pathStr || "/").split("?")[0].replace(/\/+$/, "");
+      if (!clean || clean === "/") return "Home Page";
+      const lastSegment = clean.split("/").filter(Boolean).pop() || clean;
+      return lastSegment
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    };
+
     const campaignBreakdownRaw = await VisitorHit.aggregate([
       {
         $match: {
           ...visitorMatch,
-          utmCampaign: { $exists: true, $ne: "" },
         },
       },
       {
         $group: {
           _id: {
             source: { $toLower: { $ifNull: ["$utmSource", "direct"] } },
-            campaign: "$utmCampaign",
+            campaign: { $ifNull: ["$utmCampaign", ""] },
+            landingPage: { $ifNull: ["$landingPage", "/"] },
           },
           count: { $sum: 1 },
         },
       },
       { $sort: { count: -1 } },
-      { $limit: 30 },
+      { $limit: 50 },
     ]);
 
-    const campaignBreakdown = campaignBreakdownRaw.map((item) => ({
-      source: formatSourceName(item._id.source),
-      campaign: item._id.campaign,
-      count: item.count,
-    }));
+    const campaignBreakdown = campaignBreakdownRaw.map((item) => {
+      const hasCampaign = Boolean(item._id.campaign && item._id.campaign.trim());
+      return {
+        source: formatSourceName(item._id.source),
+        campaign: hasCampaign
+          ? item._id.campaign
+          : formatLandingPageTitle(item._id.landingPage),
+        landingPage: item._id.landingPage || "/",
+        isUtm: hasCampaign,
+        count: item.count,
+      };
+    });
 
     return res.status(200).json({
       success: true,
