@@ -388,7 +388,7 @@ function SankalpContent() {
   const firstAncestorIdx = isTarpanam ? formData.participants.findIndex((p) => p.isAncestor) : -1;
   const areParticipantsValid = formData.participants.length > 0 && formData.participants.every((p, idx) => {
     const trimmed = p.name.trim();
-    if (idx === 0 || (isTarpanam && idx === firstAncestorIdx)) {
+    if (idx === 0 || Boolean((p as any).isExtra) || (isTarpanam && idx === firstAncestorIdx)) {
       return trimmed.length > 0 && /^[a-zA-Z\s.\-]+$/.test(trimmed);
     }
     return trimmed === "" || /^[a-zA-Z\s.\-]+$/.test(trimmed);
@@ -407,7 +407,7 @@ function SankalpContent() {
     if (!areParticipantsValid) {
       const firstInvalidIdx = formData.participants.findIndex(
         (p, idx) =>
-          ((idx === 0 || (isTarpanam && idx === firstAncestorIdx)) && !p.name.trim()) ||
+          ((idx === 0 || Boolean((p as any).isExtra) || (isTarpanam && idx === firstAncestorIdx)) && !p.name.trim()) ||
           (p.name.trim() !== "" && !/^[a-zA-Z\s.\-]+$/.test(p.name.trim()))
       );
       if (firstInvalidIdx !== -1) {
@@ -752,7 +752,7 @@ function SankalpContent() {
                     setFormData={setFormData}
                     showErrors={showErrors}
                     isPhoneValid={isPhoneValid}
-                    baseDevoteeLimit={defaultParticipantCount}
+                    baseDevoteeLimit={targetParticipantCount}
                     isTarpanam={isTarpanam}
                     isHoma={itemType === "homa" || slug.toLowerCase().includes("homa") || Boolean(pujaData?.title && /homa|havan|fire/i.test(pujaData.title))}
                   />

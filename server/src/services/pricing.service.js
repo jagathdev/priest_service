@@ -205,7 +205,12 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
     }
 
     const extraParticipantCount = Math.max(0, count - defaultDevotees);
-    const extraParticipantFee = extraParticipantCount * 300;
+    const extraParticipantUnit = Number(
+        service.pricing?.extraParticipant ||
+        service.extraParticipantPrice ||
+        DEFAULT_EXTRA_PARTICIPANT_PRICE
+    );
+    const extraParticipantFee = extraParticipantCount * extraParticipantUnit;
 
     // Calculate offerings
     let offeringsTotal = 0;

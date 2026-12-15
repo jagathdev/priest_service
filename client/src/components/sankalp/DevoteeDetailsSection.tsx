@@ -10,6 +10,7 @@ export interface ParticipantItem {
   gotra: string;
   dontKnowGotra: boolean;
   isAncestor?: boolean;
+  isExtra?: boolean;
 }
 
 export interface SankalpFormData {
@@ -146,14 +147,14 @@ export default function DevoteeDetailsSection({
                 ...formData,
                 participants: [
                   ...formData.participants,
-                  { name: "", gotra: formData.gotra, dontKnowGotra: formData.dontKnowGotra, isAncestor: isTarpanam },
+                  { name: "", gotra: formData.gotra, dontKnowGotra: formData.dontKnowGotra, isAncestor: isTarpanam, isExtra: true },
                 ],
               })
             }
             className="text-sm font-bold text-[#00B05F] bg-white border border-dashed border-[#00B05F] rounded-full px-5 py-2.5 flex items-center gap-1.5 hover:bg-[#00B05F]/5 transition-colors shadow-2xs cursor-pointer"
           >
             <span>{isTarpanam ? "+ Add Extra Ancestor" : "+ Add participant"}</span>
-            <span className="font-extrabold">+₹300</span>
+            <span className="font-extrabold">+ ₹300</span>
           </button>
           <p className="text-[11px] text-stone-500 mt-2 font-medium">
             {isTarpanam

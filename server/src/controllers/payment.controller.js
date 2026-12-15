@@ -9,6 +9,7 @@ import {
 } from "../services/payment.service.js";
 import { markOrderPaid } from "../services/orderPayment.service.js";
 import { computeServerPrice } from "../services/pricing.service.js";
+import { sendOrderToNotifyPulse } from "../services/notifyPulse.service.js";
 
 export const createPaymentOrder = async (req, res) => {
     try {
@@ -396,6 +397,7 @@ export const verifyPayment = async (req, res) => {
             }
 
             const finalizedOrder = markResult.order || existingOrder;
+            await sendOrderToNotifyPulse(finalizedOrder);
 
             return res.status(200).json({
                 success: true,

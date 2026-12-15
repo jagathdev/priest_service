@@ -7,17 +7,20 @@ interface RegularParticipantsSectionProps {
   formData: SankalpFormData;
   setFormData: React.Dispatch<React.SetStateAction<SankalpFormData>>;
   showErrors: boolean;
+  baseDevoteeLimit?: number;
 }
 
 export default function RegularParticipantsSection({
   formData,
   setFormData,
   showErrors,
+  baseDevoteeLimit = 1,
 }: RegularParticipantsSectionProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
       {formData.participants.map((p, idx) => {
-        const isNameEmpty = idx === 0 && !p.name.trim();
+        const isExtra = Boolean((p as any).isExtra);
+        const isNameEmpty = (idx === 0 || isExtra) && !p.name.trim();
         const isNameInvalid = p.name.trim() !== "" && !/^[a-zA-Z\s.\-]+$/.test(p.name.trim());
         const hasNameError = showErrors && (isNameEmpty || isNameInvalid);
 

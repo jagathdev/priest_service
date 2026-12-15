@@ -82,9 +82,9 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
     }
 
     if (response.status === 429) {
-      errorMessage = "Too many requests. Please wait 1 minute and try again.";
+      errorMessage = "You've made too many attempts. Please try again later.";
     } else if (response.status >= 500 && (!errorMessage || errorMessage === "Something went wrong" || errorMessage === "Internal Server Error")) {
-      errorMessage = "Server is temporarily busy. Please wait 1 minute and try again.";
+      errorMessage = "We're having trouble connecting right now. Please try again in a moment.";
     }
 
     if (response.status === 401 && typeof window !== 'undefined') {
