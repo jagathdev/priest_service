@@ -517,9 +517,9 @@ export default function AdminServiceDispatchPage() {
                         {(() => {
                           const isTarpanam = Boolean(
                             ord.isTarpanam ||
-                            ord.pooja?.toLowerCase().includes("tharpanam") ||
                             ord.pooja?.toLowerCase().includes("tarpanam") ||
-                            ord.itemName?.toLowerCase().includes("tharpanam") ||
+                            ord.pooja?.toLowerCase().includes("tarpanam") ||
+                            ord.itemName?.toLowerCase().includes("tarpanam") ||
                             ord.itemName?.toLowerCase().includes("tarpanam")
                           );
 

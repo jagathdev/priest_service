@@ -88,7 +88,7 @@ export default function AdminPujasPage() {
       name: "slug",
       label: "Slug (URL identifier)",
       type: "text",
-      placeholder: "e.g. rameshwaram-tharpanam",
+      placeholder: "e.g. rameshwaram-tarpanam",
       section: "Basic & Header Info",
     },
     {

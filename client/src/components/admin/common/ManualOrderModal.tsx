@@ -135,7 +135,7 @@ export default function ManualOrderModal({
     [packages, form.packageName]
   );
 
-  const isTharpanam = /tarpanam|tharpanam/i.test(form.itemName || "");
+  const isTarpanam = /tarpanam|tarpanam/i.test(form.itemName || "");
 
   // Dynamic pricing calculation matching user /sankalp flow
   useEffect(() => {
@@ -191,7 +191,7 @@ export default function ManualOrderModal({
     const extraAncestorFee = Number(
       selectedPkg?.extraAncestorPrice ?? selectedService.extraAncestorPrice ?? 300
     );
-    const extraAncestorsCount = isTharpanam ? Math.max(0, form.ancestors.length - 1) : 0;
+    const extraAncestorsCount = isTarpanam ? Math.max(0, form.ancestors.length - 1) : 0;
 
     const total =
       basePrice +
@@ -204,7 +204,7 @@ export default function ManualOrderModal({
     selectedPkg,
     form.participants.length,
     form.ancestors.length,
-    isTharpanam,
+    isTarpanam,
     manualAmountOverride,
   ]);
 
@@ -249,7 +249,7 @@ export default function ManualOrderModal({
         ...form.participants
           .filter((p) => p.name.trim())
           .map((p) => ({ ...p, isAncestor: false, role: "participant" })),
-        ...(isTharpanam
+        ...(isTarpanam
           ? form.ancestors
             .filter((a) => a.name.trim())
             .map((a) => ({ ...a, isAncestor: true, role: "ancestor" }))
@@ -533,7 +533,7 @@ export default function ManualOrderModal({
             </div>
           </div>
 
-          {isTharpanam && (
+          {isTarpanam && (
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-bold text-gray-700">Ancestors (Optional)</label>

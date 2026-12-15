@@ -247,9 +247,9 @@ export const exportDispatchExcel = async (req, res) => {
     orders.forEach((ord, index) => {
       const isTarpanam = Boolean(
         ord.isTarpanam ||
-        ord.pooja?.toLowerCase().includes("tharpanam") ||
         ord.pooja?.toLowerCase().includes("tarpanam") ||
-        ord.itemName?.toLowerCase().includes("tharpanam") ||
+        ord.pooja?.toLowerCase().includes("tarpanam") ||
+        ord.itemName?.toLowerCase().includes("tarpanam") ||
         ord.itemName?.toLowerCase().includes("tarpanam")
       );
 

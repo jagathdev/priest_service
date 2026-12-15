@@ -799,60 +799,6 @@ export default function PujaDetailClient({
     (typeof (puja as any).details?.templeImageUrl === "string" && (puja as any).details.templeImageUrl.trim()) ||
     (typeof puja.details?.templeImage === "string" && puja.details.templeImage.trim()) ||
     "";
-  const renderAboutContent = (text: string) => {
-    if (!text) return null;
-
-    let blocks: string[] = [];
-    if (text.includes("\n")) {
-      blocks = text
-        .split("\n")
-        .map((p) => p.trim())
-        .filter(Boolean);
-    } else {
-      const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g);
-      if (sentences && sentences.length > 1) {
-        blocks = sentences.map((s) => s.trim()).filter(Boolean);
-      } else {
-        blocks = [text];
-      }
-    }
-
-    if (blocks.length <= 1) {
-      return (
-        <p className="text-stone-700 text-sm sm:text-base leading-relaxed font-medium mb-6">
-          {text}
-        </p>
-      );
-    }
-
-    const [lead, ...details] = blocks;
-
-    return (
-      <div className="space-y-4 mb-6">
-        <div className="bg-[#faf6f0] border-l-4 border-[#F47820] rounded-r-2xl p-4 sm:p-5 shadow-2xs">
-          <p className="text-stone-800 text-sm sm:text-[15px] font-semibold leading-relaxed">
-            {lead}
-          </p>
-        </div>
-
-        <div className="space-y-2.5 pt-1">
-          {details.map((point, idx) => (
-            <div
-              key={idx}
-              className="flex items-start gap-3 bg-white/90 border border-[#f0e4d0] rounded-xl p-3 sm:p-3.5 hover:shadow-xs transition-all"
-            >
-              <span className="w-5 h-5 rounded-full bg-amber-100 text-[#F47820] flex items-center justify-center shrink-0 text-xs font-bold mt-0.5 shadow-2xs">
-                ✦
-              </span>
-              <p className="text-stone-700 text-xs sm:text-sm leading-relaxed font-medium">
-                {point}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <main className="min-h-screen bg-white text-[#1f1f1f] font-sans">
@@ -1416,7 +1362,25 @@ export default function PujaDetailClient({
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1f1a17] mb-6">About puja</h2>
 
             <div className="bg-[#ffffff] border border-[#f0e4d0] rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-              {renderAboutContent(aboutText)}
+              <div className="space-y-4">
+                {aboutText && (
+                  <div className="bg-[#FAF6F0] border-l-4 border-[#D45500] rounded-r-2xl p-4 sm:p-5">
+                    <p className="text-stone-800 text-sm sm:text-[15.5px] leading-relaxed font-medium">
+                      {aboutText}
+                    </p>
+                  </div>
+                )}
+                {descriptionText && descriptionText.trim() !== aboutText?.trim() && (
+                  <div className="bg-white border border-[#ECD9C3]/80 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 shadow-2xs">
+                    <span className="w-6 h-6 rounded-full bg-[#FFF3E6] text-[#D45500] flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                      ✦
+                    </span>
+                    <p className="text-stone-700 text-xs sm:text-[14.5px] leading-relaxed font-medium">
+                      {descriptionText}
+                    </p>
+                  </div>
+                )}
+              </div>
 
               {/* Vedic Temple Details Cards Grid (Date, Time, Venue) */}
               <div className="border-t border-[#f0e4d0] pt-6 mt-6">

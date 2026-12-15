@@ -681,9 +681,9 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
       {(() => {
         const isOrderTarpanam = Boolean(
           order.isTarpanam ||
-          order.pooja?.toLowerCase().includes("tharpanam") ||
           order.pooja?.toLowerCase().includes("tarpanam") ||
-          order.itemName?.toLowerCase().includes("tharpanam") ||
+          order.pooja?.toLowerCase().includes("tarpanam") ||
+          order.itemName?.toLowerCase().includes("tarpanam") ||
           order.itemName?.toLowerCase().includes("tarpanam")
         );
 

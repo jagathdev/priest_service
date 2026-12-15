@@ -129,7 +129,7 @@ export const generateOrderEmailHtml = (order) => {
       const devoteeName = (p.name || (idx === 0 ? customerName : "") || `Devotee ${idx + 1}`).trim();
       const isTarpanamOrder = Boolean(
         order.isTarpanam ||
-        String(order.serviceName || "").toLowerCase().includes("tharpanam") ||
+        String(order.serviceName || "").toLowerCase().includes("tarpanam") ||
         String(order.serviceName || "").toLowerCase().includes("tarpanam")
       );
       const roleLabel = isTarpanamOrder

@@ -20,8 +20,8 @@ export const calculateServicePrice = ({
     // Extra participants
     const serviceTitle = String(service.title || service.name || "").toLowerCase();
     const serviceSlug = String(service.slug || "").toLowerCase();
-    const isTarpanam = serviceTitle.includes("tharpanam") || serviceTitle.includes("tarpanam") ||
-        serviceSlug.includes("tharpanam") || serviceSlug.includes("tarpanam");
+    const isTarpanam = serviceTitle.includes("tarpanam") || serviceTitle.includes("tarpanam") ||
+        serviceSlug.includes("tarpanam") || serviceSlug.includes("tarpanam");
     const baseIncludedCount = isTarpanam ? 2 : 1;
 
     const extraParticipantCount = Math.max(
@@ -154,8 +154,8 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
     const serviceTitle = String(service.title || service.name || "").toLowerCase();
     const serviceSlug = String(service.slug || "").toLowerCase();
     const isTarpanam = Boolean(isTarpanamParam) ||
-        serviceTitle.includes("tharpanam") || serviceTitle.includes("tarpanam") ||
-        serviceSlug.includes("tharpanam") || serviceSlug.includes("tarpanam");
+        serviceTitle.includes("tarpanam") || serviceTitle.includes("tarpanam") ||
+        serviceSlug.includes("tarpanam") || serviceSlug.includes("tarpanam");
 
     if (isTarpanam) {
         // Tarpanam base includes 1 Karta (Devotee) + 1 Ancestor = 2 participants
@@ -181,9 +181,9 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
         }
 
         const isTarpanam =
-            String(service.slug || "").toLowerCase().includes("tharpanam") ||
             String(service.slug || "").toLowerCase().includes("tarpanam") ||
-            String(service.title || "").toLowerCase().includes("tharpanam") ||
+            String(service.slug || "").toLowerCase().includes("tarpanam") ||
+            String(service.title || "").toLowerCase().includes("tarpanam") ||
             String(service.title || "").toLowerCase().includes("tarpanam");
         if (isTarpanam) {
             const rawAncestors = selectedPackage.ancestorCount;
@@ -242,9 +242,9 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
         }
 
         const isTarpanam =
-            String(service.slug || "").toLowerCase().includes("tharpanam") ||
             String(service.slug || "").toLowerCase().includes("tarpanam") ||
-            String(service.title || "").toLowerCase().includes("tharpanam") ||
+            String(service.slug || "").toLowerCase().includes("tarpanam") ||
+            String(service.title || "").toLowerCase().includes("tarpanam") ||
             String(service.title || "").toLowerCase().includes("tarpanam");
         if (isTarpanam) {
             const rawAncestors = selectedPackage.ancestorCount;

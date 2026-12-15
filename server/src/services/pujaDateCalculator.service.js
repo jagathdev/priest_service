@@ -5,7 +5,7 @@
  * of recurring Puja event dates:
  *  1. Shani Dosha Nivarana Puja  -> Every Saturday (Cutoff: Friday night 12:00 AM / Saturday 00:00:00 IST)
  *  2. Navagraha Shanti Puja       -> Every Sunday   (Cutoff: Saturday night 12:00 AM / Sunday 00:00:00 IST)
- *  3. Rameshwaram Tharpanam       -> Every Amavasya (Cutoff: Amavasya day 11:59:59 PM IST)
+ *  3. Rameshwaram Tarpanam       -> Every Amavasya (Cutoff: Amavasya day 11:59:59 PM IST)
  *
  * All dates are calculated in Indian Standard Time (IST, UTC+05:30) and formatted as "DD-MM-YYYY".
  */
@@ -255,7 +255,7 @@ export function calculateNextSunday(refDate = new Date()) {
 }
 
 /**
- * Calculate the next upcoming Amavasya date for Rameshwaram Tharpanam.
+ * Calculate the next upcoming Amavasya date for Rameshwaram Tarpanam.
  *
  * Rules:
  *  - Searches the authoritative Amavasya table.
@@ -368,26 +368,26 @@ export async function syncPujaDates(refDate = new Date()) {
       }
     }
 
-    // 3. Rameshwaram Tharpanam (slug: 'rameshwaram-tharpanam' or title match)
-    const tharpanamPuja = await Puja.findOne({
+    // 3. Rameshwaram Tarpanam (slug: 'rameshwaram-tarpanam' or title match)
+    const tarpanamPuja = await Puja.findOne({
       $or: [
-        { slug: "rameshwaram-tharpanam" },
-        { title: { $regex: /tharpanam/i } },
+        { slug: "rameshwaram-tarpanam" },
+        { title: { $regex: /tarpanam/i } },
       ],
     });
 
-    if (tharpanamPuja) {
+    if (tarpanamPuja) {
       const isDateChanged =
-        tharpanamPuja.date !== calculated.amavasya.dateStr ||
-        tharpanamPuja.eventDateTime !== calculated.amavasya.eventDateTime;
+        tarpanamPuja.date !== calculated.amavasya.dateStr ||
+        tarpanamPuja.eventDateTime !== calculated.amavasya.eventDateTime;
 
       if (isDateChanged) {
-        tharpanamPuja.date = calculated.amavasya.dateStr;
-        tharpanamPuja.eventDateTime = calculated.amavasya.eventDateTime;
-        await tharpanamPuja.save();
+        tarpanamPuja.date = calculated.amavasya.dateStr;
+        tarpanamPuja.eventDateTime = calculated.amavasya.eventDateTime;
+        await tarpanamPuja.save();
         updates.push({
           puja: "Rameshwaram Tarpanam",
-          slug: tharpanamPuja.slug,
+          slug: tarpanamPuja.slug,
           updatedDate: calculated.amavasya.dateStr,
           eventDateTime: calculated.amavasya.eventDateTime,
         });
