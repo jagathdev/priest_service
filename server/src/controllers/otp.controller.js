@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { sendOTP } from "../services/otp.service.js";
 import Otp from "../models/otp.js";
 import User from "../models/user.js";
+import { sendRegistrationWhatsApp } from "../services/whatsapp.service.js";
 
 // ==========================================
 // SEND OTP
@@ -218,6 +219,10 @@ export const verifyOtp = async (req, res) => {
                 referrer: String(referrer || "").trim(),
                 landingPage: String(landingPage || "").trim(),
                 firstVisitedAt: firstVisitedAt ? new Date(firstVisitedAt) : now,
+            });
+            sendRegistrationWhatsApp({
+                mobileNumber: user.whatsappNumber || user.mobileNumber,
+                customerName: user.name,
             });
 
             isNewUser = true;

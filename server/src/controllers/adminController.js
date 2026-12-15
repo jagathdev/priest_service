@@ -8,6 +8,10 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import Admin from "../models/Admin.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
+import {
+  sendOrderScheduledWhatsApp,
+  sendVideoDeliveredWhatsApp,
+} from "../services/whatsapp.service.js";
 import { sendOrderConfirmation } from "../services/whatsapp.service.js";
 import { sendOrderConfirmationEmail } from "../services/email.service.js";
 export const adminLogin = async (req, res) => {
@@ -577,6 +581,24 @@ export const updateAdminOrder = async (req, res) => {
 
     if (!updatedOrder) {
       return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    const recipientMobile = updatedOrder.whatsappNumber || updatedOrder.mobileNumber;
+    const orderNum = updatedOrder.orderNumber || updatedOrder._id.toString();
+    if (orderStatus === "scheduled" && recipientMobile) {
+      sendOrderScheduledWhatsApp({
+        mobileNumber: recipientMobile,
+        orderId: orderNum,
+        scheduledDate: updatedOrder.scheduledDate
+          ? new Date(updatedOrder.scheduledDate).toLocaleDateString("en-IN")
+          : "",
+      });
+    } else if ((orderStatus === "completed" || videoLink) && recipientMobile) {
+      sendVideoDeliveredWhatsApp({
+        mobileNumber: recipientMobile,
+        orderId: orderNum,
+        videoLink: updatedOrder.videoLink || "",
+      });
     }
 
     return res.status(200).json({ success: true, message: "Order updated successfully", data: updatedOrder });

@@ -2,6 +2,41 @@ import "dotenv/config";
 import axios from "axios";
 import WhatsAppConsent from "../models/whatsAppConsent.js";
 
+export const NOTIFYPULSE_SITE_NAME = "priestservices";
+
+export const WHATSAPP_EVENTS = {
+    USER_REGISTRATION: "user_registration",
+    ORDER_CONFIRM: "order_conform",
+    ORDER_SCHEDULE: "order_shedule",
+    VIDEO_DELIVERED: "vedio_delivered",
+};
+
+export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") => {
+    try {
+        const res = await fetch("https://notifypulse.astroved.com/api/netcore/template-lookup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                site_name: NOTIFYPULSE_SITE_NAME,
+                event_name: eventName,
+            }),
+        });
+        if (!res.ok) {
+            console.warn(`[WhatsApp] Template lookup failed (${res.status}) for ${eventName}`);
+            return fallbackTemplate;
+        }
+        const json = await res.json();
+        const tplName = json?.data?.template_name;
+        if (json?.success && tplName) {
+            return tplName;
+        }
+        return fallbackTemplate;
+    } catch (err) {
+        console.warn(`[WhatsApp] Template lookup error for ${eventName}:`, err.message);
+        return fallbackTemplate;
+    }
+};
+
 export const normalizeMobile = (value) => {
     let clean = String(value ?? "").replace(/\D/g, "");
     if (clean.length === 11 && clean.startsWith("0")) {
@@ -164,7 +199,8 @@ export const sendOrderConfirmation = async ({
         throw new Error("Order ID is required");
     }
 
-    const { messageUrl, source, template } = getConfig();
+    const { messageUrl, source, template: fallbackTemplate } = getConfig();
+    const template = await lookupNetcoreTemplate(WHATSAPP_EVENTS.ORDER_CONFIRM, fallbackTemplate);
 
     // Ensure opt-in asynchronously in the background so it does not block immediate message sending
     WhatsAppConsent.findOne({ mobileNumber: mobile, optedIn: true })
@@ -272,3 +308,71 @@ export const registerWhatsAppOptOut = async ({ mobileNumber }) => {
     };
 };
 
+
+export const sendEventWhatsAppTemplate = async ({
+    mobileNumber,
+    eventName,
+    values = [],
+}) => {
+    try {
+        if (!mobileNumber) return null;
+        const mobile = validateMobile(mobileNumber);
+        const { messageUrl, source, template: fallbackTemplate } = getConfig();
+        const template = await lookupNetcoreTemplate(eventName, fallbackTemplate);
+        if (!template) {
+            console.warn(`[WhatsApp] No template found for event: ${eventName}`);
+            return null;
+        }
+
+        const payload = {
+            message: [
+                {
+                    recipient_whatsapp: mobile,
+                    message_type: "template",
+                    recipient_type: "individual",
+                    type_template: [
+                        {
+                            name: template,
+                            attributes: values.map((v) => String(v ?? "")),
+                            language: {
+                                locale: "en",
+                                policy: "deterministic",
+                            },
+                        },
+                    ],
+                },
+            ],
+        };
+
+        const response = await postToNetcore(messageUrl, payload);
+        console.log(`[WhatsApp] Event ${eventName} (${template}) sent to ${mobile}`);
+        return response;
+    } catch (err) {
+        console.error(`[WhatsApp] Failed to send event ${eventName}:`, err.message);
+        return null;
+    }
+};
+
+export const sendRegistrationWhatsApp = async ({ mobileNumber, customerName = "" }) => {
+    return sendEventWhatsAppTemplate({
+        mobileNumber,
+        eventName: WHATSAPP_EVENTS.USER_REGISTRATION,
+        values: [customerName || "Devotee", "AstroVed Priest Services", "https://priestservices.astroved.com"],
+    });
+};
+
+export const sendOrderScheduledWhatsApp = async ({ mobileNumber, orderId, scheduledDate = "" }) => {
+    return sendEventWhatsAppTemplate({
+        mobileNumber,
+        eventName: WHATSAPP_EVENTS.ORDER_SCHEDULE,
+        values: [orderId, scheduledDate],
+    });
+};
+
+export const sendVideoDeliveredWhatsApp = async ({ mobileNumber, orderId, videoLink = "" }) => {
+    return sendEventWhatsAppTemplate({
+        mobileNumber,
+        eventName: WHATSAPP_EVENTS.VIDEO_DELIVERED,
+        values: [orderId, videoLink],
+    });
+};

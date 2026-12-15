@@ -62,6 +62,9 @@ export default function UserLoginPage() {
       if (match) {
         setDirectWaitTimer(parseInt(match[1], 10));
         setDirectError("");
+      } else if (/too many|wait a minute|temporarily busy/i.test(msg)) {
+        setDirectWaitTimer(30);
+        setDirectError("");
       } else {
         setDirectError(msg || "Failed to send OTP. Please try again.");
       }
@@ -286,10 +289,10 @@ export default function UserLoginPage() {
                           <div
                             key={index}
                             className={`h-14 sm:h-16 rounded-xl border-2 flex items-center justify-center text-xl sm:text-2xl font-bold font-mono transition-all duration-200 relative bg-white shadow-2xs ${isFocused
-                                ? "border-emerald-600 ring-4 ring-emerald-500/10 bg-emerald-50/20"
-                                : char
-                                  ? "border-emerald-600 text-stone-900"
-                                  : "border-stone-200 text-stone-400"
+                              ? "border-emerald-600 ring-4 ring-emerald-500/10 bg-emerald-50/20"
+                              : char
+                                ? "border-emerald-600 text-stone-900"
+                                : "border-stone-200 text-stone-400"
                               }`}
                           >
                             {char ? (
