@@ -1038,7 +1038,16 @@ export default function AdminOrdersPage() {
           <CustomDropdown
             value={selectedService}
             onChange={(val) => setSelectedService(val)}
-            options={data.services.map((s) => (s === "All" ? { value: "All", label: "All Services" } : { value: s, label: s }))}
+            options={
+              (data as any).serviceOptions
+                ? (data as any).serviceOptions.map((opt: { id: string; title: string }) => ({
+                  value: opt.id,
+                  label: opt.title,
+                }))
+                : data.services.map((s) =>
+                  s === "All" ? { value: "All", label: "All Services" } : { value: s, label: s }
+                )
+            }
             placeholder="All Services"
           />
 

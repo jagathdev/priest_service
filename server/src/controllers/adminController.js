@@ -98,7 +98,6 @@ export const getAdminOrders = async (req, res) => {
       paymentStatus,
       startDate,
       endDate,
-      sort = "latest",
     } = req.query;
 
     const limitNum = parseInt(limit, 10) || 10;
@@ -253,7 +252,7 @@ export const getAdminOrders = async (req, res) => {
     ] = await Promise.all([
       Order.countDocuments(query),
       Order.find(query)
-        .sort(sort === "oldest" ? { createdAt: 1 } : { createdAt: -1 })
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limitNum)
         .populate("pooja", "title name imageUrl"),
