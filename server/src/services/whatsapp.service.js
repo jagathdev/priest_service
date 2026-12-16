@@ -6,9 +6,9 @@ export const NOTIFYPULSE_SITE_NAME = "priestservices";
 
 export const WHATSAPP_EVENTS = {
     USER_REGISTRATION: "user_registration",
-    ORDER_CONFIRM: "order_conform",
-    ORDER_SCHEDULE: "order_shedule",
-    VIDEO_DELIVERED: "vedio_delivered",
+    ORDER_CONFIRM: "order_confirmation",
+    ORDER_SCHEDULE: "event_scheduled",
+    ORDER_COMPLETE: "order_complete",
 };
 
 export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") => {
@@ -372,7 +372,7 @@ export const sendOrderScheduledWhatsApp = async ({ mobileNumber, orderId, schedu
 export const sendVideoDeliveredWhatsApp = async ({ mobileNumber, orderId, videoLink = "" }) => {
     return sendEventWhatsAppTemplate({
         mobileNumber,
-        eventName: WHATSAPP_EVENTS.VIDEO_DELIVERED,
+        eventName: WHATSAPP_EVENTS.ORDER_COMPLETE,
         values: [orderId, videoLink],
     });
 };
