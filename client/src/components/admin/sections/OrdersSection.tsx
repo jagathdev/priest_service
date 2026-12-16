@@ -1613,10 +1613,25 @@ export default function AdminOrdersPage() {
             {/* Modal Header */}
             <div className="px-6 py-4 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 text-white flex items-center justify-between">
               <div>
-                <h3 className="text-base font-extrabold capitalize">
-                  {statusPromptModal.status === "scheduled" && "ðŸ“… Schedule Puja Date"}
-                  {statusPromptModal.status === "performed" && "ðŸ”¥ Puja Performed Date"}
-                  {statusPromptModal.status === "completed" && "ðŸŽ¥ Puja Video Link & Complete"}
+                <h3 className="text-base font-extrabold capitalize flex items-center gap-2">
+                  {statusPromptModal.status === "scheduled" && (
+                    <>
+                      <CalendarDaysIcon className="w-5 h-5 shrink-0" />
+                      <span>Schedule Puja Date</span>
+                    </>
+                  )}
+                  {statusPromptModal.status === "performed" && (
+                    <>
+                      <SparklesIcon className="w-5 h-5 shrink-0" />
+                      <span>Puja Performed Date</span>
+                    </>
+                  )}
+                  {statusPromptModal.status === "completed" && (
+                    <>
+                      <VideoCameraIcon className="w-5 h-5 shrink-0" />
+                      <span>Puja Video Link &amp; Complete</span>
+                    </>
+                  )}
                 </h3>
                 <p className="text-xs text-emerald-100 mt-0.5">
                   {statusPromptModal.mode === "bulk"
