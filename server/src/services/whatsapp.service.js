@@ -46,6 +46,7 @@ export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") =>
             return fallbackTemplate;
         }
         const json = await res.json();
+        console.log("json", json)
         const tplName = json?.data?.template_name;
         if (json?.success && tplName) {
             return tplName;
@@ -368,7 +369,10 @@ export const sendEventWhatsAppTemplate = async ({
         console.log(`[WhatsApp] Event ${eventName} (${template}) sent to ${mobile}`);
         return response;
     } catch (err) {
-        console.error(`[WhatsApp] Failed to send event ${eventName}:`, err.message);
+        console.error(
+            `[WhatsApp] Failed to send event ${eventName}:`,
+            err.response?.data || err.message
+        );
         return null;
     }
 };
@@ -424,12 +428,14 @@ export const sendOrderScheduledWhatsApp = async ({
     location = "",
     rawScheduledDate = null,
 }) => {
+
     const serviceLower = String(serviceType || "").trim().toLowerCase();
     const serviceLabel = String(serviceType || "").trim();
     const cutoffDate = formatCutoffDate(rawScheduledDate || pujaDate);
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.ORDER_SCHEDULE,
+        // eventName: "event_scheduled",
         values: [
             customerName || "",
             serviceLower,
@@ -454,9 +460,11 @@ export const sendVideoDeliveredWhatsApp = async ({
     sankalpamNames = "your",
     videoLink = "",
 }) => {
+
     return sendEventWhatsAppTemplate({
         mobileNumber,
-        eventName: WHATSAPP_EVENTS.VIDEO_DELIVERED,
+        eventName: WHATSAPP_EVENTS.ORDER_COMPLETE,
+        // eventName: "order_complete",
         values: [
             customerName || "",
             serviceName,

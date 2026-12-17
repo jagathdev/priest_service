@@ -2,7 +2,7 @@ import PreOrderLead from "../models/PreOrderLead.js";
 import Order from "../models/Order.js";
 import Payment from "../models/Payment.js";
 import { toPaise } from "../utils/currency.js";
-import { sendOrderConfirmation } from "./whatsapp.service.js";
+import { sendOrderConfirmedWhatsApp } from "./whatsapp.service.js";
 import { sendOrderConfirmationEmail } from "./email.service.js";
 import { recordPromoUsage } from "../controllers/promoCode.controller.js";
 
@@ -106,14 +106,20 @@ export const markOrderPaid = async ({ payment }) => {
     }
 
     try {
-        await sendOrderConfirmation({
-            mobileNumber: updatedOrder.whatsappNumber || updatedOrder.mobileNumber,
-            orderId: updatedOrder.orderNumber,
-            customerName: updatedOrder.customerName,
-            serviceName: updatedOrder.itemName || updatedOrder.pooja,
-            bookingDate: updatedOrder.bookingDate,
-            amount: updatedOrder.pricing?.total,
-        });
+        const participantNames = (updatedOrder.participants || [])
+        .map((p) => p?.name)
+        .filter(Boolean)
+        .join(", ");
+      await sendOrderConfirmedWhatsApp({
+        mobileNumber: updatedOrder.whatsappNumber || updatedOrder.mobileNumber,
+        customerName: updatedOrder.customerName || "",
+        orderId: updatedOrder.orderNumber || updatedOrder._id.toString(),
+        serviceType: updatedOrder.serviceType || "",
+        serviceName: updatedOrder.itemName || updatedOrder.pooja || "",
+        sankalpamNames: participantNames || updatedOrder.customerName || "",
+        currency: updatedOrder.pricing?.currency === "INR" ? "₹" : (updatedOrder.pricing?.currency || "₹"),
+        amount: updatedOrder.pricing?.total ?? updatedOrder.amount ?? "",
+      });
         // console.log(`[orderPayment] WhatsApp confirmation dispatched for order: ${updatedOrder._id}`);
     } catch (waError) {
         console.error(`[orderPayment] Failed to dispatch WhatsApp confirmation for order ${updatedOrder._id}:`, waError.message);
