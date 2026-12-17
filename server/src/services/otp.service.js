@@ -2,8 +2,8 @@ import crypto from "crypto";
 import axios from "axios";
 import Otp from "../models/otp.js";
 
-const OTP_EXPIRY_TIME = 2 * 60 * 1000; // 2 minutes
-const RESEND_COOLDOWN = 60 * 1000; // 60 seconds
+const OTP_EXPIRY_TIME = 5 * 60 * 1000; // 5 minutes
+const RESEND_COOLDOWN = 30 * 1000; // 30 seconds
 
 export const generateOTP = () => {
     return crypto.randomInt(1000, 10000).toString();
@@ -48,7 +48,7 @@ export const sendOTP = async (mobileNumber) => {
     // OTP expires after 5 minutes
     const expiresAt = new Date(now.getTime() + OTP_EXPIRY_TIME);
 
-    // Resend allowed after 60 seconds
+    // Resend allowed after 30 seconds
     const resendAvailableAt = new Date(now.getTime() + RESEND_COOLDOWN);
 
     // Save / update OTP with hashed value and reset attempts
@@ -97,15 +97,21 @@ export const sendOTP = async (mobileNumber) => {
         await axios.get(url, { timeout: 8000 });
     } catch (smsError) {
         // Redact URL and credentials from error logs
-        console.error("[OTP Service] SMS Gateway dispatch failed:", smsError.code || smsError.message);
-        const err = new Error("Unable to deliver SMS verification code. Please try again shortly.");
-        err.statusCode = 502;
-        throw err;
+        console.error(
+            "[OTP Service] SMS Gateway dispatch failed:",
+            smsError.response?.status || smsError.code || smsError.message
+        );
+        if (process.env.NODE_ENV === "production") {
+            const err = new Error("Unable to deliver SMS verification code. Please try again shortly.");
+            err.statusCode = 502;
+            throw err;
+        }
+        console.warn(`[OTP Service] Dev fallback — OTP for ${formattedPhone} is ${rawOtp}`);
     }
 
     return {
         otpSent: true,
         expiresIn: 300, // 5 minutes in seconds
-        resendAfter: 60, // 60 seconds
+        resendAfter: 30, // 30 seconds
     };
 };

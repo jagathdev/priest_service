@@ -4,6 +4,26 @@ import WhatsAppConsent from "../models/whatsAppConsent.js";
 
 export const NOTIFYPULSE_SITE_NAME = "priestservices";
 
+export const WHATSAPP_STATIC_CONFIG = {
+    BRAND_NAME: "AstroVed Priest Services!",
+    WEBSITE_LINK: "https://priestservices.astroved.com",
+    ORDER_LINK_BASE: "https://priestservices.astroved.com/account",
+    SUPPORT_CONTACT: "+91 9677391108",
+};
+
+const formatCutoffDate = (dateInput) => {
+    if (!dateInput) return "";
+    const d = new Date(dateInput);
+    if (isNaN(d.getTime())) return "";
+    d.setDate(d.getDate() - 2);
+    return d.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
+};
+
 export const WHATSAPP_EVENTS = {
     USER_REGISTRATION: "user_registration",
     ORDER_CONFIRM: "order_confirmation",
@@ -357,22 +377,94 @@ export const sendRegistrationWhatsApp = async ({ mobileNumber, customerName = ""
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.USER_REGISTRATION,
-        values: [customerName || "", "priestservices", "https://priestservices.astroved.com"],
+        values: [
+            customerName || "",
+            WHATSAPP_STATIC_CONFIG.BRAND_NAME,
+            WHATSAPP_STATIC_CONFIG.WEBSITE_LINK,
+        ],
     });
 };
 
-export const sendOrderScheduledWhatsApp = async ({ mobileNumber, orderId, scheduledDate = "" }) => {
+export const sendOrderConfirmedWhatsApp = async ({
+    mobileNumber,
+    customerName = "",
+    orderId = "",
+    serviceType = "",
+    serviceName = "",
+    sankalpamNames = "",
+    currency = "₹",
+    amount = "",
+}) => {
+    const serviceLabel = String(serviceType || "").trim();
+    return sendEventWhatsAppTemplate({
+        mobileNumber,
+        eventName: WHATSAPP_EVENTS.ORDER_CONFIRM,
+        values: [
+            customerName || "",
+            orderId,
+            serviceLabel,
+            serviceName,
+            "Name(s) for Sankalpam",
+            sankalpamNames || customerName || "",
+            currency,
+            String(amount),
+            WHATSAPP_STATIC_CONFIG.ORDER_LINK_BASE,
+        ],
+    });
+};
+
+export const sendOrderScheduledWhatsApp = async ({
+    mobileNumber,
+    customerName = "",
+    orderId = "",
+    serviceType = "",
+    serviceName = "",
+    pujaDate = "",
+    pujaTime = "",
+    location = "",
+    rawScheduledDate = null,
+}) => {
+    const serviceLower = String(serviceType || "").trim().toLowerCase();
+    const serviceLabel = String(serviceType || "").trim();
+    const cutoffDate = formatCutoffDate(rawScheduledDate || pujaDate);
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.ORDER_SCHEDULE,
-        values: [orderId, scheduledDate],
+        values: [
+            customerName || "",
+            serviceLower,
+            orderId,
+            serviceLabel,
+            serviceName,
+            pujaDate,
+            pujaTime,
+            location,
+            cutoffDate,
+            WHATSAPP_STATIC_CONFIG.SUPPORT_CONTACT,
+        ],
     });
 };
 
-export const sendVideoDeliveredWhatsApp = async ({ mobileNumber, orderId, videoLink = "" }) => {
+export const sendVideoDeliveredWhatsApp = async ({
+    mobileNumber,
+    customerName = "",
+    orderId = "",
+    serviceName = "",
+    pujaDate = "",
+    sankalpamNames = "your",
+    videoLink = "",
+}) => {
     return sendEventWhatsAppTemplate({
         mobileNumber,
-        eventName: WHATSAPP_EVENTS.ORDER_COMPLETE,
-        values: [orderId, videoLink],
+        eventName: WHATSAPP_EVENTS.VIDEO_DELIVERED,
+        values: [
+            customerName || "",
+            serviceName,
+            pujaDate,
+            sankalpamNames || "your",
+            videoLink,
+            orderId,
+            WHATSAPP_STATIC_CONFIG.ORDER_LINK_BASE,
+        ],
     });
 };
