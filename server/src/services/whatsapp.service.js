@@ -33,7 +33,7 @@ export const WHATSAPP_EVENTS = {
 
 export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") => {
     try {
-        const res = await fetch(process.env.NETCORE_TEMPLATE_API, {
+        const res = await fetch("https://notifypulse.astroved.com/api/netcore/template-lookup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -367,6 +367,7 @@ export const sendEventWhatsAppTemplate = async ({
 
         const response = await postToNetcore(messageUrl, payload);
         console.log(`[WhatsApp] Event ${eventName} (${template}) sent to ${mobile}`);
+        console.log("responce", response)
         return response;
     } catch (err) {
         console.error(
