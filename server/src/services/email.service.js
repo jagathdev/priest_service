@@ -127,14 +127,22 @@ export const generateOrderEmailHtml = (order) => {
       const gotraDisplay = rawGotra ? rawGotra : "Gotra not mentioned";
 
       const devoteeName = (p.name || (idx === 0 ? customerName : "") || `Devotee ${idx + 1}`).trim();
+      const serviceTitle = String(order.itemName || order.pooja || order.serviceName || "").toLowerCase();
       const isTarpanamOrder = Boolean(
         order.isTarpanam ||
-        String(order.serviceName || "").toLowerCase().includes("tarpanam") ||
-        String(order.serviceName || "").toLowerCase().includes("tarpanam")
+        serviceTitle.includes("tarpanam") ||
+        serviceTitle.includes("tharpanam") ||
+        participants.some((pt) => pt.isAncestor || pt.role === "ancestor" || pt.role === "karta")
       );
-      const roleLabel = isTarpanamOrder
-        ? (p.isAncestor || p.role === "ancestor" ? " (Ancestor)" : " (Devotee)")
-        : "";
+      let roleLabel = "";
+      if (isTarpanamOrder) {
+        if (p.isAncestor || p.role === "ancestor") {
+          const ancestorIdx = participants.slice(0, idx).filter((pt) => pt.isAncestor || pt.role === "ancestor").length;
+          roleLabel = ancestorIdx === 0 ? " (Primary Ancestor)" : ` (Extra Ancestor ${ancestorIdx})`;
+        } else {
+          roleLabel = " (Devotee / Karta)";
+        }
+      }
 
       return `
       <tr style="border-bottom: 1px solid #f1e6d4;">
