@@ -37,12 +37,14 @@ export async function generateMetadata(
     : ['puja', 'seva', puja?.title || formattedSlugTitle, 'AstroVed', 'rituals'];
 
   const rawImageUrl =
-    puja?.imageUrl ||
     (puja as any)?.bannerImages?.[0] ||
+    puja?.imageUrl ||
     (puja as any)?.details?.heroImage ||
     (puja as any)?.image;
 
-  const absoluteImageUrl = resolveAbsoluteImageUrl(rawImageUrl);
+  const absoluteImageUrl =
+    resolveAbsoluteImageUrl(rawImageUrl) ||
+    "https://priestservices.astroved.com/images/priest-services-logo.webp";
   const siteUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com").replace(/\/+$/, "");
   const canonicalUrl = `${siteUrl}/puja/${slug}`;
 

@@ -37,6 +37,28 @@ export default function UserLoginPage() {
     return () => clearInterval(interval);
   }, [directStep, directResendTimer]);
 
+  // WebOTP API auto-fill & auto-login on SMS arrival
+  useEffect(() => {
+    if (directStep !== "otp" || typeof window === "undefined" || !("OTPCredential" in window)) {
+      return;
+    }
+    const ac = new AbortController();
+    (navigator.credentials as any)
+      .get({ otp: { transport: ["sms"] }, signal: ac.signal })
+      .then((otp: any) => {
+        const code = String(otp?.code || "").replace(/\D/g, "").slice(0, 4);
+        if (code.length === 4) {
+          setDirectOtp(code);
+          handleDirectVerifyOtp(undefined, code);
+        }
+      })
+      .catch(() => {
+        // Ignore abort or unsupported WebOTP errors
+      });
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [directStep]);
+
   const handleDirectSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanNumber = directPhone.replace(/\D/g, "");
@@ -268,6 +290,7 @@ export default function UserLoginPage() {
                     <input
                       type="text"
                       inputMode="numeric"
+                      autoComplete="one-time-code"
                       maxLength={4}
                       value={directOtp}
                       onChange={(e) => {
