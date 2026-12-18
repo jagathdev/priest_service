@@ -127,6 +127,21 @@ export default function AdminPujasPage() {
       section: "Basic & Header Info",
     },
     {
+      name: "scheduleWeekday",
+      label: "Recurring Weekday (Auto-Date)",
+      type: "select",
+      options: [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+      ],
+      section: "Basic & Header Info",
+    },
+    {
       name: "ratingValue",
       label: "Rating (e.g. 4.9)",
       type: "number",

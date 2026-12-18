@@ -485,3 +485,48 @@ export function initPujaDateScheduler() {
   // Arm exact 12:00 AM midnight timer (no periodic 15-minute polling)
   scheduleMidnightTrigger();
 }
+
+const WEEKDAY_MAP = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+
+/**
+ * Returns the next upcoming occurrence of `weekdayName` in IST (YYYY-MM-DD).
+ */
+export function getNextWeekdayDate(weekdayName, now = new Date()) {
+  const targetDay = WEEKDAY_MAP[String(weekdayName || "").trim().toLowerCase()];
+  if (targetDay === undefined) return null;
+
+  const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
+  const istNow = new Date(istString);
+  const currentDay = istNow.getDay();
+  let diff = targetDay - currentDay;
+  if (diff < 0) diff += 7;
+
+  istNow.setDate(istNow.getDate() + diff);
+  const y = istNow.getFullYear();
+  const m = String(istNow.getMonth() + 1).padStart(2, "0");
+  const d = String(istNow.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Applies dynamic recurring weekday date if `item.scheduleWeekday` is set.
+ */
+export function applyRecurringDate(item) {
+  if (!item) return item;
+  const obj = typeof item.toObject === "function" ? item.toObject() : { ...item };
+  if (obj.scheduleWeekday) {
+    const nextDate = getNextWeekdayDate(obj.scheduleWeekday);
+    if (nextDate) {
+      obj.date = nextDate;
+    }
+  }
+  return obj;
+}

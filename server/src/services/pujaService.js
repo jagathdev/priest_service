@@ -1,4 +1,5 @@
 import Puja from "../models/pujaModel.js";
+import { applyRecurringDate } from "./pujaDateCalculator.service.js";
 
 /**
  * Service layer for Puja CRUD database operations.
@@ -13,13 +14,13 @@ export const createPujaService = async (pujaData) => {
 // 2. Fetch all Pujas sorted by newest first
 export const getAllPujasService = async () => {
   const pujas = await Puja.find({}).sort({ displayOrder: 1, createdAt: -1 });
-  return pujas;
+  return pujas.map(applyRecurringDate);
 };
 
 // 3. Fetch a single Puja by MongoDB _id (or slug fallback)
 export const getPujaByIdService = async (id) => {
   const puja = await Puja.findById(id);
-  return puja;
+  return applyRecurringDate(puja);
 };
 
 // 4. Update an existing Puja by _id

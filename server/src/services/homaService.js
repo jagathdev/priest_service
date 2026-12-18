@@ -1,4 +1,5 @@
 import Homa from "../models/homaModel.js";
+import { applyRecurringDate } from "./pujaDateCalculator.service.js";
 
 /**
  * Service layer for Homa CRUD database operations.
@@ -13,13 +14,13 @@ export const createHomaService = async (homaData) => {
 // 2. Fetch all Homas sorted by newest first
 export const getAllHomasService = async () => {
   const homas = await Homa.find({}).sort({ displayOrder: 1, createdAt: -1 });
-  return homas;
+  return homas.map(applyRecurringDate);
 };
 
 // 3. Fetch a single Homa by MongoDB _id
 export const getHomaByIdService = async (id) => {
   const homa = await Homa.findById(id);
-  return homa;
+  return applyRecurringDate(homa);
 };
 
 // 4. Update an existing Homa by _id
