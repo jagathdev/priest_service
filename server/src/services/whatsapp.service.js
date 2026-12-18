@@ -253,7 +253,9 @@ export const sendOrderConfirmation = async ({
             console.warn("[WhatsApp] Opt-in lookup check notice:", err.message);
         });
 
-    const payload = {
+    await ensureWhatsAppOptIn(mobile);
+
+        const payload = {
         message: [
             {
                 recipient_whatsapp: mobile,
@@ -329,6 +331,35 @@ export const registerWhatsAppOptOut = async ({ mobileNumber }) => {
     };
 };
 
+const ensureWhatsAppOptIn = async (mobile) => {
+    try {
+        const consent = await WhatsAppConsent.findOne({ mobileNumber: mobile, optedIn: true });
+        if (!consent) {
+            await registerWhatsAppOptIn({
+                mobileNumber: mobile,
+                consent: true,
+                source: "WEB",
+                userAgent: "PriestServices",
+            }).catch((optInErr) => {
+                console.warn("[WhatsApp] Opt-in notice:", optInErr.message);
+                return WhatsAppConsent.findOneAndUpdate(
+                    { mobileNumber: mobile },
+                    {
+                        $set: {
+                            mobileNumber: mobile,
+                            optedIn: true,
+                            consentedAt: new Date(),
+                            source: "WEB",
+                        },
+                    },
+                    { upsert: true, returnDocument: "after" }
+                );
+            });
+        }
+    } catch (err) {
+        console.warn("[WhatsApp] Opt-in lookup check notice:", err.message);
+    }
+};
 
 export const sendEventWhatsAppTemplate = async ({
     mobileNumber,
@@ -391,11 +422,11 @@ export const sendRegistrationWhatsApp = async ({ mobileNumber, customerName = ""
 };
 
 export const sendOrderConfirmedWhatsApp = async ({
-    mobileNumber,
     customerName = "",
     orderId = "",
     serviceType = "",
     serviceName = "",
+    mobileNumber,
     sankalpamNames = "",
     currency = "₹",
     amount = "",

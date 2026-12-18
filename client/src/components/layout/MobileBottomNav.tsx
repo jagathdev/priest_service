@@ -73,13 +73,14 @@ export default function MobileBottomNav() {
     <nav
       data-mobile-bottom-nav
       aria-label="Bottom navigation"
-      className="fixed bottom-0 left-0 right-0 z-50 flex flex-col border-t border-gray-200/90 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.05)] lg:hidden"
+      className="fixed bottom-0 left-0 right-0 z-[60] touch-manipulation flex flex-col border-t border-gray-200/90 bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.05)] lg:hidden"
     >
       {/* Icon + label row — always exactly 64px tall */}
       <div className="flex h-16 items-center justify-around w-full">
         {/* HOME */}
         <Link
           href="/"
+          prefetch={false}
           className="flex flex-col items-center justify-center flex-1 h-full active:bg-gray-50 transition-colors"
         >
           <HomeIcon active={isHomeActive} />
@@ -94,6 +95,7 @@ export default function MobileBottomNav() {
         {/* PUJA */}
         <Link
           href="/puja"
+          prefetch={false}
           className="flex flex-col items-center justify-center flex-1 h-full active:bg-gray-50 transition-colors"
         >
           <PujaIcon active={isPujaActive} />

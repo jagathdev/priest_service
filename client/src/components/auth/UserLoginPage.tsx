@@ -116,7 +116,11 @@ export default function UserLoginPage() {
         const u = verifyRes.data.user;
         const authToken = verifyRes.data.token || (verifyRes as any).token;
         if (authToken) {
-          localStorage.setItem("token", authToken);
+          localStorage.removeItem("token");
+      localStorage.removeItem("mockUser");
+      document.cookie = "token=; path=/; max-age=0;";
+      document.cookie = "mockUser=; path=/; max-age=0;";
+      localStorage.setItem("token", authToken);
           document.cookie = `token=${authToken}; path=/; max-age=604800;`;
         }
         document.cookie = "userLogin=true; path=/; max-age=604800;";
