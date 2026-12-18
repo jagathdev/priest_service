@@ -1,4 +1,5 @@
 import { env } from "./env";
+import { clearAllClientAuthData } from "@/services/api";
 
 export class ApiError extends Error {
   status: number;
@@ -42,10 +43,10 @@ export async function request<T>(endpoint: string, options: RequestOptions = {})
     });
 
     if (!response.ok) {
-      if (response.status === 401) {
-        // Handle unauthorized
+      if (response.status === 401 || response.status === 403) {
+        // Handle unauthorized / forbidden
         if (typeof window !== "undefined") {
-          localStorage.removeItem("token");
+          clearAllClientAuthData();
           window.history.pushState(null, "", "/auth/login");
           window.dispatchEvent(new PopStateEvent("popstate"));
         }

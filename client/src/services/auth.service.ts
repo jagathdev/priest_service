@@ -1,4 +1,4 @@
-import { apiClient } from './api';
+import { apiClient, clearAllClientAuthData } from './api';
 import { getStoredUtmDetails } from '@/lib/utmTracker';
 import type {
   AuthApiResponse,
@@ -81,9 +81,13 @@ export const authService = {
     return apiClient("/api/users/logout", {
       method: "POST",
       headers,
-    }).catch(() => {
-      // Fallback
-    });
+    })
+      .catch(() => {
+        // Fallback
+      })
+      .finally(() => {
+        clearAllClientAuthData();
+      });
   },
 
   getProfile(userId: string) {

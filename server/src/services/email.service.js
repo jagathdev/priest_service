@@ -357,7 +357,7 @@ export const sendOrderConfirmationEmail = async (order) => {
     const subject = `${isManual ? "📝 [Manual Order] " : "🕉️ New Order Confirmed: "}${serviceName} [${orderNumber}] - ₹${Number(order.pricing?.total || 0).toLocaleString("en-IN")}`;
     const html = generateOrderEmailHtml(order);
 
-    console.log(`[email.service] 📧 Initiating order confirmation email for Order #${orderNumber} (${serviceName}). Recipients: ${emailList.join(", ")}`);
+    // console.log(`[email.service] 📧 Initiating order confirmation email for Order #${orderNumber} (${serviceName}). Recipients: ${emailList.join(", ")}`);
 
     // Send in parallel to all recipients via SMTP
     const results = await Promise.allSettled(
@@ -376,13 +376,13 @@ export const sendOrderConfirmationEmail = async (order) => {
 
     results.forEach((r, idx) => {
       if (r.status === "fulfilled") {
-        console.log(`[email.service] Delivered order email`);
+        // console.log(`[email.service] Delivered order email`);
       } else {
         console.error(`[email.service] ❌ Delivery FAILED to ${emailList[idx]}:`, r.reason?.message || r.reason);
       }
     });
 
-    console.log(`[email.service] 📊 Order #${orderNumber} dispatch complete. Success: ${successful}, Failed: ${failed}`);
+    // console.log(`[email.service] 📊 Order #${orderNumber} dispatch complete. Success: ${successful}, Failed: ${failed}`);
 
     return {
       success: successful > 0,
@@ -597,7 +597,7 @@ export const sendCustomerQueryAlertEmail = async (customerQuery) => {
     const subject = `💬 New Devotee Query: ${customerQuery.subject || "Customer Support"} - ${customerQuery.name || ""}`;
     const html = generateCustomerQueryEmailHtml(customerQuery);
 
-    console.log(`[email.service] 🚀 Sending Customer Query alert for devotee "${customerQuery.name || ''}" to:`, emailList);
+    // console.log(`[email.service] 🚀 Sending Customer Query alert for devotee "${customerQuery.name || ''}" to:`, emailList);
 
     const results = await Promise.allSettled(
       emailList.map((toEmail) =>
@@ -613,7 +613,7 @@ export const sendCustomerQueryAlertEmail = async (customerQuery) => {
     const successful = results.filter((r) => r.status === "fulfilled").length;
     const failed = results.filter((r) => r.status === "rejected").length;
 
-    console.log(`[email.service] Customer Query alert result: ${successful} succeeded, ${failed} failed`);
+    // console.log(`[email.service] Customer Query alert result: ${successful} succeeded, ${failed} failed`);
 
     return {
       success: successful > 0,

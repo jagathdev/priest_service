@@ -77,10 +77,10 @@ export const getRazorpayWebhook = async (req, res) => {
         method: paymentEntity?.method,
         errorCode: paymentEntity?.error_code || null,
     };
-    console.log("[razorpay-webhook] summary:", safeSummary);
+    // console.log("[razorpay-webhook] summary:", safeSummary);
 
     if (!isProduction) {
-        console.log("[razorpay-webhook] full payload:", JSON.stringify(body, null, 2));
+        // console.log("[razorpay-webhook] full payload:", JSON.stringify(body, null, 2));
     }
 
     // 5. Upsert WebhookEvent by eventId
@@ -109,7 +109,7 @@ export const getRazorpayWebhook = async (req, res) => {
 
     // De-duplication: if already processed, return 200 immediately
     if (webhookEvent.status === "processed") {
-        console.log(`[razorpay-webhook] Duplicate event ignored (already processed): ${eventId}`);
+        // console.log(`[razorpay-webhook] Duplicate event ignored (already processed): ${eventId}`);
         return res.status(200).json({
             success: true,
             message: "Duplicate event already processed",
@@ -119,7 +119,7 @@ export const getRazorpayWebhook = async (req, res) => {
     // Handle unknown / unhandled events
     const supportedEvents = ["payment.captured", "payment.failed", "order.paid"];
     if (!supportedEvents.includes(eventName)) {
-        console.log(`[razorpay-webhook] Unhandled event ignored: ${eventName}`);
+        // console.log(`[razorpay-webhook] Unhandled event ignored: ${eventName}`);
         webhookEvent.status = "ignored";
         await webhookEvent.save().catch((err) =>
             console.error("[razorpay-webhook] Failed to mark event ignored:", err.message)
@@ -142,53 +142,53 @@ export const getRazorpayWebhook = async (req, res) => {
             });
 
             if (existingPayment && existingPayment.status === "captured" && mappedPayment.status !== "captured") {
-                console.log(
-                    `[razorpay-webhook] Preventing status downgrade: payment ${mappedPayment.razorpayPaymentId} is already captured; ignoring status '${mappedPayment.status}' from older event.`
-                );
-                delete mappedPayment.status;
+                // console.log(
+                // `[razorpay-webhook] Preventing status downgrade: payment ${mappedPayment.razorpayPaymentId} is already captured; ignoring status '${mappedPayment.status}' from older event.`
+                // );
+delete mappedPayment.status;
             }
 
-            await Payment.findOneAndUpdate(
-                { razorpayPaymentId: mappedPayment.razorpayPaymentId },
-                { $set: mappedPayment },
-                { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
-            );
+await Payment.findOneAndUpdate(
+    { razorpayPaymentId: mappedPayment.razorpayPaymentId },
+    { $set: mappedPayment },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+);
 
-            // For payment.captured or order.paid, finalize order
-            if (eventName === "payment.captured" || eventName === "order.paid") {
-                const markResult = await markOrderPaid({ payment: paymentEntity });
-                console.log(
-                    `[razorpay-webhook] markOrderPaid result status: ${markResult.status} for order: ${markResult.order?._id || "none"}`
-                );
-            } else if (eventName === "payment.failed") {
-                console.log(
-                    `[razorpay-webhook] Payment ${paymentEntity.id} failed; order remains pending for customer retry.`
-                );
-            }
+// For payment.captured or order.paid, finalize order
+if (eventName === "payment.captured" || eventName === "order.paid") {
+    const markResult = await markOrderPaid({ payment: paymentEntity });
+    // console.log(
+    // `[razorpay-webhook] markOrderPaid result status: ${markResult.status} for order: ${markResult.order?._id || "none"}`
+    // );
+} else if (eventName === "payment.failed") {
+    // console.log(
+    // `[razorpay-webhook] Payment ${paymentEntity.id} failed; order remains pending for customer retry.`
+    // );
+}
         }
 
-        // Mark WebhookEvent as processed
-        webhookEvent.status = "processed";
-        webhookEvent.processedAt = new Date();
-        webhookEvent.error = null;
-        await webhookEvent.save();
+// Mark WebhookEvent as processed
+webhookEvent.status = "processed";
+webhookEvent.processedAt = new Date();
+webhookEvent.error = null;
+await webhookEvent.save();
 
-        return res.status(200).json({
-            success: true,
-            message: "Webhook processed successfully",
-        });
+return res.status(200).json({
+    success: true,
+    message: "Webhook processed successfully",
+});
     } catch (err) {
-        console.error("[razorpay-webhook] Error processing webhook data:", err.message);
-        // On any DB/processing error mark the event failed and return 500 so Razorpay retries
-        webhookEvent.status = "failed";
-        webhookEvent.error = err.message;
-        await webhookEvent.save().catch((saveErr) =>
-            console.error("[razorpay-webhook] Failed to mark event failed:", saveErr.message)
-        );
+    console.error("[razorpay-webhook] Error processing webhook data:", err.message);
+    // On any DB/processing error mark the event failed and return 500 so Razorpay retries
+    webhookEvent.status = "failed";
+    webhookEvent.error = err.message;
+    await webhookEvent.save().catch((saveErr) =>
+        console.error("[razorpay-webhook] Failed to mark event failed:", saveErr.message)
+    );
 
-        return res.status(500).json({
-            success: false,
-            message: "Internal error processing webhook",
-        });
-    }
+    return res.status(500).json({
+        success: false,
+        message: "Internal error processing webhook",
+    });
+}
 };

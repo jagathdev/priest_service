@@ -117,7 +117,11 @@ export const createPaymentOrder = async (req, res) => {
                 offerings,
                 promoCode,
                 userId: authenticatedUserId,
-                isTarpanam: Boolean(isTarpanam || (pooja && String(pooja).toLowerCase().includes("tarpanam")) || (itemName && String(itemName).toLowerCase().includes("tarpanam"))),
+                isTarpanam: Boolean(
+                    isTarpanam ||
+                    (pooja && /t(h)?arpanam/i.test(String(pooja))) ||
+                    (itemName && /t(h)?arpanam/i.test(String(itemName)))
+                ),
             });
         } catch (priceErr) {
             return res.status(priceErr.statusCode || 400).json({

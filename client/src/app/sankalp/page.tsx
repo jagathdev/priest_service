@@ -305,7 +305,7 @@ function SankalpContent() {
   const isTarpanam = React.useMemo(() => {
     const s = String(slug || "").toLowerCase();
     const t = String(pujaData?.title || queryTitle || "").toLowerCase();
-    return s.includes("tarpanam") || s.includes("tarpanam") || t.includes("tarpanam") || t.includes("tarpanam");
+    return s.includes("tarpanam") || s.includes("tharpanam") || t.includes("tarpanam") || t.includes("tharpanam");
   }, [slug, pujaData?.title, queryTitle]);
 
   const ancestorCount = React.useMemo(() => {

@@ -46,7 +46,6 @@ export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") =>
             return fallbackTemplate;
         }
         const json = await res.json();
-        console.log("json", json)
         const tplName = json?.data?.template_name;
         if (json?.success && tplName) {
             return tplName;
@@ -397,8 +396,7 @@ export const sendEventWhatsAppTemplate = async ({
         };
 
         const response = await postToNetcore(messageUrl, payload);
-        console.log(`[WhatsApp] Event ${eventName} (${template}) sent to ${mobile}`);
-        console.log("responce", response)
+        // console.log(`[WhatsApp] Event ${eventName} (${template}) sent to ${mobile}`);
         return response;
     } catch (err) {
         console.error(
@@ -432,6 +430,7 @@ export const sendOrderConfirmedWhatsApp = async ({
     amount = "",
 }) => {
     const serviceLabel = String(serviceType || "").trim();
+    const normalizedServiceName = String(serviceName || "").replace(/tharpanam/gi, "Tarpanam");
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.ORDER_CONFIRM,
@@ -439,7 +438,7 @@ export const sendOrderConfirmedWhatsApp = async ({
             customerName || "",
             orderId,
             serviceLabel,
-            serviceName,
+            normalizedServiceName,
             "Name(s) for Sankalpam",
             sankalpamNames || customerName || "",
             currency,
@@ -463,6 +462,7 @@ export const sendOrderScheduledWhatsApp = async ({
 
     const serviceLower = String(serviceType || "").trim().toLowerCase();
     const serviceLabel = String(serviceType || "").trim();
+    const normalizedServiceName = String(serviceName || "").replace(/tharpanam/gi, "Tarpanam");
     const cutoffDate = formatCutoffDate(rawScheduledDate || pujaDate);
     return sendEventWhatsAppTemplate({
         mobileNumber,
@@ -473,7 +473,7 @@ export const sendOrderScheduledWhatsApp = async ({
             serviceLower,
             orderId,
             serviceLabel,
-            serviceName,
+            normalizedServiceName,
             pujaDate,
             pujaTime,
             location,
@@ -493,13 +493,14 @@ export const sendVideoDeliveredWhatsApp = async ({
     videoLink = "",
 }) => {
 
+    const normalizedServiceName = String(serviceName || "").replace(/tharpanam/gi, "Tarpanam");
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.ORDER_COMPLETE,
         // eventName: "order_complete",
         values: [
             customerName || "",
-            serviceName,
+            normalizedServiceName,
             pujaDate,
             sankalpamNames || "your",
             videoLink,

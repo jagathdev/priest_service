@@ -154,13 +154,10 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
     const serviceTitle = String(service.title || service.name || "").toLowerCase();
     const serviceSlug = String(service.slug || "").toLowerCase();
     const isTarpanam = Boolean(isTarpanamParam) ||
-        serviceTitle.includes("tarpanam") || serviceTitle.includes("tarpanam") ||
-        serviceSlug.includes("tarpanam") || serviceSlug.includes("tarpanam");
+        /t(h)?arpanam/i.test(serviceTitle) ||
+        /t(h)?arpanam/i.test(serviceSlug);
 
-    if (isTarpanam) {
-        // Tarpanam base includes 1 Karta (Devotee) + 1 Ancestor = 2 participants
-        defaultDevotees = 2;
-    } else if (selectedPackage) {
+    if (selectedPackage) {
         const rawDevotees = selectedPackage.devoteeCount ?? selectedPackage.devotees;
         if (rawDevotees !== undefined && rawDevotees !== null && String(rawDevotees).trim() !== "") {
             const parsed = parseInt(String(rawDevotees).replace(/\D/g, ""), 10);
@@ -180,12 +177,11 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
             }
         }
 
-        const isTarpanam =
-            String(service.slug || "").toLowerCase().includes("tarpanam") ||
-            String(service.slug || "").toLowerCase().includes("tarpanam") ||
-            String(service.title || "").toLowerCase().includes("tarpanam") ||
-            String(service.title || "").toLowerCase().includes("tarpanam");
-        if (isTarpanam) {
+        const isTarpanamPkg =
+            isTarpanam ||
+            /t(h)?arpanam/i.test(String(service.slug || "")) ||
+            /t(h)?arpanam/i.test(String(service.title || ""));
+        if (isTarpanamPkg) {
             const rawAncestors = selectedPackage.ancestorCount;
             const parsedAncestors =
                 rawAncestors !== undefined && rawAncestors !== null && String(rawAncestors).trim() !== ""
@@ -246,12 +242,11 @@ export const computeServerPrice = async ({ serviceId, serviceType, packageId, pa
             }
         }
 
-        const isTarpanam =
-            String(service.slug || "").toLowerCase().includes("tarpanam") ||
-            String(service.slug || "").toLowerCase().includes("tarpanam") ||
-            String(service.title || "").toLowerCase().includes("tarpanam") ||
-            String(service.title || "").toLowerCase().includes("tarpanam");
-        if (isTarpanam) {
+        const isTarpanamPkg =
+            isTarpanam ||
+            /t(h)?arpanam/i.test(String(service.slug || "")) ||
+            /t(h)?arpanam/i.test(String(service.title || ""));
+        if (isTarpanamPkg) {
             const rawAncestors = selectedPackage.ancestorCount;
             const parsedAncestors =
                 rawAncestors !== undefined && rawAncestors !== null && String(rawAncestors).trim() !== ""

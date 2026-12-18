@@ -56,6 +56,32 @@ export const getAuthToken = (): string | null => {
   return null;
 };
 
+export const clearAllClientAuthData = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.clear();
+  } catch {
+    // ignore storage errors
+  }
+  try {
+    const cookies = document.cookie.split(';');
+    for (const cookie of cookies) {
+      const eqPos = cookie.indexOf('=');
+      const name = (eqPos > -1 ? cookie.slice(0, eqPos) : cookie).trim();
+      if (name) {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;`;
+      }
+    }
+  } catch {
+    // ignore cookie errors
+  }
+  try {
+    window.dispatchEvent(new Event('auth:unauthorized'));
+  } catch {
+    // ignore event errors
+  }
+};
+
 export const apiClient = async (endpoint: string, options: RequestInit = {}) => {
   const token = getAuthToken();
 
@@ -87,17 +113,8 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
       errorMessage = "We're having trouble connecting right now. Please try again in a moment.";
     }
 
-    if (response.status === 401 && typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem('token');
-        localStorage.removeItem('mockUser');
-        document.cookie = 'token=; path=/; max-age=0;';
-        document.cookie = 'mockUser=; path=/; max-age=0;';
-        document.cookie = 'userLogin=false; path=/; max-age=0;';
-        window.dispatchEvent(new Event('auth:unauthorized'));
-      } catch {
-        // ignore storage cleanup errors
-      }
+    if ((response.status === 401 || response.status === 403) && typeof window !== 'undefined') {
+      clearAllClientAuthData();
     }
 
     throw new Error(errorMessage);

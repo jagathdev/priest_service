@@ -76,9 +76,9 @@ export async function sendOrderToNotifyPulse(order, customer = null) {
         errText || res.statusText
       );
     } else {
-      console.log(
-        `[NotifyPulse] Order ${payload.order_id} sent successfully.`
-      );
+      // console.log(
+      //   `[NotifyPulse] Order ${payload.order_id} sent successfully.`
+      // );
     }
   } catch (err) {
     console.error("[NotifyPulse] Error sending order:", err.message);

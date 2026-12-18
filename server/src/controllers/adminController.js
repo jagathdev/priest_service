@@ -14,6 +14,28 @@ import {
 } from "../services/whatsapp.service.js";
 import { sendOrderConfirmation } from "../services/whatsapp.service.js";
 import { sendOrderConfirmationEmail } from "../services/email.service.js";
+
+const resolveServiceScheduleDetails = async (ord) => {
+  try {
+    if (ord?.serviceId) {
+      const isHoma = String(ord.serviceType || "").toUpperCase() === "HOMA";
+      const Model = isHoma ? Homa : Puja;
+      const doc = await Model.findById(ord.serviceId)
+        .select("pujaDate homaDate pujaTime homaTime templeLocation templeVenue")
+        .lean();
+      if (doc) {
+        return {
+          pujaDate: doc.pujaDate || doc.homaDate || "",
+          pujaTime: doc.pujaTime || doc.homaTime || "",
+          location: doc.templeLocation || doc.templeVenue || "",
+        };
+      }
+    }
+  } catch (err) {
+    console.warn("[adminController] Failed to lookup service time/location:", err.message);
+  }
+  return { pujaDate: "", pujaTime: "", location: "" };
+};
 export const adminLogin = async (req, res) => {
   try {
     const { email, password } = req.body || {};
@@ -538,16 +560,17 @@ export const bulkUpdateOrdersStatus = async (req, res) => {
           .join(", ");
 
         if (orderStatus === "scheduled" || scheduledDate) {
+          const { pujaDate: serviceDate, location } = await resolveServiceScheduleDetails(ord);
           await sendOrderScheduledWhatsApp({
             mobileNumber: recipientMobile,
             customerName: ord.customerName || "",
             orderId: orderNum,
             serviceType: ord.serviceType || "",
             serviceName: ord.itemName || ord.pooja || "",
-            pujaDate: formattedDate,
-            pujaTime: formattedTime,
-            location: ord.deliveryAddress?.city || "Sacred Temple",
-            rawScheduledDate: ord.scheduledDate,
+            pujaDate: formattedDate || serviceDate,
+            pujaTime: "",
+            location,
+            rawScheduledDate: ord.scheduledDate || serviceDate,
           });
         } else if (orderStatus === "completed" || videoLink) {
           await sendVideoDeliveredWhatsApp({
@@ -656,16 +679,17 @@ export const updateAdminOrder = async (req, res) => {
       .join(", ");
 
     if ((orderStatus === "scheduled" || scheduledDate) && recipientMobile) {
+      const { pujaDate: serviceDate, location } = await resolveServiceScheduleDetails(updatedOrder);
       await sendOrderScheduledWhatsApp({
         mobileNumber: recipientMobile,
         customerName: updatedOrder.customerName || "",
         orderId: orderNum,
         serviceType: updatedOrder.serviceType || "",
         serviceName: updatedOrder.itemName || updatedOrder.pooja || "",
-        pujaDate: formattedDate,
-        pujaTime: formattedTime,
-        location: updatedOrder.deliveryAddress?.city || "Sacred Temple",
-        rawScheduledDate: updatedOrder.scheduledDate,
+        pujaDate: formattedDate || serviceDate,
+        pujaTime: "",
+        location,
+        rawScheduledDate: updatedOrder.scheduledDate || serviceDate,
       });
     } else if ((orderStatus === "completed" || videoLink) && recipientMobile) {
       await sendVideoDeliveredWhatsApp({

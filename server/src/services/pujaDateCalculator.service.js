@@ -522,6 +522,9 @@ export function getNextWeekdayDate(weekdayName, now = new Date()) {
 export function applyRecurringDate(item) {
   if (!item) return item;
   const obj = typeof item.toObject === "function" ? item.toObject() : { ...item };
+  if (typeof obj.title === "string" && /tharpanam/i.test(obj.title)) {
+    obj.title = obj.title.replace(/tharpanam/gi, "Tarpanam");
+  }
   if (obj.scheduleWeekday) {
     const nextDate = getNextWeekdayDate(obj.scheduleWeekday);
     if (nextDate) {
