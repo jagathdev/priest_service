@@ -512,6 +512,57 @@ export const bulkUpdateOrdersStatus = async (req, res) => {
 
     const result = await Order.updateMany(filter, { $set: updateData });
 
+    if (orderStatus === "scheduled" || scheduledDate || orderStatus === "completed" || videoLink) {
+      const updatedOrders = await Order.find(filter).lean();
+      for (const ord of updatedOrders) {
+        const recipientMobile = ord.whatsappNumber || ord.mobileNumber;
+        if (!recipientMobile) continue;
+        const orderNum = ord.orderNumber || ord._id.toString();
+        const formattedDate = ord.scheduledDate
+          ? new Date(ord.scheduledDate).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+          : "";
+        const formattedTime = ord.scheduledDate
+          ? new Date(ord.scheduledDate).toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          })
+          : "";
+        const participantNames = (ord.participants || [])
+          .map((p) => p?.name)
+          .filter(Boolean)
+          .join(", ");
+
+        if (orderStatus === "scheduled" || scheduledDate) {
+          await sendOrderScheduledWhatsApp({
+            mobileNumber: recipientMobile,
+            customerName: ord.customerName || "",
+            orderId: orderNum,
+            serviceType: ord.serviceType || "",
+            serviceName: ord.itemName || ord.pooja || "",
+            pujaDate: formattedDate,
+            pujaTime: formattedTime,
+            location: ord.deliveryAddress?.city || "Sacred Temple",
+            rawScheduledDate: ord.scheduledDate,
+          });
+        } else if (orderStatus === "completed" || videoLink) {
+          await sendVideoDeliveredWhatsApp({
+            mobileNumber: recipientMobile,
+            customerName: ord.customerName || "",
+            orderId: orderNum,
+            serviceName: ord.itemName || ord.pooja || "",
+            pujaDate: formattedDate || new Date().toLocaleDateString("en-IN"),
+            sankalpamNames: participantNames || "your",
+            videoLink: ord.videoLink || "",
+          });
+        }
+      }
+    }
+
     return res.status(200).json({
       success: true,
       message: `Successfully updated ${result.modifiedCount} order(s) to ${orderStatus}`,
@@ -585,18 +636,45 @@ export const updateAdminOrder = async (req, res) => {
 
     const recipientMobile = updatedOrder.whatsappNumber || updatedOrder.mobileNumber;
     const orderNum = updatedOrder.orderNumber || updatedOrder._id.toString();
-    if (orderStatus === "scheduled" && recipientMobile) {
-      sendOrderScheduledWhatsApp({
+    const formattedDate = updatedOrder.scheduledDate
+      ? new Date(updatedOrder.scheduledDate).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+      : "";
+    const formattedTime = updatedOrder.scheduledDate
+      ? new Date(updatedOrder.scheduledDate).toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      })
+      : "";
+    const participantNames = (updatedOrder.participants || [])
+      .map((p) => p?.name)
+      .filter(Boolean)
+      .join(", ");
+
+    if ((orderStatus === "scheduled" || scheduledDate) && recipientMobile) {
+      await sendOrderScheduledWhatsApp({
         mobileNumber: recipientMobile,
+        customerName: updatedOrder.customerName || "",
         orderId: orderNum,
-        scheduledDate: updatedOrder.scheduledDate
-          ? new Date(updatedOrder.scheduledDate).toLocaleDateString("en-IN")
-          : "",
+        serviceType: updatedOrder.serviceType || "",
+        serviceName: updatedOrder.itemName || updatedOrder.pooja || "",
+        pujaDate: formattedDate,
+        pujaTime: formattedTime,
+        location: updatedOrder.deliveryAddress?.city || "Sacred Temple",
+        rawScheduledDate: updatedOrder.scheduledDate,
       });
     } else if ((orderStatus === "completed" || videoLink) && recipientMobile) {
-      sendVideoDeliveredWhatsApp({
+      await sendVideoDeliveredWhatsApp({
         mobileNumber: recipientMobile,
+        customerName: updatedOrder.customerName || "",
         orderId: orderNum,
+        serviceName: updatedOrder.itemName || updatedOrder.pooja || "",
+        pujaDate: formattedDate || new Date().toLocaleDateString("en-IN"),
+        sankalpamNames: participantNames || "your",
         videoLink: updatedOrder.videoLink || "",
       });
     }

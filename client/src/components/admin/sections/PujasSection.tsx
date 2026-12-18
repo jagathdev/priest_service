@@ -218,8 +218,8 @@ export default function AdminPujasPage() {
     {
       name: "devoteeCount",
       label: "Devotee Bookings Count (Displayed Beside Timer)",
-      type: "number",
-      placeholder: "e.g. 150",
+      type: "text",
+      placeholder: "e.g. 150 or 150+ Devotees",
       section: "Schedule & Muhurat",
     },
 

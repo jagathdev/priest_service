@@ -6,8 +6,6 @@ import User from "../models/user.js";
  */
 export async function sendOrderToNotifyPulse(order, customer = null) {
   if (!order) return;
-  console.log("Order", order)
-  console.log(customer, "Customer")
   try {
     if (!customer && order.customer) {
       customer = await User.findById(order.customer)
@@ -53,9 +51,14 @@ export async function sendOrderToNotifyPulse(order, customer = null) {
       refferal_source: order.referrer || "",
       promo: order.promoCode || order.promo || "",
       participants: `[${participantNames}]`,
-      user_location: customer?.addresses || [],
+      addresses: customer?.addresses || [],
+      user_location:
+        order.deliveryAddress?.city ||
+        customer?.addresses?.find((a) => a.isDefault)?.city ||
+        customer?.addresses?.[0]?.city ||
+        "",
     };
-    console.log("PAYLOAD", payload)
+    // console.log("PAYLOAD", payload)
     const res = await fetch("https://notifypulse.astroved.com/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -33,7 +33,7 @@ export const WHATSAPP_EVENTS = {
 
 export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") => {
     try {
-        const res = await fetch(process.env.NETCORE_TEMPLATE_API, {
+        const res = await fetch("https://notifypulse.astroved.com/api/netcore/template-lookup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -46,6 +46,7 @@ export const lookupNetcoreTemplate = async (eventName, fallbackTemplate = "") =>
             return fallbackTemplate;
         }
         const json = await res.json();
+        console.log("json", json)
         const tplName = json?.data?.template_name;
         if (json?.success && tplName) {
             return tplName;
@@ -252,7 +253,9 @@ export const sendOrderConfirmation = async ({
             console.warn("[WhatsApp] Opt-in lookup check notice:", err.message);
         });
 
-    const payload = {
+    await ensureWhatsAppOptIn(mobile);
+
+        const payload = {
         message: [
             {
                 recipient_whatsapp: mobile,
@@ -328,6 +331,35 @@ export const registerWhatsAppOptOut = async ({ mobileNumber }) => {
     };
 };
 
+const ensureWhatsAppOptIn = async (mobile) => {
+    try {
+        const consent = await WhatsAppConsent.findOne({ mobileNumber: mobile, optedIn: true });
+        if (!consent) {
+            await registerWhatsAppOptIn({
+                mobileNumber: mobile,
+                consent: true,
+                source: "WEB",
+                userAgent: "PriestServices",
+            }).catch((optInErr) => {
+                console.warn("[WhatsApp] Opt-in notice:", optInErr.message);
+                return WhatsAppConsent.findOneAndUpdate(
+                    { mobileNumber: mobile },
+                    {
+                        $set: {
+                            mobileNumber: mobile,
+                            optedIn: true,
+                            consentedAt: new Date(),
+                            source: "WEB",
+                        },
+                    },
+                    { upsert: true, returnDocument: "after" }
+                );
+            });
+        }
+    } catch (err) {
+        console.warn("[WhatsApp] Opt-in lookup check notice:", err.message);
+    }
+};
 
 export const sendEventWhatsAppTemplate = async ({
     mobileNumber,
@@ -366,9 +398,13 @@ export const sendEventWhatsAppTemplate = async ({
 
         const response = await postToNetcore(messageUrl, payload);
         console.log(`[WhatsApp] Event ${eventName} (${template}) sent to ${mobile}`);
+        console.log("responce", response)
         return response;
     } catch (err) {
-        console.error(`[WhatsApp] Failed to send event ${eventName}:`, err.message);
+        console.error(
+            `[WhatsApp] Failed to send event ${eventName}:`,
+            err.response?.data || err.message
+        );
         return null;
     }
 };
@@ -386,11 +422,11 @@ export const sendRegistrationWhatsApp = async ({ mobileNumber, customerName = ""
 };
 
 export const sendOrderConfirmedWhatsApp = async ({
-    mobileNumber,
     customerName = "",
     orderId = "",
     serviceType = "",
     serviceName = "",
+    mobileNumber,
     sankalpamNames = "",
     currency = "₹",
     amount = "",
@@ -424,12 +460,14 @@ export const sendOrderScheduledWhatsApp = async ({
     location = "",
     rawScheduledDate = null,
 }) => {
+
     const serviceLower = String(serviceType || "").trim().toLowerCase();
     const serviceLabel = String(serviceType || "").trim();
     const cutoffDate = formatCutoffDate(rawScheduledDate || pujaDate);
     return sendEventWhatsAppTemplate({
         mobileNumber,
         eventName: WHATSAPP_EVENTS.ORDER_SCHEDULE,
+        // eventName: "event_scheduled",
         values: [
             customerName || "",
             serviceLower,
@@ -454,9 +492,11 @@ export const sendVideoDeliveredWhatsApp = async ({
     sankalpamNames = "your",
     videoLink = "",
 }) => {
+
     return sendEventWhatsAppTemplate({
         mobileNumber,
-        eventName: WHATSAPP_EVENTS.VIDEO_DELIVERED,
+        eventName: WHATSAPP_EVENTS.ORDER_COMPLETE,
+        // eventName: "order_complete",
         values: [
             customerName || "",
             serviceName,
