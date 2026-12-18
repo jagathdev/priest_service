@@ -255,7 +255,7 @@ export const sendOrderConfirmation = async ({
 
     await ensureWhatsAppOptIn(mobile);
 
-        const payload = {
+    const payload = {
         message: [
             {
                 recipient_whatsapp: mobile,
