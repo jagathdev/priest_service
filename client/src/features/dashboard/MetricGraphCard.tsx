@@ -531,6 +531,34 @@ export default function MetricGraphCard({ data, loading, rightSummary, channelSh
                   </span>
                 </div>
               )}
+            {(points[hoveredIndex] as any).segments && (points[hoveredIndex] as any).segments.length > 0 ? (
+              <div className="flex items-center flex-wrap gap-1.5 text-[11px] font-bold">
+                {(points[hoveredIndex] as any).segments
+                  .filter((seg: any) => (seg.count || 0) > 0)
+                  .map((seg: any, sIdx: number) => (
+                    <span
+                      key={sIdx}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-50 text-gray-700 border border-gray-200"
+                    >
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: seg.color || "#3b82f6" }}
+                      />
+                      {seg.label} {seg.count}
+                    </span>
+                  ))}
+              </div>
+            ) : (
+              (points[hoveredIndex] as any).pujaCount === undefined &&
+              (points[hoveredIndex] as any).newLoginsCount === undefined &&
+              (points[hoveredIndex] as any).repeatLoginsCount === undefined &&
+              (points[hoveredIndex] as any).newCount === undefined &&
+              (points[hoveredIndex] as any).repeatCount === undefined && (
+                <span className={`text-sm font-extrabold ${colors.tooltipCountColor}`}>
+                  {points[hoveredIndex].count ?? (points[hoveredIndex] as any).value ?? 0}
+                </span>
+              )
+            )}
 
           </div>
         )}

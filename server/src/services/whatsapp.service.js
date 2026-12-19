@@ -7,7 +7,7 @@ export const NOTIFYPULSE_SITE_NAME = "priestservices";
 export const WHATSAPP_STATIC_CONFIG = {
     BRAND_NAME: "AstroVed Priest Services!",
     WEBSITE_LINK: "https://priestservices.astroved.com",
-    ORDER_LINK_BASE: "https://priestservices.astroved.com/account",
+    ORDER_LINK_BASE: "https://priestservices.astroved.com/account?tab=bookings",
     SUPPORT_CONTACT: "+91 9677391108",
 };
 

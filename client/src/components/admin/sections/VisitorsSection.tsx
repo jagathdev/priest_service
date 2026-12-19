@@ -658,13 +658,13 @@ export default function VisitorsSection() {
                         key={`${c.source}-${c.campaign}-${i}`}
                         className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-150 bg-gray-50/40 hover:bg-white hover:border-gray-200 hover:shadow-xs transition-all"
                       >
-                        <div className="flex items-start sm:items-center gap-3 min-w-0">
+                        <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
                           {/* Rank badge */}
                           <div className="w-7 h-7 rounded-lg bg-gray-200/70 text-gray-600 font-extrabold text-[11px] flex items-center justify-center shrink-0">
                             #{i + 1}
                           </div>
 
-                          <div className="min-w-0">
+                          <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold border ${meta.badgeClass}`}>
                                 {c.source}
@@ -673,15 +673,15 @@ export default function VisitorsSection() {
                                 {c.campaign || "Unassigned Campaign"}
                               </span>
                             </div>
-                            <div className="flex items-center gap-3 text-[11px] text-gray-400 mt-1">
-                              <span>
+                            <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-gray-400 mt-1">
+                              <span className="break-all">
                                 {(c as any).isUtm === false
                                   ? (c as any).landingPage || "Organic / Referral Page"
                                   : "UTM Tagged Session"}
                               </span>
                               <button
                                 onClick={() => copyToClipboard(c.campaign)}
-                                className="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1 cursor-pointer transition"
+                                className="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1 cursor-pointer transition shrink-0"
                                 title="Copy campaign name"
                               >
                                 {isCopied ? (
