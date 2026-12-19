@@ -44,7 +44,7 @@ const getEmbedVideoUrl = (rawUrl?: string): string | null => {
   if (!str) return null;
 
   // YouTube match: handles youtu.be, youtube.com/watch?v=, youtube.com/embed/, youtube.com/shorts/
-  const ytMatch = str.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|.*[?&]v=))([a-zA-Z0-9_-]{11})/);
+  const ytMatch = str.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/|.*[?&]v=))([a-zA-Z0-9_-]{11})/);
   if (ytMatch && ytMatch[1]) {
     return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
   }
@@ -62,7 +62,7 @@ const getEmbedVideoUrl = (rawUrl?: string): string | null => {
 const getYouTubeVideoId = (rawUrl?: string): string | null => {
   if (!rawUrl) return null;
   const str = rawUrl.trim();
-  const ytMatch = str.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|.*[?&]v=))([a-zA-Z0-9_-]{11})/);
+  const ytMatch = str.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/|.*[?&]v=))([a-zA-Z0-9_-]{11})/);
   return ytMatch && ytMatch[1] ? ytMatch[1] : null;
 };
 

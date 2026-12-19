@@ -23,8 +23,8 @@ export function getYouTubeEmbedUrl(url: string, autoplay: boolean = true): strin
     if (shortMatch) {
       videoId = shortMatch[1];
     } else {
-      // Handle embed / shorts URLs: https://youtube.com/embed/VIDEO_ID or /shorts/VIDEO_ID
-      const embedMatch = trimmed.match(/youtube\.com\/(?:embed|shorts)\/([a-zA-Z0-9_-]{11})/);
+      // Handle embed / shorts / live URLs: https://youtube.com/embed/VIDEO_ID, /shorts/VIDEO_ID, or /live/VIDEO_ID
+      const embedMatch = trimmed.match(/youtube\.com\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
       if (embedMatch) {
         videoId = embedMatch[1];
       }
