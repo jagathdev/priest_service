@@ -295,13 +295,49 @@ export function calculateNextAmavasya(refDate = new Date()) {
 }
 
 /**
- * Calculates current dates for all three recurring pujas.
+ * Generic helper to calculate the next upcoming occurrence of `targetDay` (0=Sun..6=Sat) in IST.
+ * If today is already `targetDay`, advances to next week (+7 days).
+ */
+export function calculateNextWeekday(targetDay, refDate = new Date()) {
+  const effectiveRef = getEffectiveReferenceDate(refDate);
+  const ist = getISTDate(effectiveRef);
+  const currentDay = ist.day;
+
+  const daysToAdd = currentDay === targetDay
+    ? 7
+    : (targetDay - currentDay + 7) % 7;
+
+  const targetTime = ist.rawIstDate.getTime() + daysToAdd * 24 * 60 * 60 * 1000;
+  const targetDateObj = new Date(targetTime);
+
+  const year = targetDateObj.getUTCFullYear();
+  const month = targetDateObj.getUTCMonth();
+  const date = targetDateObj.getUTCDate();
+
+  const eventDateTime = new Date(Date.UTC(year, month, date, 2, 30, 0, 0)).toISOString();
+
+  return {
+    dateStr: formatDDMMYYYY(year, month, date),
+    isoDate: formatYYYYMMDD(year, month, date),
+    eventDateTime,
+  };
+}
+
+export const calculateNextMonday = (refDate = new Date()) => calculateNextWeekday(1, refDate);
+export const calculateNextTuesday = (refDate = new Date()) => calculateNextWeekday(2, refDate);
+export const calculateNextFriday = (refDate = new Date()) => calculateNextWeekday(5, refDate);
+
+/**
+ * Calculates current dates for all recurring pujas.
  */
 export function calculateAllPujaDates(refDate = new Date()) {
   return {
     shani: calculateNextSaturday(refDate),
     navagraha: calculateNextSunday(refDate),
     amavasya: calculateNextAmavasya(refDate),
+    ganesha: calculateNextMonday(refDate),
+    varahi: calculateNextTuesday(refDate),
+    lakshmiKubera: calculateNextFriday(refDate),
   };
 }
 
@@ -390,6 +426,84 @@ export async function syncPujaDates(refDate = new Date()) {
           slug: tarpanamPuja.slug,
           updatedDate: calculated.amavasya.dateStr,
           eventDateTime: calculated.amavasya.eventDateTime,
+        });
+      }
+    }
+
+    // 4. Ganesha Puja (Monday)
+    const ganeshaPuja = await Puja.findOne({
+      $or: [
+        { slug: "ganesha-puja" },
+        { title: { $regex: /ganesha/i } },
+      ],
+    });
+
+    if (ganeshaPuja) {
+      const isDateChanged =
+        ganeshaPuja.date !== calculated.ganesha.dateStr ||
+        ganeshaPuja.eventDateTime !== calculated.ganesha.eventDateTime;
+
+      if (isDateChanged) {
+        ganeshaPuja.date = calculated.ganesha.dateStr;
+        ganeshaPuja.eventDateTime = calculated.ganesha.eventDateTime;
+        await ganeshaPuja.save();
+        updates.push({
+          puja: ganeshaPuja.title || "Ganesha Puja",
+          slug: ganeshaPuja.slug,
+          updatedDate: calculated.ganesha.dateStr,
+          eventDateTime: calculated.ganesha.eventDateTime,
+        });
+      }
+    }
+
+    // 5. Varahi Devi Puja (Tuesday)
+    const varahiPuja = await Puja.findOne({
+      $or: [
+        { slug: "varahi-devi-puja" },
+        { title: { $regex: /varahi/i } },
+      ],
+    });
+
+    if (varahiPuja) {
+      const isDateChanged =
+        varahiPuja.date !== calculated.varahi.dateStr ||
+        varahiPuja.eventDateTime !== calculated.varahi.eventDateTime;
+
+      if (isDateChanged) {
+        varahiPuja.date = calculated.varahi.dateStr;
+        varahiPuja.eventDateTime = calculated.varahi.eventDateTime;
+        await varahiPuja.save();
+        updates.push({
+          puja: varahiPuja.title || "Varahi Devi Puja",
+          slug: varahiPuja.slug,
+          updatedDate: calculated.varahi.dateStr,
+          eventDateTime: calculated.varahi.eventDateTime,
+        });
+      }
+    }
+
+    // 6. Lakshmi Kubera Puja (Friday)
+    const lakshmiKuberaPuja = await Puja.findOne({
+      $or: [
+        { slug: "lakshmi-kubera-puja" },
+        { title: { $regex: /lakshmi\s*kubera/i } },
+      ],
+    });
+
+    if (lakshmiKuberaPuja) {
+      const isDateChanged =
+        lakshmiKuberaPuja.date !== calculated.lakshmiKubera.dateStr ||
+        lakshmiKuberaPuja.eventDateTime !== calculated.lakshmiKubera.eventDateTime;
+
+      if (isDateChanged) {
+        lakshmiKuberaPuja.date = calculated.lakshmiKubera.dateStr;
+        lakshmiKuberaPuja.eventDateTime = calculated.lakshmiKubera.eventDateTime;
+        await lakshmiKuberaPuja.save();
+        updates.push({
+          puja: lakshmiKuberaPuja.title || "Lakshmi Kubera Puja",
+          slug: lakshmiKuberaPuja.slug,
+          updatedDate: calculated.lakshmiKubera.dateStr,
+          eventDateTime: calculated.lakshmiKubera.eventDateTime,
         });
       }
     }
@@ -486,50 +600,14 @@ export function initPujaDateScheduler() {
   scheduleMidnightTrigger();
 }
 
-const WEEKDAY_MAP = {
-  sunday: 0,
-  monday: 1,
-  tuesday: 2,
-  wednesday: 3,
-  thursday: 4,
-  friday: 5,
-  saturday: 6,
-};
-
 /**
- * Returns the next upcoming occurrence of `weekdayName` in IST (YYYY-MM-DD).
- */
-export function getNextWeekdayDate(weekdayName, now = new Date()) {
-  const targetDay = WEEKDAY_MAP[String(weekdayName || "").trim().toLowerCase()];
-  if (targetDay === undefined) return null;
-
-  const istString = now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
-  const istNow = new Date(istString);
-  const currentDay = istNow.getDay();
-  let diff = targetDay - currentDay;
-  if (diff < 0) diff += 7;
-
-  istNow.setDate(istNow.getDate() + diff);
-  const y = istNow.getFullYear();
-  const m = String(istNow.getMonth() + 1).padStart(2, "0");
-  const d = String(istNow.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-/**
- * Applies dynamic recurring weekday date if `item.scheduleWeekday` is set.
+ * Normalizes Puja/Homa response objects (e.g. Tharpanam -> Tarpanam).
  */
 export function applyRecurringDate(item) {
   if (!item) return item;
   const obj = typeof item.toObject === "function" ? item.toObject() : { ...item };
   if (typeof obj.title === "string" && /tharpanam/i.test(obj.title)) {
     obj.title = obj.title.replace(/tharpanam/gi, "Tarpanam");
-  }
-  if (obj.scheduleWeekday) {
-    const nextDate = getNextWeekdayDate(obj.scheduleWeekday);
-    if (nextDate) {
-      obj.date = nextDate;
-    }
   }
   return obj;
 }

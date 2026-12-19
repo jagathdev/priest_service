@@ -113,7 +113,8 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
       errorMessage = "We're having trouble connecting right now. Please try again in a moment.";
     }
 
-    if ((response.status === 401 || response.status === 403) && typeof window !== 'undefined') {
+    const isAuthOrOtpEndpoint = endpoint.includes('/api/otp/') || endpoint.includes('/api/auth/');
+    if ((response.status === 401 || response.status === 403) && !isAuthOrOtpEndpoint && typeof window !== 'undefined') {
       clearAllClientAuthData();
     }
 

@@ -74,7 +74,6 @@ const pujaSchema = new mongoose.Schema(
     conductedCount: { type: String, default: "10K+" },
     conductedLabel: { type: String, default: "pujas conducted" },
     displayOrder: { type: Number, default: 999 },
-    scheduleWeekday: { type: String, default: "" },
     ratingValue: { type: Number, default: 4.9 },
     reviewsCount: { type: String, default: "20K+" },
     subtitle: { type: String, default: "" },
