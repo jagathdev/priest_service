@@ -331,14 +331,6 @@ export default function AdminPreOrdersPage() {
               setCurrentPage(1);
             }}
           />
-
-          {/* Admin Avatar Pill */}
-          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 py-2 shadow-xs">
-            <div className="w-6 h-6 rounded-full bg-[#1c2c5c] text-white flex items-center justify-center text-[11px] font-extrabold">
-              A
-            </div>
-            <span className="text-xs font-bold text-gray-800">Admin</span>
-          </div>
         </div>
       </div>
 
@@ -414,7 +406,7 @@ export default function AdminPreOrdersPage() {
               }}
               options={[
                 { value: "All", label: "All Services" },
-                { value: "Puja", label: "Pujas" },
+                { value: "Puja", label: "Pooja" },
                 { value: "Homa", label: "Homas" },
               ]}
               placeholder="All Services"

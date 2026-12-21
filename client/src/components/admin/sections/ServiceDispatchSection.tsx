@@ -453,7 +453,7 @@ export default function AdminServiceDispatchPage() {
                 </tr>
               ) : (
                 orders.map((ord, idx) => {
-                  const rowNumber = (currentPage - 1) * 50 + idx + 1;
+                  const rowNumber = (currentPage - 1) * 10 + idx + 1;
                   const cleanPhone = (ord.whatsappNumber || ord.mobileNumber || "").replace(/\D/g, "");
 
                   return (

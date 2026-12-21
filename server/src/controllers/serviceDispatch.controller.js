@@ -89,7 +89,7 @@ export const getDispatchDevotees = async (req, res) => {
       endDate,
       status = "All",
       page = 1,
-      limit = 50,
+      limit = 10,
     } = req.query;
 
     const query = await buildDispatchQuery({ serviceName, serviceType, startDate, endDate, status });
@@ -101,7 +101,7 @@ export const getDispatchDevotees = async (req, res) => {
     const [orders, totalCount] = await Promise.all([
       Order.find(query)
         .populate("customer", "name mobileNumber whatsappNumber addresses")
-        .sort({ scheduledDate: 1, createdAt: -1 })
+        .sort({ orderNumber: 1, createdAt: 1 })
         .skip(skip)
         .limit(limitNum)
         .lean(),
@@ -151,7 +151,7 @@ export const exportDispatchExcel = async (req, res) => {
 
     const orders = await Order.find(query)
       .populate("customer", "name mobileNumber whatsappNumber addresses")
-      .sort({ scheduledDate: 1, createdAt: -1 })
+      .sort({ orderNumber: 1, createdAt: 1 })
       .lean();
 
     // Create Excel Workbook using ExcelJS
@@ -301,7 +301,7 @@ export const exportDispatchExcel = async (req, res) => {
       const rawNum = ord.mobileNumber || ord.whatsappNumber || "";
       const digits = rawNum.replace(/\D/g, "");
       const tenDigit = digits.length > 10 && digits.startsWith("91") ? digits.slice(2) : digits;
-      const phoneStr = tenDigit ? `+91 ${tenDigit}` : "-";
+      const phoneStr = tenDigit ? `${tenDigit}` : "-";
 
       // Format Delivery Address for Courier Dispatch (from order or customer's profile address)
       let deliveryAddressStr = "-";
@@ -336,7 +336,7 @@ export const exportDispatchExcel = async (req, res) => {
         participants: participantsStr,
         gotra: gotraStr,
         wish: ord.wish || "-",
-        package: ord.itemName?.includes("Package") ? ord.itemName : "Standard Devotee Sankalpam",
+        package: ord.packageName || ord.packageId || (ord.itemName?.includes("Package") ? ord.itemName : "-"),
         offerings: offeringsStr,
         phone: phoneStr,
         deliveryAddress: deliveryAddressStr,
