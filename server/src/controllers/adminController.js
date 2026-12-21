@@ -21,13 +21,13 @@ const resolveServiceScheduleDetails = async (ord) => {
       const isHoma = String(ord.serviceType || "").toUpperCase() === "HOMA";
       const Model = isHoma ? Homa : Puja;
       const doc = await Model.findById(ord.serviceId)
-        .select("pujaDate homaDate pujaTime homaTime templeLocation templeVenue")
+        .select("date time location templeLocation templeVenue")
         .lean();
       if (doc) {
         return {
-          pujaDate: doc.pujaDate || doc.homaDate || "",
-          pujaTime: doc.pujaTime || doc.homaTime || "",
-          location: doc.templeLocation || doc.templeVenue || "",
+          pujaDate: doc.date || "",
+          pujaTime: doc.time || "",
+          location: doc.location || doc.templeLocation || doc.templeVenue || "",
         };
       }
     }
@@ -560,7 +560,7 @@ export const bulkUpdateOrdersStatus = async (req, res) => {
           .join(", ");
 
         if (orderStatus === "scheduled" || scheduledDate) {
-          const { pujaDate: serviceDate, location } = await resolveServiceScheduleDetails(ord);
+          const { pujaDate: serviceDate, pujaTime, location } = await resolveServiceScheduleDetails(ord);
           await sendOrderScheduledWhatsApp({
             mobileNumber: recipientMobile,
             customerName: ord.customerName || "",
@@ -568,7 +568,7 @@ export const bulkUpdateOrdersStatus = async (req, res) => {
             serviceType: ord.serviceType || "",
             serviceName: ord.itemName || ord.pooja || "",
             pujaDate: formattedDate || serviceDate,
-            pujaTime: "",
+            pujaTime,
             location,
             rawScheduledDate: ord.scheduledDate || serviceDate,
           });
@@ -679,7 +679,7 @@ export const updateAdminOrder = async (req, res) => {
       .join(", ");
 
     if ((orderStatus === "scheduled" || scheduledDate) && recipientMobile) {
-      const { pujaDate: serviceDate, location } = await resolveServiceScheduleDetails(updatedOrder);
+      const { pujaDate: serviceDate, pujaTime, location } = await resolveServiceScheduleDetails(updatedOrder);
       await sendOrderScheduledWhatsApp({
         mobileNumber: recipientMobile,
         customerName: updatedOrder.customerName || "",
@@ -687,7 +687,7 @@ export const updateAdminOrder = async (req, res) => {
         serviceType: updatedOrder.serviceType || "",
         serviceName: updatedOrder.itemName || updatedOrder.pooja || "",
         pujaDate: formattedDate || serviceDate,
-        pujaTime: "",
+        pujaTime,
         location,
         rawScheduledDate: updatedOrder.scheduledDate || serviceDate,
       });
