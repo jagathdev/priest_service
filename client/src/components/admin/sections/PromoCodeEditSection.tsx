@@ -4,6 +4,7 @@ import React, { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PromoCodeForm from "@/components/admin/common/PromoCodeForm";
+import { apiClient } from "@/services/api";
 import type { PromoCode } from "@/types/promoCode";
 
 interface PageProps {
@@ -22,14 +23,10 @@ export default function PromoCodeEditSection({ params }: PageProps) {
     }
     const fetchPromo = async () => {
       try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
-        const res = await fetch(`${baseUrl}/api/admin/promo-codes/${id}`, {
-          credentials: "include",
+        const data = await apiClient(`/api/promos/${id}`, {
+          method: "GET",
         });
-        if (res.ok) {
-          const data = await res.json();
-          setPromo(data?.data || data?.promo || data);
-        }
+        setPromo(data?.data || data?.promo || (data?._id ? data : null));
       } catch (err) {
         console.error("Failed to fetch promo code:", err);
       } finally {

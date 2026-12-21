@@ -34,11 +34,11 @@ export default function ReviewSection({
       <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-sm">
         <h3 className="text-base font-extrabold text-stone-900 mb-4">Payment Method</h3>
         <div className="grid grid-cols-2 gap-4">
-          <div className="border border-stone-200 hover:border-[#00B05F] rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition-colors">
+          <div className="border border-stone-200 rounded-xl p-6 flex flex-col items-center justify-center transition-colors">
             <CreditCard className="w-8 h-8 mb-2 text-stone-500" />
             <span className="text-xs font-bold text-center text-stone-700">Cards / Netbanking / UPI</span>
           </div>
-          <div className="border border-stone-200 hover:border-[#00B05F] rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition-colors">
+          <div className="border border-stone-200 rounded-xl p-6 flex flex-col items-center justify-center transition-colors">
             <QrCode className="w-8 h-8 mb-2 text-stone-500" />
             <span className="text-xs font-bold text-center text-stone-700">Scan QR to Pay</span>
           </div>
@@ -96,11 +96,10 @@ export default function ReviewSection({
                         setSelectedOfferings((prev) => [...prev, offering]);
                       }
                     }}
-                    className={`text-[11px] font-bold px-5 py-2 rounded-full transition-colors shrink-0 flex items-center gap-1 ${
-                      isAdded
-                        ? "bg-red-50 text-red-600 border border-red-200"
-                        : "bg-[#00B05F] text-white hover:bg-[#008F4C]"
-                    }`}
+                    className={`text-[11px] font-bold px-5 py-2 rounded-full transition-colors shrink-0 flex items-center gap-1 ${isAdded
+                      ? "bg-red-50 text-red-600 border border-red-200"
+                      : "bg-[#00B05F] text-white hover:bg-[#008F4C]"
+                      }`}
                   >
                     {isAdded ? "− Remove" : "+ Add"}
                   </button>
