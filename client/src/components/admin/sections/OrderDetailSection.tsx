@@ -101,7 +101,7 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
     const trimmed = rawUrl.trim();
 
     // YouTube: youtu.be/<id> or youtube.com/watch?v=<id> or youtube.com/embed/<id>
-    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    const ytMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|live\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
     if (ytMatch && ytMatch[1]) {
       return { type: "youtube", embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
     }
