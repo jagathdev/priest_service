@@ -523,8 +523,8 @@ export default function UsersSection() {
               type="button"
               onClick={() => setActiveTab("active")}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "active"
-                  ? "bg-white text-gray-900 shadow-xs"
-                  : "text-gray-600 hover:text-gray-900"
+                ? "bg-white text-gray-900 shadow-xs"
+                : "text-gray-600 hover:text-gray-900"
                 }`}
             >
               All Users ({stats.totalUsers})
@@ -533,8 +533,8 @@ export default function UsersSection() {
               type="button"
               onClick={() => setActiveTab("trash")}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === "trash"
-                  ? "bg-red-50 text-red-700 shadow-xs"
-                  : "text-gray-600 hover:text-red-600"
+                ? "bg-red-50 text-red-700 shadow-xs"
+                : "text-gray-600 hover:text-red-600"
                 }`}
             >
               <TrashIcon className="w-3.5 h-3.5" />
@@ -552,14 +552,6 @@ export default function UsersSection() {
               setCurrentPage(1);
             }}
           />
-
-          {/* Admin Avatar Pill */}
-          <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 py-1.5 shadow-2xs">
-            <div className="w-6 h-6 rounded-full bg-[#1c2c5c] text-white flex items-center justify-center text-[11px] font-bold">
-              A
-            </div>
-            <span className="text-xs font-bold text-gray-800">Admin</span>
-          </div>
         </div>
       </div>
 
@@ -785,8 +777,8 @@ export default function UsersSection() {
         )}
 
         {/* Users Table */}
-        <div className="w-full overflow-x-hidden p-4">
-          <table className="w-full table-fixed text-left border-collapse">
+        <div className="w-full overflow-x-auto lg:overflow-x-hidden p-4">
+          <table className="w-full min-w-[960px] lg:min-w-0 table-fixed text-left border-collapse">
             <thead>
               <tr className="bg-gray-50/70 border-b border-gray-150 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                 <th className="py-3.5 pl-5 pr-2 w-10 text-center">
@@ -1196,8 +1188,8 @@ export default function UsersSection() {
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-150 text-center animate-in fade-in zoom-in-95 duration-200">
             <div
               className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4 ${confirmModal.actionType.includes("restore")
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-red-50 text-red-600"
+                ? "bg-emerald-50 text-emerald-600"
+                : "bg-red-50 text-red-600"
                 }`}
             >
               {confirmModal.actionType.includes("restore") ? (
@@ -1226,8 +1218,8 @@ export default function UsersSection() {
                 disabled={modalProcessing}
                 onClick={handleExecuteModalAction}
                 className={`flex-1 px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-sm disabled:opacity-60 cursor-pointer ${confirmModal.actionType.includes("restore")
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : "bg-red-600 hover:bg-red-700"
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-red-600 hover:bg-red-700"
                   }`}
               >
                 {modalProcessing ? "Processing..." : confirmModal.actionLabel}
