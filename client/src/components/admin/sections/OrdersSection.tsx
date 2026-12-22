@@ -195,6 +195,17 @@ export default function AdminOrdersPage() {
   const [endDate, setEndDate] = useState("");
   const [sortBy, setSortBy] = useState<"latest" | "oldest">("latest");
   const [serviceTypeTab, setServiceTypeTab] = useState<"all" | "puja" | "homa">("all");
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+
+  useEffect(() => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+    fetch(`${baseUrl}/api/admin/me`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        setIsSuperAdmin((res?.data?.adminRole || "super_admin") === "super_admin");
+      })
+      .catch(() => setIsSuperAdmin(false));
+  }, []);
 
   useEffect(() => {
     const st = new URLSearchParams(window.location.search).get("serviceType");
@@ -371,7 +382,7 @@ export default function AdminOrdersPage() {
         setLoading(false);
       }
     },
-    [serviceTypeTab]
+    [serviceTypeTab, sortBy]
   );
 
   useEffect(() => {
@@ -717,13 +728,15 @@ export default function AdminOrdersPage() {
 
         {/* Right Controls: Manual Order + All / Puja / Homa Toggle */}
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setManualModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-          >
-            <span>+ Manual Order</span>
-          </button>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setManualModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+            >
+              <span>+ Manual Order</span>
+            </button>
+          )}
 
           <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 border border-gray-200">
             {(["all", "puja", "homa"] as const).map((typeKey) => (
@@ -750,25 +763,27 @@ export default function AdminOrdersPage() {
       {/* KPI Overview Metrics Cards with horizontal scroll on mobile */}
       <div className="w-full overflow-x-auto pb-1.5 scrollbar-thin">
         <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 min-w-[680px] sm:min-w-0">
-          {/* Total Revenue (Dynamic with Date Filter) */}
-          <div className={`p-3 rounded-2xl border text-left transition-all duration-150 flex flex-col justify-between ${startDate || endDate
-            ? "bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/40 shadow-sm"
-            : "bg-white border-gray-200 shadow-2xs"
-            }`}>
-            <div className="flex items-center justify-between text-gray-500 mb-1 w-full">
-              <span className="text-[11px] font-bold text-gray-700">Total Revenue</span>
-              <div className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
+          {/* Total Revenue (Super Admin Only) */}
+          {isSuperAdmin && (
+            <div className={`p-3 rounded-2xl border text-left transition-all duration-150 flex flex-col justify-between ${startDate || endDate
+              ? "bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/40 shadow-sm"
+              : "bg-white border-gray-200 shadow-2xs"
+              }`}>
+              <div className="flex items-center justify-between text-gray-500 mb-1 w-full">
+                <span className="text-[11px] font-bold text-gray-700">Total Revenue</span>
+                <div className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
+                </div>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-base sm:text-lg font-black text-emerald-700 tracking-tight">
+                  {formatIndianCurrency(data.stats?.totalRevenue ?? 0)}
+                </span>
+                <span className="text-[9px] font-semibold text-gray-500 truncate">
+                  {startDate || endDate ? "Selected Dates" : "All Paid"}
+                </span>
               </div>
             </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-base sm:text-lg font-black text-emerald-700 tracking-tight">
-                {formatIndianCurrency(data.stats?.totalRevenue ?? 0)}
-              </span>
-              <span className="text-[9px] font-semibold text-gray-500 truncate">
-                {startDate || endDate ? "Selected Dates" : "All Paid"}
-              </span>
-            </div>
-          </div>
+          )}
 
           {/* Total Bookings */}
           <button
@@ -1483,23 +1498,27 @@ export default function AdminOrdersPage() {
                             >
                               <EyeIcon className="w-4 h-4" />
                             </Link>
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEditModal(ord)}
-                              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
-                              title="Edit order status & schedule"
-                            >
-                              <PencilSquareIcon className="w-4 h-4" />
-                            </button>
-                            {((ord as any).isManual || (ord as any).source === "manual" || ord.utmSource === "Manual Order") && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteOrder(ord._id, ord.orderNumber)}
-                                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                                title="Delete manual order"
-                              >
-                                <TrashIcon className="w-4 h-4" />
-                              </button>
+                            {isSuperAdmin && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditModal(ord)}
+                                  className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition cursor-pointer"
+                                  title="Edit order status & schedule"
+                                >
+                                  <PencilSquareIcon className="w-4 h-4" />
+                                </button>
+                                {((ord as any).isManual || (ord as any).source === "manual" || ord.utmSource === "Manual Order") && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteOrder(ord._id, ord.orderNumber)}
+                                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+                                    title="Delete manual order"
+                                  >
+                                    <TrashIcon className="w-4 h-4" />
+                                  </button>
+                                )}
+                              </>
                             )}
                           </div>
                         </td>

@@ -2783,6 +2783,14 @@ export default function ContentManager({
                         <td className="whitespace-nowrap px-6 py-4 text-xs text-gray-600">
                           {item.updatedAt || item.createdAt ? (
                             <div className="flex flex-col leading-tight">
+                              {(type === "puja" || type === "homa") && item.lastModifiedBy && (
+                                <span
+                                  className="text-[11px] font-bold text-emerald-700 mb-0.5"
+                                  title={item.lastModifiedByEmail || item.lastModifiedBy}
+                                >
+                                  {item.lastModifiedBy}
+                                </span>
+                              )}
                               <span className="font-semibold text-gray-800">
                                 {new Date(item.updatedAt || item.createdAt).toLocaleDateString("en-IN", {
                                   day: "2-digit",

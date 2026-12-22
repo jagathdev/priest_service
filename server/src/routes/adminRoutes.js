@@ -7,6 +7,7 @@ import {
   deleteAdminPreOrder,
   bulkDeleteAdminPreOrders
 } from "../controllers/preOrder.controller.js";
+import Admin from "../models/Admin.js";
 import express from "express";
 import {
   getAdminStats,
@@ -24,6 +25,10 @@ import {
   createAdminUser,
   updateAdminUser,
   deleteAdminUser,
+  listAdmins,
+  createAdminAccount,
+  updateAdminAccount,
+  deleteAdminAccount,
   bulkSoftDeleteUsers,
   restoreAdminUser,
   bulkRestoreUsers,
@@ -49,7 +54,7 @@ import {
   triggerTestMail,
   resendOrderEmail,
 } from "../controllers/notification.controller.js";
-import { requireAuth, requireAdmin } from "../middlewares/auth.js";
+import { requireAuth, requireAdmin, requireSuperAdmin } from "../middlewares/auth.js";
 import { loginLimiter } from "../middlewares/rateLimiters.js";
 
 const router = express.Router();
@@ -106,5 +111,38 @@ router.put("/users/:id/restore", restoreAdminUser);
 router.delete("/users/:id/permanent", permanentDeleteAdminUser);
 router.put("/users/:id", updateAdminUser);
 router.delete("/users/:id", deleteAdminUser);
+
+// Current admin profile & RBAC claims
+router.get("/me", async (req, res) => {
+  try {
+    const admin = req.user?.id
+      ? await Admin.findById(req.user.id).select("name email adminRole permissions").lean()
+      : null;
+    return res.status(200).json({
+      success: true,
+      data: {
+        id: req.user?.id,
+        role: req.user?.role,
+        name: admin?.name || "",
+        email: admin?.email || "",
+        adminRole: admin?.adminRole || req.user?.adminRole || "super_admin",
+        permissions: Array.isArray(admin?.permissions)
+          ? admin.permissions
+          : Array.isArray(req.user?.permissions)
+            ? req.user.permissions
+            : [],
+      },
+    });
+  } catch (err) {
+    console.error("Error in GET /api/admin/me:", err);
+    return res.status(500).json({ success: false, message: "Failed to load admin profile" });
+  }
+});
+
+// Multi-Admin RBAC Management (Super Admin only)
+router.get("/admins", requireSuperAdmin, listAdmins);
+router.post("/admins", requireSuperAdmin, createAdminAccount);
+router.put("/admins/:id", requireSuperAdmin, updateAdminAccount);
+router.delete("/admins/:id", requireSuperAdmin, deleteAdminAccount);
 
 export default router;

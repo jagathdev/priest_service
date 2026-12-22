@@ -65,10 +65,21 @@ export const adminLogin = async (req, res) => {
       return res.status(401).json({ success: false, message: "Invalid email or password" });
     }
 
+    if (admin.isActive === false) {
+      return res.status(403).json({ success: false, message: "This admin account has been deactivated" });
+    }
+
     admin.lastLoginAt = new Date();
     await admin.save();
 
-    const token = jwt.sign({ id: admin._id, role: admin.role }, process.env.JWT_SECRET, { expiresIn: "1d" });
+    const adminRole = admin.adminRole || "super_admin";
+    const permissions = Array.isArray(admin.permissions) ? admin.permissions : [];
+
+    const token = jwt.sign(
+      { id: admin._id, role: admin.role, adminRole, permissions },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
     // console.log(`[Express Backend] Admin login successful for '${cleanEmail}', JWT issued.`);
 
     // Set secure HttpOnly cookie for admin authentication
@@ -89,6 +100,8 @@ export const adminLogin = async (req, res) => {
         id: admin._id,
         email: admin.email,
         name: admin.name,
+        adminRole,
+        permissions,
       }
     });
   } catch (error) {
@@ -278,7 +291,11 @@ export const getAdminOrders = async (req, res) => {
     ] = await Promise.all([
       Order.countDocuments(query),
       Order.find(query)
-        .sort({ createdAt: -1 })
+        .sort(
+          String(req.query.sort || req.query.sortBy || "").toLowerCase() === "oldest"
+            ? { createdAt: 1 }
+            : { createdAt: -1 }
+        )
         .skip(skip)
         .limit(limitNum)
         .populate("pooja", "title name imageUrl"),
@@ -985,10 +1002,18 @@ export const getAdminUsers = async (req, res) => {
     }
 
     if (status && status !== "All") {
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
       if (status.toLowerCase() === "active") {
-        query.isVerified = true;
+        query.lastLoginAt = { $gte: sevenDaysAgo };
       } else if (status.toLowerCase() === "inactive") {
-        query.isVerified = false;
+        query.$and = query.$and || [];
+        query.$and.push({
+          $or: [
+            { lastLoginAt: { $lt: sevenDaysAgo } },
+            { lastLoginAt: { $exists: false } },
+            { lastLoginAt: null },
+          ],
+        });
       }
     }
 
@@ -1447,5 +1472,127 @@ export const getAdminUserById = async (req, res) => {
   } catch (error) {
     console.error("Error in getAdminUserById:", error);
     return res.status(500).json({ success: false, message: "Failed to fetch user details" });
+  }
+};
+
+// ── Multi-Admin RBAC Management (Super Admin only) ──
+
+export const listAdmins = async (req, res) => {
+  try {
+    const admins = await Admin.find({})
+      .select("-passwordHash")
+      .sort({ createdAt: -1 })
+      .lean();
+    return res.status(200).json({ success: true, data: admins });
+  } catch (error) {
+    console.error("Error in listAdmins:", error);
+    return res.status(500).json({ success: false, message: "Failed to fetch admins" });
+  }
+};
+
+export const createAdminAccount = async (req, res) => {
+  try {
+    const { name, email, password, adminRole = "admin", permissions = [], isActive = true } = req.body || {};
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, message: "Name, email, and password are required" });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
+    }
+    const cleanEmail = String(email).trim().toLowerCase();
+    const existing = await Admin.findOne({ email: cleanEmail });
+    if (existing) {
+      return res.status(409).json({ success: false, message: "An admin with this email already exists" });
+    }
+    const passwordHash = await bcrypt.hash(String(password), 10);
+    const created = await Admin.create({
+      name: String(name).trim(),
+      email: cleanEmail,
+      passwordHash,
+      role: "admin",
+      adminRole: adminRole === "super_admin" ? "super_admin" : "admin",
+      permissions: Array.isArray(permissions) ? permissions.map(String) : [],
+      isActive: Boolean(isActive),
+    });
+    return res.status(201).json({
+      success: true,
+      message: "Admin created successfully",
+      data: {
+        _id: created._id,
+        name: created.name,
+        email: created.email,
+        adminRole: created.adminRole,
+        permissions: created.permissions,
+        isActive: created.isActive,
+        createdAt: created.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error("Error in createAdminUser:", error);
+    return res.status(500).json({ success: false, message: "Failed to create admin" });
+  }
+};
+
+export const updateAdminAccount = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, password, adminRole, permissions, isActive } = req.body || {};
+    const admin = await Admin.findById(id);
+    if (!admin) {
+      return res.status(404).json({ success: false, message: "Admin not found" });
+    }
+    if (name !== undefined) admin.name = String(name).trim();
+    if (adminRole !== undefined) {
+      admin.adminRole = adminRole === "super_admin" ? "super_admin" : "admin";
+    }
+    if (Array.isArray(permissions)) {
+      admin.permissions = permissions.map(String);
+    }
+    if (typeof isActive === "boolean") {
+      if (!isActive && String(admin._id) === String(req.user?.id)) {
+        return res.status(400).json({ success: false, message: "You cannot deactivate your own account" });
+      }
+      admin.isActive = isActive;
+    }
+    if (password && String(password).trim().length > 0) {
+      if (String(password).length < 6) {
+        return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
+      }
+      admin.passwordHash = await bcrypt.hash(String(password), 10);
+    }
+    await admin.save();
+    return res.status(200).json({
+      success: true,
+      message: "Admin updated successfully",
+      data: {
+        _id: admin._id,
+        name: admin.name,
+        email: admin.email,
+        adminRole: admin.adminRole,
+        permissions: admin.permissions,
+        isActive: admin.isActive,
+        lastLoginAt: admin.lastLoginAt,
+      },
+    });
+  } catch (error) {
+    console.error("Error in updateAdminUser:", error);
+    return res.status(500).json({ success: false, message: "Failed to update admin" });
+  }
+};
+
+export const deleteAdminAccount = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (String(id) === String(req.user?.id)) {
+      return res.status(400).json({ success: false, message: "You cannot delete your own account" });
+    }
+    const deleted = await Admin.findByIdAndDelete(id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: "Admin not found" });
+    }
+    return res.status(200).json({ success: true, message: "Admin deleted successfully" });
+  } catch (error) {
+    console.error("Error in deleteAdminUser:", error);
+    return res.status(500).json({ success: false, message: "Failed to delete admin" });
   }
 };

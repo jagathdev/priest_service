@@ -94,7 +94,9 @@ export const requireAuth = async (req, res, next) => {
 
     req.user = {
       id: decoded.id,
-      role: decoded.role
+      role: decoded.role,
+      adminRole: decoded.adminRole || 'super_admin',
+      permissions: Array.isArray(decoded.permissions) ? decoded.permissions : [],
     };
 
     // Verify ownership if target user identifier is present in params or query
@@ -146,6 +148,32 @@ export const requireAdmin = (req, res, next) => {
   }
 
   return res.status(403).json({ success: false, message: 'Not authorized as an admin' });
+};
+
+export const requireSuperAdmin = (req, res, next) => {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ success: false, message: 'Not authorized as an admin' });
+  }
+  if ((req.user.adminRole || 'super_admin') !== 'super_admin') {
+    return res.status(403).json({ success: false, message: 'Super admin access required' });
+  }
+  return next();
+};
+
+export const requirePermission = (sectionKey) => (req, res, next) => {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ success: false, message: 'Not authorized as an admin' });
+  }
+  if ((req.user.adminRole || 'super_admin') === 'super_admin') {
+    return next();
+  }
+  if (Array.isArray(req.user.permissions) && req.user.permissions.includes(sectionKey)) {
+    return next();
+  }
+  return res.status(403).json({
+    success: false,
+    message: `Access denied: missing permission for '${sectionKey}'`,
+  });
 };
 
 export const optionalAuth = async (req, res, next) => {

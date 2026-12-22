@@ -1,3 +1,4 @@
+import Admin from "../models/Admin.js";
 import {
   createPujaService,
   getAllPujasService,
@@ -22,7 +23,15 @@ export const createPuja = async (req, res) => {
       });
     }
 
-    const puja = await createPujaService(req.body);
+    const admin = req.user?.id
+      ? await Admin.findById(req.user.id).select("name email").lean()
+      : null;
+    const puja = await createPujaService({
+      ...req.body,
+      lastModifiedBy: admin?.name || "",
+      lastModifiedByEmail: admin?.email || "",
+      lastModifiedAt: new Date(),
+    });
 
     return res.status(201).json({
       success: true,
@@ -84,7 +93,15 @@ export const getPujaById = async (req, res) => {
 export const updatePuja = async (req, res) => {
   try {
     const { id } = req.params;
-    const updatedPuja = await updatePujaService(id, req.body);
+    const admin = req.user?.id
+      ? await Admin.findById(req.user.id).select("name email").lean()
+      : null;
+    const updatedPuja = await updatePujaService(id, {
+      ...req.body,
+      lastModifiedBy: admin?.name || "",
+      lastModifiedByEmail: admin?.email || "",
+      lastModifiedAt: new Date(),
+    });
 
     if (!updatedPuja) {
       return res.status(404).json({

@@ -16,6 +16,19 @@ const adminSchema = new mongoose.Schema({
     type: String,
     default: 'admin'
   },
+  adminRole: {
+    type: String,
+    enum: ['super_admin', 'admin'],
+    default: 'super_admin'
+  },
+  permissions: {
+    type: [String],
+    default: []
+  },
+  isActive: {
+    type: Boolean,
+    default: true
+  },
   name: {
     type: String,
     required: true
