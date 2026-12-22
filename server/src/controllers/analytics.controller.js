@@ -395,22 +395,6 @@ export const getVisitorStats = async (req, res) => {
     // Repeat Login = Existing devotee who returned and logged in again within the filtered date range (loginCount > 1)
     const totalUsersInDb = await User.countDocuments({ role: "user" });
 
-    // New Logins: strictly users newly created within this date range
-    const newLoginsCount = await User.countDocuments({
-      role: "user",
-      createdAt: { $gte: effectiveStartD, $lte: effectiveEndD },
-    });
-
-    // Repeat Logins: existing users (created before date range, or loginCount > 1) who logged in within the date range
-    const repeatLoginsCount = await User.countDocuments({
-      role: "user",
-      lastLoginAt: { $gte: effectiveStartD, $lte: effectiveEndD },
-      $or: [
-        { createdAt: { $lt: effectiveStartD } },
-        { loginCount: { $gt: 1 } },
-      ],
-    });
-
     // Active devotees who logged in today
     const todayActiveLogins = await User.countDocuments({
       role: "user",
@@ -446,6 +430,9 @@ export const getVisitorStats = async (req, res) => {
         repeatLoginsCount: found ? found.repeatLoginsCount : 0,
       };
     });
+
+    const newLoginsCount = loginTrend.reduce((sum, d) => sum + (d.newLoginsCount || 0), 0);
+    const repeatLoginsCount = loginTrend.reduce((sum, d) => sum + (d.repeatLoginsCount || 0), 0);
 
     const formatSourceName = (src) => {
       if (!src || !src.trim() || src.trim().toLowerCase() === "direct") return "Direct";
