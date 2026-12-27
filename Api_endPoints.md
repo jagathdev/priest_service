@@ -1,5 +1,6 @@
 # Priest Services API Documentation
 
+
 Official, comprehensive REST API specification for Priest Services backend. This document is organized by user roles and application flows (Client Devotee Website vs. Admin Management Portal).
 
 - **Production Base URL:** `https://priestservices.astroved.com`
