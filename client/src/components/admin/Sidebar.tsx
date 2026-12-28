@@ -97,11 +97,22 @@ export default function Sidebar() {
             email: res.data.email || "",
             loaded: true,
           });
-          if (pathname === "/admin" && role !== "super_admin" && !perms.includes("dashboard")) {
-            const firstAllowed = menuItems.find(
-              (item) => !(item as { superAdminOnly?: boolean }).superAdminOnly && perms.includes(item.key)
+          if (role !== "super_admin") {
+            const currentItem = menuItems.find(
+              (item) => item.href !== "/admin" && pathname.startsWith(item.href)
             );
-            if (firstAllowed) router.replace(firstAllowed.href);
+            const isAllowed =
+              pathname === "/admin"
+                ? perms.includes("dashboard")
+                : !currentItem ||
+                  (!(currentItem as { superAdminOnly?: boolean }).superAdminOnly &&
+                    perms.includes(currentItem.key));
+            if (!isAllowed) {
+              const firstAllowed = menuItems.find(
+                (item) => !(item as { superAdminOnly?: boolean }).superAdminOnly && perms.includes(item.key)
+              );
+              if (firstAllowed) router.replace(firstAllowed.href);
+            }
           }
         } else {
           setClaims({ ...getAdminClaims(), name: "", email: "", loaded: true });
@@ -110,7 +121,7 @@ export default function Sidebar() {
       .catch(() => {
         setClaims({ ...getAdminClaims(), name: "", email: "", loaded: true });
       });
-  }, []);
+  }, [pathname, router]);
 
   const visibleMenuItems = menuItems.filter((item) => {
     if (!claims.loaded) return false;
