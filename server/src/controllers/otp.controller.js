@@ -222,7 +222,9 @@ export const verifyOtp = async (req, res) => {
             });
             sendRegistrationWhatsApp({
                 mobileNumber: user.whatsappNumber || user.mobileNumber,
-                customerName: user.name,
+                customerName: user.name || " ",
+            }).catch((err) => {
+                console.error("[WhatsApp] Registration message error:", err?.message || err);
             });
 
             isNewUser = true;

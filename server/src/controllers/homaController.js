@@ -1,3 +1,4 @@
+import Admin from "../models/Admin.js";
 import {
   createHomaService,
   getAllHomasService,
@@ -22,7 +23,15 @@ export const createHoma = async (req, res) => {
       });
     }
 
-    const homa = await createHomaService(req.body);
+    const admin = req.user?.id
+      ? await Admin.findById(req.user.id).select("name email").lean()
+      : null;
+    const homa = await createHomaService({
+      ...req.body,
+      lastModifiedBy: admin?.name || "",
+      lastModifiedByEmail: admin?.email || "",
+      lastModifiedAt: new Date(),
+    });
 
     return res.status(201).json({
       success: true,
@@ -84,7 +93,15 @@ export const getHomaById = async (req, res) => {
 export const updateHoma = async (req, res) => {
   try {
     const { id } = req.params;
-    const updatedHoma = await updateHomaService(id, req.body);
+    const admin = req.user?.id
+      ? await Admin.findById(req.user.id).select("name email").lean()
+      : null;
+    const updatedHoma = await updateHomaService(id, {
+      ...req.body,
+      lastModifiedBy: admin?.name || "",
+      lastModifiedByEmail: admin?.email || "",
+      lastModifiedAt: new Date(),
+    });
 
     if (!updatedHoma) {
       return res.status(404).json({

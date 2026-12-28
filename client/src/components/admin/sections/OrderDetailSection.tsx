@@ -135,6 +135,18 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
     setTimeout(() => setToastMsg(null), 3500);
   };
 
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+
+  useEffect(() => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+    fetch(`${baseUrl}/api/admin/me`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        setIsSuperAdmin((res?.data?.adminRole || "super_admin") === "super_admin");
+      })
+      .catch(() => setIsSuperAdmin(false));
+  }, []);
+
   const getAdminToken = () => {
     try {
       const match = document.cookie.match(/(?:^|;\s*)adminToken=([^;]*)/);
@@ -342,14 +354,16 @@ export default function AdminOrderDetailPage({ params }: { params: Promise<{ id:
 
         {/* Action Buttons: Edit Order, Resend Email & Print */}
         <div className="flex items-center gap-2.5 print:hidden">
-          <button
-            type="button"
-            onClick={() => setFullEditOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shadow-2xs transition active:scale-95 cursor-pointer"
-          >
-            <PencilSquareIcon className="w-4 h-4 text-emerald-600" />
-            <span>Edit Order</span>
-          </button>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setFullEditOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold shadow-2xs transition active:scale-95 cursor-pointer"
+            >
+              <PencilSquareIcon className="w-4 h-4 text-emerald-600" />
+              <span>Edit Order</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleResendNotificationEmail}

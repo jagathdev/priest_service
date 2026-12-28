@@ -1377,32 +1377,38 @@ export default function PujaDetailClient({
       </div>
 
       {/* ── 3. Sticky Sub-navigation Tabs Bar ── */}
-      <div className="sticky top-[60px] sm:top-[68px] lg:top-[70px] xl:top-[76px] z-30 bg-white/95 backdrop-blur-md border-b border-stone-200/90 shadow-xs pt-1 sm:pt-2 w-full">
+      <div className="sticky top-[60px] sm:top-[68px] lg:top-[70px] xl:top-[76px] z-30 bg-white/95 backdrop-blur-md border-b border-[#ECD9C3]/80 shadow-xs py-2 w-full">
         <div className="max-w-[1350px] mx-auto px-4 sm:px-6 lg:px-10">
           <div
             ref={tabsContainerRef}
-            className="w-full flex items-center justify-start lg:justify-between overflow-x-auto no-scrollbar gap-7 sm:gap-6 lg:gap-8 text-xs sm:text-sm font-bold text-stone-600 scroll-smooth px-3 sm:px-1"
+            className="w-full flex items-center justify-start lg:justify-between overflow-x-auto no-scrollbar gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold text-stone-700 scroll-smooth bg-[#FAF3EA] border border-[#ECD9C3] rounded-full p-1"
           >
-            {subNavTabs.map((tab) => (
-              <a
-                key={tab.id}
-                href={`#${tab.id}`}
-                data-tab-id={tab.id}
-                onClick={(e) => {
-                  e.preventDefault();
-                  setActiveTab(tab.id);
-                  const el = document.getElementById(tab.id);
-                  if (el) {
-                    const headerHeight = window.innerWidth < 640 ? 120 : window.innerWidth < 1024 ? 136 : 156;
-                    const y = el.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-                    window.scrollTo({ top: y, behavior: "smooth" });
-                  }
-                }}
-                className={`py-3 sm:py-3.5 px-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${activeTab === tab.id ? "border-[#00B05F] text-[#00B05F]" : "border-transparent hover:text-stone-900"}`}
-              >
-                {tab.label}
-              </a>
-            ))}
+            {subNavTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <a
+                  key={tab.id}
+                  href={`#${tab.id}`}
+                  data-tab-id={tab.id}
+                  aria-disabled={isActive}
+                  tabIndex={isActive ? -1 : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isActive) return;
+                    setActiveTab(tab.id);
+                    const el = document.getElementById(tab.id);
+                    if (el) {
+                      const headerHeight = window.innerWidth < 640 ? 120 : window.innerWidth < 1024 ? 136 : 156;
+                      const y = el.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+                      window.scrollTo({ top: y, behavior: "smooth" });
+                    }
+                  }}
+                  className={`py-2 px-4 rounded-full transition-all whitespace-nowrap shrink-0 focus:outline-none focus-visible:outline-none ${isActive ? "bg-[#C85A08] text-white shadow-xs pointer-events-none cursor-default" : "text-stone-700 hover:text-[#C85A08] hover:bg-white/60 cursor-pointer"}`}
+                >
+                  {tab.label}
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -1686,8 +1692,8 @@ export default function PujaDetailClient({
                     key={idx}
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                     className={`border rounded-2xl px-5 py-4 transition-all duration-300 cursor-pointer select-none ${isOpen
-                        ? "border-[#D45500]/50 bg-[#FAF6F0] shadow-xs"
-                        : "border-[#ECD9C3]/80 bg-white hover:border-[#D45500]/30"
+                      ? "border-[#D45500]/50 bg-[#FAF6F0] shadow-xs"
+                      : "border-[#ECD9C3]/80 bg-white hover:border-[#D45500]/30"
                       }`}
                   >
                     <div className="flex justify-between items-center gap-4">
@@ -1699,8 +1705,8 @@ export default function PujaDetailClient({
                       </h4>
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0 transition-all ${isOpen
-                            ? "bg-[#D45500] text-white"
-                            : "bg-[#FFF3E6] text-[#D45500]"
+                          ? "bg-[#D45500] text-white"
+                          : "bg-[#FFF3E6] text-[#D45500]"
                           }`}
                       >
                         {isOpen ? "−" : "+"}

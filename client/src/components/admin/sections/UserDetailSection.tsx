@@ -81,6 +81,17 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     landingPage: "",
   });
   const [savingUser, setSavingUser] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+
+  useEffect(() => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+    fetch(`${baseUrl}/api/admin/me`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        setIsSuperAdmin((res?.data?.adminRole || "super_admin") === "super_admin");
+      })
+      .catch(() => setIsSuperAdmin(false));
+  }, []);
   const [editingAddressIdx, setEditingAddressIdx] = useState<number | null>(null);
   const [addingAddress, setAddingAddress] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
@@ -336,14 +347,16 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             </a>
           )}
 
-          <button
-            type="button"
-            onClick={() => setIsEditModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold shadow-2xs transition active:scale-95 cursor-pointer"
-          >
-            <PencilSquareIcon className="w-4 h-4 text-gray-300" />
-            <span>Edit Profile</span>
-          </button>
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold shadow-2xs transition active:scale-95 cursor-pointer"
+            >
+              <PencilSquareIcon className="w-4 h-4 text-gray-300" />
+              <span>Edit Profile</span>
+            </button>
+          )}
         </div>
       </div>
 

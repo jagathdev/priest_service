@@ -87,6 +87,17 @@ export default function UsersSection() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+
+  useEffect(() => {
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://priestservices.astroved.com";
+    fetch(`${baseUrl}/api/admin/me`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        setIsSuperAdmin((res?.data?.adminRole || "super_admin") === "super_admin");
+      })
+      .catch(() => setIsSuperAdmin(false));
+  }, []);
 
   // Edit Modal State
   const [editingUser, setEditingUser] = useState<DevoteeUser | null>(null);
@@ -589,18 +600,20 @@ export default function UsersSection() {
           </div>
         </div>
 
-        {/* Total Revenue */}
-        <div className="bg-white rounded-2xl border border-gray-150 p-5 flex items-center gap-4 shadow-xs">
-          <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <SparklesIcon className="w-6 h-6" />
+        {/* Total Revenue (Super Admin Only) */}
+        {isSuperAdmin && (
+          <div className="bg-white rounded-2xl border border-gray-150 p-5 flex items-center gap-4 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+              <SparklesIcon className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="block text-xs font-semibold text-gray-500">Total Revenue (All Users)</span>
+              <span className="text-2xl font-black text-gray-900 tracking-tight">
+                ₹ {stats.totalRevenue.toLocaleString("en-IN")}
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="block text-xs font-semibold text-gray-500">Total Revenue (All Users)</span>
-            <span className="text-2xl font-black text-gray-900 tracking-tight">
-              ₹ {stats.totalRevenue.toLocaleString("en-IN")}
-            </span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Main Table Card */}
@@ -999,34 +1012,38 @@ export default function UsersSection() {
 
                       <td className="py-4 pr-6 pl-3 text-center" onClick={(e) => e.stopPropagation()}>
                         {activeTab === "active" ? (
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEdit(u)}
-                              title="Edit user"
-                              className="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
-                            >
-                              <PencilSquareIcon className="w-4 h-4" />
-                            </button>
+                          isSuperAdmin ? (
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEdit(u)}
+                                title="Edit user"
+                                className="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+                              >
+                                <PencilSquareIcon className="w-4 h-4" />
+                              </button>
 
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setConfirmModal({
-                                  open: true,
-                                  title: "Move User to Trash?",
-                                  description: `Are you sure you want to move ${u.name} to the Trash? Devotee account will be moved to trash and can be restored anytime.`,
-                                  actionLabel: "Move to Trash",
-                                  actionType: "soft-delete",
-                                  targetUser: u,
-                                })
-                              }
-                              title="Move to trash"
-                              className="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
-                            >
-                              <TrashIcon className="w-4 h-4" />
-                            </button>
-                          </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConfirmModal({
+                                    open: true,
+                                    title: "Move User to Trash?",
+                                    description: `Are you sure you want to move ${u.name} to the Trash? Devotee account will be moved to trash and can be restored anytime.`,
+                                    actionLabel: "Move to Trash",
+                                    actionType: "soft-delete",
+                                    targetUser: u,
+                                  })
+                                }
+                                title="Move to trash"
+                                className="w-8 h-8 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+                              >
+                                <TrashIcon className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-xs font-semibold text-gray-400">View Only</span>
+                          )
                         ) : (
                           <div className="inline-flex items-center gap-2">
                             <button
